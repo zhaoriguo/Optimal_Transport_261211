@@ -1,4 +1,4 @@
-\section{Proofs for \texorpdfstring{\cref{main-sec:setup,main-sec:ceiling}}{Sections 2-3}}\label{app:ceiling}
+\section{Proofs for \texorpdfstring{\cref{sec:setup,sec:ceiling}}{Sections 2-3}}\label{app:ceiling}
 
 \subsection{Three basic lemmas}
 
@@ -23,13 +23,13 @@ Let $V\in C^1$ be $\lambda$-strongly convex with minimiser $\xs$ and $g\in\R^d$.
 The equation is the optimality condition of $\prox_{\tau V}$ at $x-\tau g$, whose solution is unique. By \cref{lem:prox} and $\prox_{\tau V}(\xs)=\xs$, $|z-\xs|\le|x-\tau g-\xs|/(1+\tau\lambda)$.
 \end{proof}
 
-\subsection{Proof of \texorpdfstring{\cref{main-thm:ceiling}}{Theorem 1}}
+\subsection{Proof of \texorpdfstring{\cref{thm:ceiling}}{Theorem 1}}
 
 \emph{(a)} Let $\Psi(\mu)=F(\mu)+E_t(\mu)+\frac1{2\tau}\Wtwo^2(\mu,\mu_t)$, so $\mu_{t+1}\in\argmin\Psi$. Fix $\nu\in\Pc$ and let $T_0,T_1$ be optimal maps from $\mu_t$ to $\mu_{t+1}$ and to $\nu$ (in general, use a three-plan with first marginal $\mu_t$; the argument is unchanged). Set $\mu^s=((1-s)T_0+sT_1)_\#\mu_t$ and $D:=\nrm{T_1-T_0}_{L^2(\mu_t)}\ge\Wtwo(\mu_{t+1},\nu)$. Three estimates hold:
 \begin{enumerate}
 \item $\Wtwo^2(\mu^s,\mu_t)\le(1-s)\Wtwo^2(\mu_{t+1},\mu_t)+s\Wtwo^2(\nu,\mu_t)-s(1-s)D^2$;
 \item $F(\mu^s)\le(1-s)F(\mu_{t+1})+sF(\nu)-\frac\lambda2s(1-s)D^2$ by $\lambda$-convexity along the generalised geodesic;
-\item coupling $\mu^s$ and $\mu_{t+1}$ through $x\mapsto(T_s(x),T_0(x))$ gives $W_1(\mu^s,\mu_{t+1})\le sD$, hence $E_t(\mu^s)-E_t(\mu_{t+1})\le\delta sD$ by \eqref{main-eq:gap}.
+\item coupling $\mu^s$ and $\mu_{t+1}$ through $x\mapsto(T_s(x),T_0(x))$ gives $W_1(\mu^s,\mu_{t+1})\le sD$, hence $E_t(\mu^s)-E_t(\mu_{t+1})\le\delta sD$ by \eqref{eq:gap}.
 \end{enumerate}
 From $\Psi(\mu_{t+1})\le\Psi(\mu^s)$, dividing by $s$ and letting $s\downarrow0$,
 \[
@@ -38,7 +38,7 @@ From $\Psi(\mu_{t+1})\le\Psi(\mu^s)$, dividing by $s$ and letting $s\downarrow0$
 Young's inequality $\delta D\le\frac\lambda4D^2+\frac{\delta^2}\lambda$ leaves the coefficient $-(\frac\lambda4+\frac1{2\tau})$ on $D^2$, and $D\ge\Wtwo(\mu_{t+1},\nu)$ gives
 $(\frac1{2\tau}+\frac\lambda4)\Wtwo^2(\mu_{t+1},\nu)\le\frac1{2\tau}\Wtwo^2(\nu,\mu_t)+F(\nu)-F(\mu_{t+1})-\frac1{2\tau}\Wtwo^2(\mu_{t+1},\mu_t)+\frac{\delta^2}\lambda$. Multiplying by $2\tau$ gives the stated inequality. With $\nu=\mus$, $F(\mus)\le F(\mu_{t+1})$, so $(1+\frac{\lambda\tau}2)W_{t+1}^2\le W_t^2+\frac{2\tau\delta^2}\lambda$ for $W_t:=\Wtwo(\mu_t,\mus)$; iterating, the geometric series sums to $\frac{2\tau\delta^2/\lambda}{\lambda\tau/2}=\frac{4\delta^2}{\lambda^2}$.
 
-\emph{(b)} Both instances of \cref{main-sec:ceiling} belong to $\Cls(\lambda,\delta)$, and $F_1+E_1$ and $F_2+E_2$ differ by the constant $\frac{\delta^2}{2\lambda}$. Every oracle process therefore produces the same law of $\mu_T$ on both, while $\Wtwo(\mus_1,\mus_2)=\delta/\lambda$. By the triangle inequality, $\E\Wtwo(\mu_T,\mus_1)+\E\Wtwo(\mu_T,\mus_2)\ge\delta/\lambda$, so one of the two is at least $\delta/(2\lambda)$. \qed
+\emph{(b)} Both instances of \cref{sec:ceiling} belong to $\Cls(\lambda,\delta)$, and $F_1+E_1$ and $F_2+E_2$ differ by the constant $\frac{\delta^2}{2\lambda}$. Every oracle process therefore produces the same law of $\mu_T$ on both, while $\Wtwo(\mus_1,\mus_2)=\delta/\lambda$. By the triangle inequality, $\E\Wtwo(\mu_T,\mus_1)+\E\Wtwo(\mu_T,\mus_2)\ge\delta/\lambda$, so one of the two is at least $\delta/(2\lambda)$. \qed
 
-\subsection{Proof of \texorpdfstring{\cref{main-cor:potential}}{Corollary 1}}
+\subsection{Proof of \texorpdfstring{\cref{cor:potential}}{Corollary 1}}
 By \cref{lem:agentwise} each agent makes the step $x_{t+1}=\argmin_yV(y)+e(y)+\frac1{2\tau}|y-x_t|^2$, whose optimality condition is $x_{t+1}=x_t-\tau\nabla V(x_{t+1})-\tau\nabla e(x_{t+1})$. \Cref{lem:perturbed} with $g=\nabla e(x_{t+1})$, $|g|\le\delta$, gives $|x_{t+1}-\xs|\le(|x_t-\xs|+\tau\delta)/(1+\tau\lambda)$; iterating and summing the geometric series gives the claim. On the instance $(F_1,e_1)$ the iteration converges to $\argmin(V+e_1)=\frac\delta\lambda u$, at distance exactly $\delta/\lambda$. \qed

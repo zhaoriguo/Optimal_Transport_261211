@@ -1,36 +1,32 @@
-% IEEE Transactions version (format follows the authors' earlier IEEEtran journal submission).
-% Scope: proposal Theorems 1-10, Proposition S, Theorem 2-infinity; experiments X1-X11.
-% Proposal -> paper: see the correspondence paragraph in app/notation.tex (uses \cref, so numbers stay correct).
-% Proofs, notation table and experiment details are in supplementary.tex; cross-document labels use the
-% prefixes supp- (here) and main- (there) through xr-hyper; latexmkrc compiles supplementary.tex first.
-\documentclass[journal]{IEEEtran}
+% Artificial Intelligence (Elsevier) submission, elsarticle class, numbered references (elsarticle-num).
+% Scope: core results -- verification ceiling, recursion (rate and W-infinity), diversity, aggregation,
+% drift separation, inexact implementation; experiments X1-X4, X7, X10, X11.
+% Proofs, notation and experiment details are appendices of this document.
+% Split-off blocks (composition, safety, specialisation, consensus) live in ../_work/split (see its README);
+% the full IEEE version with every block is commit bf0d28c.
+\documentclass[preprint,12pt]{elsarticle}
 \input{preamble}
-
-\makeatletter
-\newcommand*{\addFileDependency}[1]{%
-  \typeout{(#1)}\@addtofilelist{#1}%
-  \IfFileExists{#1}{}{\typeout{No file #1.}}}
-\makeatother
-\newcommand*{\myexternaldocument}[2][]{%
-  \externaldocument[#1]{#2}%
-  \addFileDependency{#2.tex}%
-  \addFileDependency{#2.aux}}
-\myexternaldocument[supp-]{supplementary}
+\journal{Artificial Intelligence}
 
 \begin{document}
+\begin{frontmatter}
 \title{Depth Buys Rate, Not the Ceiling: An Optimal-Transport Theory of Recursive Self-Improvement under Imperfect Verification}
-\author{Zhaori Guo and Gennaro Auricchio%
-\thanks{Zhaori Guo is with the Department of Artificial Intelligence, Xiamen University of Technology, Xiamen, China (e-mail: zhaoriguo@xmut.edu.cn).}%
-\thanks{Gennaro Auricchio is with \todo{affiliation, e-mail; confirm author list and order}.}%
-}
-\maketitle
+
+\author[xmut]{Zhaori Guo\corref{cor1}}
+\ead{zhaoriguo@xmut.edu.cn}
+\author[ga]{Gennaro Auricchio}
+\cortext[cor1]{Corresponding author.}
+\address[xmut]{Department of Artificial Intelligence, Xiamen University of Technology, Xiamen, China}
+\address[ga]{\todo{Affiliation of Gennaro Auricchio; confirm author list and order.}}
 
 \begin{abstract}
 \input{sec/abstract}
 \end{abstract}
-\begin{IEEEkeywords}
-Recursive self-improvement, optimal transport, Wasserstein gradient flows, JKO scheme, $\infty$-Wasserstein distance, imperfect verification, multi-agent systems.
-\end{IEEEkeywords}
+
+\begin{keyword}
+Recursive self-improvement \sep optimal transport \sep Wasserstein gradient flows \sep JKO scheme \sep $\infty$-Wasserstein distance \sep imperfect verification \sep multi-agent systems
+\end{keyword}
+\end{frontmatter}
 
 \input{sec/intro}
 \input{sec/setup}
@@ -38,27 +34,23 @@ Recursive self-improvement, optimal transport, Wasserstein gradient flows, JKO s
 \input{sec/recursion}
 \input{sec/diversity}
 \input{sec/aggregation}
-\input{sec/composition}
-\input{sec/safety}
 \input{sec/drift}
 \input{sec/implementation}
-\input{sec/specialisation}
-\input{sec/consensus}
 \input{sec/numerics}
 \input{sec/related}
 \input{sec/discussion}
 
-\bibliographystyle{IEEEtran}
+\appendix
+\input{app/notation}
+\input{app/proofs_ceiling}
+\input{app/proofs_recursion}
+\input{app/proofs_diversity}
+\input{app/proofs_aggregation}
+\input{app/proofs_drift}
+\input{app/proofs_implementation}
+\input{app/experiments}
+
+\bibliographystyle{elsarticle-num}
 \bibliography{references}
-
-\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{figures/bio_photo/zhaori_guo.png}}]{Zhaori Guo}
-received the Ph.D. degree in computer science and the M.Sc. degree in artificial intelligence from the University of Southampton, U.K., in 2023 and 2020, respectively.
-
-He is currently a Lecturer and a master's student supervisor with the Department of Artificial Intelligence, Xiamen University of Technology, Xiamen, China. His research interests include multi-agent systems, large-language-model-based medical decision-making, and interactive reinforcement learning. He has been recognized as a Category C Talent of Xiamen. He has published nine papers in international journals and conferences in the field of artificial intelligence.
-\end{IEEEbiography}
-
-\begin{IEEEbiographynophoto}{Gennaro Auricchio}
-\todo{Biography.}
-\end{IEEEbiographynophoto}
 
 \end{document}

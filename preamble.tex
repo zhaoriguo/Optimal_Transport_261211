@@ -1,16 +1,13 @@
-% Shared preamble of main.tex and supplementary.tex (IEEE Transactions journal format).
-\usepackage[T1]{fontenc}
-\usepackage{mathptmx}
+% Preamble of main.tex (Elsevier elsarticle, for Artificial Intelligence).
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{graphicx,booktabs,multirow,array}
-\usepackage{cite,xcolor,microtype}
-\usepackage{xr-hyper}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \usepackage[capitalise]{cleveref}
-\usepackage{stfloats,placeins}
 \crefname{figure}{Fig.}{Figs.}
 \Crefname{figure}{Fig.}{Figs.}
 \crefname{section}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}
 \crefname{assumption}{Assumption}{Assumptions}
 
 \newtheorem{theorem}{Theorem}
@@ -27,12 +24,3 @@
 \input{macros}
 
 \graphicspath{{figures/}}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-\setlength{\emergencystretch}{1em}
-\renewcommand{\topfraction}{.95}
-\renewcommand{\dbltopfraction}{.95}
-\renewcommand{\textfraction}{.05}
-\setcounter{topnumber}{3}
-\setcounter{dbltopnumber}{3}

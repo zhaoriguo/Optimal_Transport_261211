@@ -13,7 +13,7 @@ $V(x)=\frac12(x-\xs)^\top H(x-\xs)$ with $\lambda I\preceq H\preceq LI$ and $\ka
 \[
 P_{A,\tau}(x):=\argmin_y\ \hf(y)+\frac1{2\tau}|y-x|_A^2,
 \]
-which is the $W_{2,A}$-JKO step (\cref{supp-lem:agentwise}). \emph{Generation locality} $\tau=1/\LA$ says that the improver trusts its proposals only within its own curvature scale. A \emph{fixed} improver uses $A=I$; a \emph{recursive} improver sets $A$ to a self-model $\hH\approx H$ estimated from its own queries (\cref{sec:diversity}).
+which is the $W_{2,A}$-JKO step (\cref{lem:agentwise}). \emph{Generation locality} $\tau=1/\LA$ says that the improver trusts its proposals only within its own curvature scale. A \emph{fixed} improver uses $A=I$; a \emph{recursive} improver sets $A$ to a self-model $\hH\approx H$ estimated from its own queries (\cref{sec:diversity}).
 
 \begin{theorem}[Rate--ceiling separation]\label{thm:rate}
 Under \cref{ass:quad}:

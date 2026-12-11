@@ -1,10 +1,11 @@
 # Depth Buys Rate, Not the Ceiling
 
-An optimal-transport theory of recursive self-improvement under imperfect verification (IEEE Transactions format, IEEEtran journal class).
+An optimal-transport theory of recursive self-improvement under imperfect verification.
+Prepared for *Artificial Intelligence* (Elsevier), `elsarticle` class, numbered references.
 
-- `main.tex`: main paper (sections in `sec/`)
-- `supplementary.tex`: notation, proofs and experimental details (in `app/`)
-- `preamble.tex`, `macros.tex`: shared packages, theorem environments and notation
+- `main.tex`: the paper; sections in `sec/`, appendices (notation, proofs, experiment details) in `app/`
+- `preamble.tex`, `macros.tex`: packages, theorem environments and notation
 - `references.bib`, `figures/`
+- `highlights.txt`: AIJ highlights (uploaded as a separate file)
 
-Build: `latexmk -pdf main.tex` (the bundled `latexmkrc` compiles `supplementary.tex` first, so cross-references between the two documents resolve through `xr-hyper`).
+Build: `latexmk -pdf main.tex`.

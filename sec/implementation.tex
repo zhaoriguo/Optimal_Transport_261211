@@ -2,7 +2,7 @@
 
 The preceding results assume that every agent makes the exact proximal step. An LLM agent cannot: it generates $B$ candidate modifications and keeps the best one under its evaluator, or a softmax-weighted average of them, and the population is finite. We show that such implementation errors do not accumulate over rounds, that they add an explicit, time-uniform \emph{implementation floor} to the verification ceiling of \cref{thm:ceiling}, and how fine an implementation must be for verification, not implementation, to be the bottleneck.
 
-\paragraph{Setting.} We use potential objectives as in \cref{cor:potential}: $V$ is $\lambda$-strongly convex with minimiser $\xs$, $e\in C^1$ with $\sup|\nabla e|\le\delta$, and $\hf=V+e$ is $\lE$-strongly convex and $\LE$-smooth with minimiser $\xh$ (for instance $\lE=\lambda-\beta$ and $\LE=L+\beta$ when $V$ is $L$-smooth and $\nabla e$ is $\beta$-Lipschitz, $\beta<\lambda$). By \cref{supp-lem:agentwise} the exact round moves each agent to
+\paragraph{Setting.} We use potential objectives as in \cref{cor:potential}: $V$ is $\lambda$-strongly convex with minimiser $\xs$, $e\in C^1$ with $\sup|\nabla e|\le\delta$, and $\hf=V+e$ is $\lE$-strongly convex and $\LE$-smooth with minimiser $\xh$ (for instance $\lE=\lambda-\beta$ and $\LE=L+\beta$ when $V$ is $L$-smooth and $\nabla e$ is $\beta$-Lipschitz, $\beta<\lambda$). By \cref{lem:agentwise} the exact round moves each agent to
 \[
 P(x):=\argmin_y\Psi_x(y),\qquad\Psi_x(y):=\hf(y)+\frac{|y-x|^2}{2\tau}.
 \]
@@ -42,7 +42,7 @@ If the agent forms Gibbs weights $p_j\propto e^{-\Psi_x(y_j)/\varepsilon}$ on it
 \]
 \end{proposition}
 
-The Gibbs weights are the row of an entropic OT plan whose target marginal is free, and $\bar y$ is its barycentric projection. When agents share candidates under capacity constraints, selection is a capacitated OT problem; its entropic solution is within $\varepsilon\log(nB)$ of the optimal cost (\cref{supp-lem:entropic-capacity}), and adding a zero-cost dummy source that absorbs spare capacity turns it into a balanced problem that Sinkhorn iteration solves in near-linear time~\cite{cuturi2013sinkhorn,altschuler2017nearlinear}.
+The Gibbs weights are the row of an entropic OT plan whose target marginal is free, and $\bar y$ is its barycentric projection. When agents share candidates under capacity constraints, selection is a capacitated OT problem; its entropic solution is within $\varepsilon\log(nB)$ of the optimal cost (\cref{lem:entropic-capacity}), and adding a zero-cost dummy source that absorbs spare capacity turns it into a balanced problem that Sinkhorn iteration solves in near-linear time~\cite{cuturi2013sinkhorn,altschuler2017nearlinear}.
 
 \begin{proposition}[Finite populations and entropy]\label{prop:finite-agents}
 \begin{enumerate}
@@ -75,7 +75,7 @@ With the locality step $\tau=1/\LE$ of \cref{thm:rate}(iii), if
 then the implementation floor is at most $\frac\delta\lE\sqrt{(\kE+1)/(2\kE)}\le\delta/\lE$ and $\limsup_t\Winf(\mu_t,\delta_{\xs})\le\frac\delta\lambda+\frac\delta\lE$. For affine $e$, where $\lE=\lambda$ and the ceiling is attained, this is twice the ceiling.
 \end{corollary}
 
-The proposal resolution must therefore be finer than $\delta/\LE$ and the selection temperature of order $\delta^2/\LE$; otherwise the system is limited by its implementation rather than by its verifier. Conversely, once the floor is below the ceiling, larger pools buy nothing (\cref{supp-fig:x7}(b)). Proofs are in \cref{supp-app:implementation}.
+The proposal resolution must therefore be finer than $\delta/\LE$ and the selection temperature of order $\delta^2/\LE$; otherwise the system is limited by its implementation rather than by its verifier. Conversely, once the floor is below the ceiling, larger pools buy nothing (\cref{fig:x7}(b)). Proofs are in \cref{app:implementation}.
 
 \begin{remark}[Scope]\label{rem:impl-scope}
 \Cref{thm:implementation} is proved for potential objectives with the quadratic transport cost and no $\Winf$ budget. An inexact-JKO analysis for interaction energies, and the bias of the noisy proximal scheme for general (non-quadratic) $\lambda$-convex $V$, are open. Low-rank or hierarchical OT solvers used at scale enter \cref{lem:no-accumulation} as a further error $\eta^i_t$.
