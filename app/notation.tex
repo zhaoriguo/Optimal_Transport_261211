@@ -1,0 +1,29 @@
+\section{Notation}\label{app:notation}
+
+\begin{table*}[!t]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$d$, $n$, $m$ & dimension of the behaviour space; number of agents; number of verifiers (proposers) \\
+$\mu_t$, $x_t^i$ & population measure at round $t$; position of agent $i$ \\
+$F$, $V$; $\mus$, $\xs$ & true objective (functional, potential); its minimiser \\
+$e_t$, $E_t=\int e_t\,d\mu$; $\hF_t=F+E_t$ & verification error; self-evaluation \\
+$\delta$, $\beta$ & $\Lip(e)$ (verification gap); Lipschitz constant of $\nabla e$ \\
+$\hf=V+e$, $\xh=\argmin\hf$, $\varphi=\hf-\min\hf$ & evaluated objective, its minimiser, its excess \\
+$\lambda$, $L$, $\kappa=L/\lambda$ & strong convexity, smoothness, condition number of $V$ \\
+$\lE=\lambda-\beta$, $\LE=L+\beta$, $\kE=\LE/\lE$ & constants of $\hf$ (proposal: $\kappa_I$) \\
+$A$, $\tau$; $\lA$, $\LA$, $\kA$; $\kt=1/(\tau\lA)$; $\kappa(A)$ & improver metric and step; constants in the $A$-geometry; condition number of $A$ \\
+$r$ & per-agent, per-round displacement budget ($\Winf$ trust region) \\
+$D_0$, $D_s$ & initial distance to $\xh$; distance of the seed to $\xh$ \\
+$\sxi$, $s$, $\sigma$ & query noise; exploration scale; temperature, $s^2=2\sigma^2\tau$ \\
+$\Sh$, $\hH$ & population covariance (denominator $n$); self-model of $H$ \\
+$\delta_c$, $\delta'$, $\rho$; $\dbar$, $\deff$ & common / individual error; error correlation; aggregated gaps \\
+$v$, $z_t$, $\Delta=r-|v|$ & drift velocity; tracking error $x_t-\xs_t$; budget slack \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Correspondence with the research notes.} Paper $\leftarrow$ notes: \cref{main-thm:ceiling} $\leftarrow$ Thm.~1; \cref{main-cor:potential} $\leftarrow$ Cor.~0.4; \cref{main-thm:rate} $\leftarrow$ Thm.~2; \cref{main-thm:winf} $\leftarrow$ Thm.~2$\infty$ and Prop.~2$\infty$.E; \cref{main-thm:diversity} $\leftarrow$ Thm.~3 (Lemmas 3.1--3.4); \cref{main-cor:explore} $\leftarrow$ Cor.~3.5; \cref{main-thm:aggregation} $\leftarrow$ Thm.~4; \cref{main-thm:drift} $\leftarrow$ Prop.~S (S.1--S.4). Renamed symbols: tracking error $e_t\to z_t$, slack $\rho\to\Delta$, embedding dimension $D\to d$, trust-region multiplier $\mu\to\theta$. \todo{Delete this paragraph before submission.}
