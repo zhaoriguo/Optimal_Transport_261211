@@ -1,0 +1,151 @@
+\section{Proofs for \texorpdfstring{\cref{main-sec:safety}}{the section on W-infinity safety}}\label{app:safety}
+
+Throughout, $D_t:=\{(x,y):|x-y|\le t\}$, $p_1,p_2$ are the coordinate projections, and $\Pi(\mu,\nu)$ is the set of couplings. Recall $\Winf(\mu,\nu)=\inf_{\pi\in\Pi(\mu,\nu)}\pi\text{-}\operatorname{ess\,sup}|x-y|$, and the infimum is attained~\cite{champion2008infinity}.
+
+\subsection{Proof of \texorpdfstring{\cref{main-prop:w2-individual}}{the W\_p proposition}}
+
+\emph{(i)} Markov's inequality for $|x-y|^p$ under $\pi$. A $W_p$-optimal coupling exists~\cite[Thm.~4.1]{villani2009optimal} and has $\int|x-y|^pd\pi=W_p^p(\mu,\nu)$.
+
+\emph{(ii)} A coupling with first marginal $\delta_0$ is concentrated on $\{0\}\times\R^d$, hence equals $\delta_0\otimes\nu$. Its $p$-cost is $\eta R^p$ and its essential supremum of $|x-y|$ is $R$ because $\eta>0$.
+
+\emph{(iii)} For $t>\Winf(\mu,\nu)$ some coupling is concentrated on $D_t$, so $W_p\le t$; hence $W_p\le\Winf$, with equality for $\mu=\delta_0$, $\nu=\delta_{Ru}$. Let $\mu=\frac1n\sum_i\delta_{x_i}$ and $\nu=\frac1n\sum_j\delta_{y_j}$ (repetitions allowed). Couplings are $\frac1n$ times doubly stochastic matrices and the $p$-cost is linear in them, so by the Birkhoff--von Neumann theorem some permutation $\sigma$ is optimal. For every $i$, $\frac1n|x_i-y_{\sigma(i)}|^p\le\frac1n\sum_k|x_k-y_{\sigma(k)}|^p=W_p^p$, so the coupling $\frac1n\sum_i\delta_{(x_i,y_{\sigma(i)})}$ moves every agent by at most $n^{1/p}W_p$ and $\Winf\le n^{1/p}W_p$. Writing $\delta_0$ as $n$ agents at $0$ and $(1-\frac1n)\delta_0+\frac1n\delta_{Ru}$ as $n-1$ agents at $0$ and one at $Ru$, (ii) with $\eta=1/n$ gives equality. \qed
+
+\subsection{Proof of \texorpdfstring{\cref{main-prop:safe-step}}{the safe-step proposition}}
+
+Write $\mu:=\mu_t$, $\hF:=F+E_t$, and let
+\[
+\Gamma_r:=\{\gamma\in\mathcal P(\R^d\times\R^d):(p_1)_\#\gamma=\mu,\ \gamma(D_r)=1\}.
+\]
+Since $\Winf$-optimal couplings exist, $K_r(\mu)=(p_2)_\#\Gamma_r$, and $\mathcal T_{c_r}(\mu,\nu)=\min\{\frac12\int|x-y|^2d\gamma:\gamma\in\Gamma_r,(p_2)_\#\gamma=\nu\}$ for $\nu\in K_r(\mu)$ ($+\infty$ otherwise; the minimum exists by the compactness below). Hence \eqref{main-eq:safe-step} is equivalent to minimising
+\[
+\Psi(\gamma):=\hF\big((p_2)_\#\gamma\big)+\frac1{2\tau}\int|x-y|^2\,d\gamma\qquad\text{over }\gamma\in\Gamma_r ,
+\]
+with the second term omitted for $\tau=\infty$.
+
+\emph{Compactness.} $\Gamma_r\ni(\id,\id)_\#\mu$ is nonempty. It is tight: if $\mu(K^c)<\epsilon$ for a compact $K$, then $\gamma((K\times K^r)^c)\le\mu(K^c)<\epsilon$, where $K^r$ is the closed $r$-neighbourhood of $K$. It is weakly closed: the first marginal passes to weak limits, and so does $\gamma(D_r)=1$ by the Portmanteau theorem since $D_r$ is closed. By Prokhorov's theorem $\Gamma_r$ is sequentially compact.
+
+\emph{Uniform integrability.} For $\gamma\in\Gamma_r$, $|y|\le|x|+r$ $\gamma$-a.e., so for every $M>r$
+\[
+\int_{|y|>M}(1+|y|)^2\,d\gamma\le\int_{|x|>M-r}(1+|x|+r)^2\,d\mu\xrightarrow[M\to\infty]{}0
+\]
+uniformly over $\Gamma_r$. Thus $K_r(\mu)\subset\Pc$ with uniformly integrable second moments, and every continuous $g$ with $|g(y)|\le C(1+|y|)^2$ has $\gamma\mapsto\int g(y)\,d\gamma$ weakly continuous on $\Gamma_r$~\cite[Sec.~5.1]{ambrosio2008gradient}.
+
+\emph{Lower semicontinuity.} $(p_2)_\#$ is weakly continuous, so $\gamma\mapsto F((p_2)_\#\gamma)$ is lower semicontinuous on $\Gamma_r$ by assumption. $|e_t(y)|\le|e_t(0)|+\delta|y|$, so $\gamma\mapsto E_t((p_2)_\#\gamma)$ is continuous on $\Gamma_r$ and bounded below by $-|e_t(0)|-\delta(\int|x|d\mu+r)$. The integrand $|x-y|^2$ is continuous and bounded by $r^2$ on $D_r$, so the transport term is continuous on $\Gamma_r$.
+
+\emph{(i)} $\Psi$ is lower semicontinuous and bounded below on the sequentially compact set $\Gamma_r$, and $\Psi((\id,\id)_\#\mu)=F(\mu)+E_t(\mu)<\infty$. A minimiser $\gamma^\star$ exists; $\mu_{t+1}:=(p_2)_\#\gamma^\star$ solves \eqref{main-eq:safe-step}, and $\gamma^\star(D_r)=1$ means that every agent moves at most $r$. $\Wtwo\le\Winf$ by \cref{main-prop:w2-individual}(iii).
+
+\emph{Examples.} A potential energy $\int V\,d\nu$ with $V$ lower semicontinuous and bounded below, and an interaction energy $\frac12\iint W\,d\nu\otimes\nu$ with $W$ lower semicontinuous and bounded below, are weakly lower semicontinuous ($\nu_n\otimes\nu_n\to\nu\otimes\nu$ weakly). For the entropy $H(\nu)=\int\rho\ln\rho$ ($+\infty$ if $\nu$ has no density) write $H(\nu)=\KL(\nu\,\|\,g)-\frac12\int|y|^2d\nu-\frac d2\ln(2\pi)$ with $g$ the standard Gaussian; $\KL(\cdot\,\|\,g)\ge0$ is weakly lower semicontinuous, and $\int|y|^2d\nu$ is continuous and bounded on $K_r(\mu)$ by uniform integrability. Hence $H$ is lower semicontinuous and bounded below on $K_r(\mu)$.
+
+\emph{(ii)} For $\mu=\sum_ia_i\delta_{x_i}$ and targets on $\{y_j\}$, $\Gamma_r$ is the set of matrices $\gamma_{ij}\ge0$ supported on $E_r$ with row sums $a_i$, and $\Psi$ is linear in $\gamma$ when $F$ (hence $\hF$) is a potential energy. A target $\nu=\sum_j\nu_j\delta_{y_j}$ is reachable within budget $r$ iff some such matrix has column sums $\nu_j$, i.e.\ iff the maximal flow from a source (arcs to $i$ of capacity $a_i$) through the arcs $E_r$ (infinite capacity) to a sink (arcs from $j$ of capacity $\nu_j$) has value $1$. $\Winf(\mu,\nu)$ is the least $t$ for which this holds on $E_t$~\cite[Thm.~1]{auricchio2026winf}; since $E_t$ changes only at the values $|x_i-y_j|$, bisection over the sorted pairwise distances finds it with logarithmically many max-flow solves (cf.\ the climbing algorithm of~\cite[Alg.~1]{auricchio2026winf}). \qed
+
+\subsection{Proof of \texorpdfstring{\cref{main-prop:safe-prox}}{the safe proximal step}}
+
+\begin{lemma}[Monotone effective step]\label{lem:prox-monotone}
+Let $f\in C^1(\R^d)$ be convex and bounded below, $x\in\R^d$, and $p_s:=\prox_{sf}(x)$ for $s>0$. Then $|\nabla f(p_s)|\le|\nabla f(x)|$, $|p_t-p_s|\le|t-s|\,|\nabla f(x)|$, $|p_s-x|\le s|\nabla f(x)|$, and $s\mapsto|p_s-x|$ is nondecreasing.
+\end{lemma}
+\begin{proof}
+$p_s$ exists and is unique because $y\mapsto f(y)+\frac1{2s}|y-x|^2$ is strongly convex and coercive; it is characterised by $x-p_s=s\,g_s$ with $g_s:=\nabla f(p_s)$. Monotonicity of $\nabla f$ gives $\ip{\nabla f(x)-g_s}{x-p_s}\ge0$, i.e.\ $s\ip{\nabla f(x)}{g_s}\ge s|g_s|^2$, hence $|g_s|\le|\nabla f(x)|$ and $|p_s-x|=s|g_s|\le s|\nabla f(x)|$. Next, $p_t$ solves the optimality condition of $\prox_{sf}$ at the point $x-(t-s)g_t$, so $p_t=\prox_{sf}(x-(t-s)g_t)$, and nonexpansiveness of $\prox_{sf}$ gives $|p_t-p_s|\le|t-s||g_t|\le|t-s||\nabla f(x)|$. Finally let $s<t$, $a:=|g_s|$, $b:=|g_t|$. From $\ip{g_s-g_t}{p_s-p_t}\ge0$ and $p_s-p_t=tg_t-sg_s$,
+\[
+(s+t)\ip{g_s}{g_t}\ge s|g_s|^2+t|g_t|^2 ,
+\]
+and Cauchy--Schwarz gives $(s+t)ab\ge sa^2+tb^2$, i.e.\ $(sa-tb)(a-b)\le0$. If $a\le b$ then $sa\le tb$ trivially; if $a>b$ the inequality forces $sa\le tb$. In both cases $|x-p_s|=sa\le tb=|x-p_t|$.
+\end{proof}
+
+Under the assumptions of the proposition, $\hf=V+e$ is $\lE$-strongly convex and $\LE$-smooth (as in the proof of \cref{main-thm:rate}), with minimiser $\xh$; $\lambda|\xh-\xs|^2\le\ip{\nabla V(\xh)-\nabla V(\xs)}{\xh-\xs}=-\ip{\nabla e(\xh)}{\xh-\xs}\le\delta|\xh-\xs|$ gives $|\xh-\xs|\le\delta/\lambda$. We use, for all $y,z$,
+\begin{gather}
+\hf(z)\ge\hf(y)+\ip{\nabla\hf(y)}{z-y}+\tfrac{\lE}2|z-y|^2,\label{eq:sp-sc}\\
+|\nabla\hf(y)|^2\ge2\lE\varphi(y),\label{eq:sp-pl}\\
+\tfrac{\lE}2|y-\xh|^2\le\varphi(y)\le\tfrac{\LE}2|y-\xh|^2 ,\label{eq:sp-q}
+\end{gather}
+where \eqref{eq:sp-pl} follows by minimising the right side of \eqref{eq:sp-sc} over $z$. Write $J_x(y):=\hf(y)+\frac1{2\tau}|y-x|^2$ (only $\hf$ if $\tau=\infty$) and $\bar B_r(x)$ for the closed ball ($\R^d$ if $r=\infty$).
+
+\emph{(i)} $J_x$ is strictly convex and coercive, so it has a unique minimiser $P(x):=P_{\tau,r}(x)$ on the closed convex set $\bar B_r(x)$. For $r<\infty$, $(x,y)\mapsto J_x(y)$ is jointly continuous and $x\mapsto\bar B_r(x)$ is a continuous compact-valued correspondence, so Berge's maximum theorem and uniqueness make $P$ continuous; for $r=\infty$, $P$ is the proximal map (or the constant $\xh$ if also $\tau=\infty$). Let $m(x):=J_x(P(x))$; then $\min\hf\le m(x)\le J_x(x)=\hf(x)\le\min\hf+\frac{\LE}2|x-\xh|^2$, so $m\in L^1(\mu)$. The rest is \cref{lem:agentwise} with $c_r$ in place of the quadratic cost: if $\Winf(\mu,\nu)\le r$ and $\pi\in\Pi(\mu,\nu)$ is concentrated on $D_r$, then
+\[
+\int\hf\,d\nu+\frac1{2\tau}\int|x-y|^2d\pi=\int J_x(y)\,d\pi\ge\int m\,d\mu ,
+\]
+because $y\in\bar B_r(x)$ $\pi$-a.e.; the infimum over such $\pi$ bounds the objective of \eqref{main-eq:safe-step} below by $\int m\,d\mu$. The coupling $(\id,P)_\#\mu$ is concentrated on $D_r$ and attains this bound, so $P_\#\mu$ is optimal, and $(\id,P)_\#\mu$ is $c_r$-optimal, since a cheaper coupling would push the objective below $\int m\,d\mu$.
+
+\emph{(ii)} Let $r<\infty$. The problem $\min J_x(y)$ subject to $\frac12(|y-x|^2-r^2)\le0$ is convex and satisfies Slater's condition at $y=x$, so $y$ is optimal iff there is $\theta\ge0$ with
+\[
+\nabla\hf(y)+\Big(\frac1\tau+\theta\Big)(y-x)=0,\qquad\theta\,(|y-x|-r)=0 .
+\]
+With $\tau_e:=(1/\tau+\theta)^{-1}\in(0,\tau]$ the first condition reads $y=x-\tau_e\nabla\hf(y)$, the optimality condition of $\prox_{\tau_e\hf}(x)$, whose solution is unique; so $P(x)=\prox_{\tau_e\hf}(x)$. Let $\varrho(s):=|\prox_{s\hf}(x)-x|$. By \cref{lem:prox-monotone}, $\varrho$ is nondecreasing and continuous with $\varrho(0+)=0$; moreover $\prox_{s\hf}(x)\to\xh$ as $s\to\infty$ by \cref{lem:prox}, so $\varrho(\infty):=|\xh-x|=\lim_{s\to\infty}\varrho(s)$. If $\varrho(\tau)\le r$, then $y=\prox_{\tau\hf}(x)$ is feasible and satisfies the conditions with $\theta=0$, so $\tau_e=\tau$. Otherwise there is $s\in(0,\tau)$ with $\varrho(s)=r$, and $y_s:=\prox_{s\hf}(x)$ satisfies the conditions with $\theta=1/s-1/\tau>0$, so $y_s=P(x)$. The root is unique: two roots $s\ne s'$ would give the same point $y=P(x)\ne x$ and $\nabla\hf(y)=(x-y)/s=(x-y)/s'$. Since $\varrho$ is monotone, bisection on $(0,\tau)$ converges to it.
+
+\emph{(iii)} If $P(x)=x$, the optimality condition of (ii) at $y=x$ (or the unconstrained one if $r=\infty$) reads $\nabla\hf(x)=0$, i.e.\ $x=\xh$; for $\tau=\infty$ this is \cref{main-thm:winf}(i). Conversely $\xh$ minimises both $\hf$ and $|y-\xh|^2$, so $P(\xh)=\xh$. The two instances in the proof of \cref{main-thm:ceiling}(b) satisfy the assumptions ($V$ quadratic, $\beta=0$) and are indistinguishable for every process whatever $\tau$ and $r$ are, so the lower bound $\delta/(2\lambda)$ holds for every budget.
+
+\emph{(iv)} Fix an agent, let $x_{k+1}=P(x_k)$, $\varphi_k:=\varphi(x_k)$, $u_k:=\sqrt{\varphi_k}$ and $a:=r\sqrt{\lE/2}$. Call round $k$ \emph{constrained} if $\theta>0$ and \emph{unconstrained} if $\theta=0$; write $x=x_k$, $y=x_{k+1}$.
+
+\emph{Constrained round.} $|y-x|=r$ and $x-y=\tau_e\nabla\hf(y)$, so $r=\tau_e|\nabla\hf(y)|$ and $\nabla\hf(y)\ne0$ (otherwise $y=x$). By \eqref{eq:sp-sc} with $z=x$,
+\[
+\hf(x)\ge\hf(y)+\tau_e|\nabla\hf(y)|^2+\frac{\lE}2r^2=\hf(y)+r|\nabla\hf(y)|+a^2 ,
+\]
+and \eqref{eq:sp-pl} with $r\sqrt{2\lE}=2a$ gives $\varphi_k\ge\varphi_{k+1}+2au_{k+1}+a^2=(u_{k+1}+a)^2$. Hence $u_{k+1}\le u_k-a$, and $u_k\ge u_{k+1}+a>a$ because $u_{k+1}>0$.
+
+\emph{Unconstrained round.} $x-y=\tau\nabla\hf(y)$ and $|x-y|\le r$. By \eqref{eq:sp-sc} and \eqref{eq:sp-pl}, $\varphi_k\ge\varphi_{k+1}+\tau|\nabla\hf(y)|^2\ge(1+2\tau\lE)\varphi_{k+1}$, and $\varphi_{k+1}\le|\nabla\hf(y)|^2/(2\lE)=|x-y|^2/(2\tau^2\lE)\le r^2/(2\tau^2\lE)$.
+
+\emph{Counting.} $u_k$ is nonincreasing, decreases by at least $a$ in every constrained round and exceeds $a$ before it. Before the $j$-th constrained round $a<u\le u_0-(j-1)a$, so $j<u_0/a$; hence the number $K$ of constrained rounds satisfies $K<u_0/a\le\sqrt{\LE/2}\,|x_0-\xh|/(r\sqrt{\lE/2})\le\sqrt{\kE}D_0/r$, i.e.\ $K\le\bar K:=\lfloor\sqrt{\kE}D_0/r\rfloor$. By \eqref{eq:sp-q}, $\varphi_t\le\lE\varepsilon^2/2$ implies $|x_t-\xh|\le\varepsilon$, and this persists because $\varphi$ is nonincreasing. Among the first $t$ rounds at least $t-K\ge t-\bar K$ are unconstrained. \emph{First branch:} constrained rounds do not increase $\varphi$, so $\varphi_t\le(1+2\tau\lE)^{-(t-\bar K)}\frac{\LE}2D_0^2\le\frac{\lE}2\varepsilon^2$ once $t-\bar K\ge\ln_+(\kE D_0^2/\varepsilon^2)/\ln(1+2\tau\lE)$. \emph{Second branch:} after the first unconstrained round $\varphi\le r^2/(2\tau^2\lE)$, and after $M$ further unconstrained rounds $\varphi\le(1+2\tau\lE)^{-M}r^2/(2\tau^2\lE)$, which is at most $\lE\varepsilon^2/2$ once $(1+2\tau\lE)^M\ge r^2/(\tau\lE\varepsilon)^2$; so $t-\bar K\ge1+M$ suffices. Both thresholds hold for every agent because $|x_0^i-\xh|\le D_0$. The lower bound is that of \cref{main-thm:winf}(ii): $|x_{t+1}-\xh|\ge|x_t-\xh|-r$. \qed
+
+\subsection{Proof of \texorpdfstring{\cref{main-thm:bathtub}}{the bathtub theorem}}
+
+Let $C:=\mathcal X\setminus\mathcal R$, which is closed and nonempty, so $\chi=\operatorname{dist}(\cdot,C)$ is $1$-Lipschitz and vanishes on $C$; $\chi>0$ on $\mathcal R$ because $\mathcal R$ is relatively open. The nearest-point correspondence $x\mapsto\argmin_{y\in C}|x-y|$ has nonempty compact values and a closed graph, so it admits a Borel selection $\mathrm{pr}$ (Kuratowski--Ryll-Nardzewski~\cite{aliprantis2006infinite}); $|x-\mathrm{pr}(x)|=\chi(x)$ and $\mathrm{pr}=\id$ on $C$.
+
+\emph{The construction is well defined.} If $\mu(\mathcal R)\le b$, then $r^\star=0$, $\mu^{\rm out}=0$ (as $\chi>0$ on $\mathcal R$) and $\nu^\star=\mu\in\mathcal S_b$; every statement is trivial, so assume $\mu(\mathcal R)>b$ and set $M:=\mu(\mathcal R)-b>0$. Then $r^\star>0$. Since $\bigcap_{t}\{\chi>t\}=\emptyset$, $\mu(\mathcal R\cap\{\chi>t\})\to0$ as $t\to\infty$, so $r^\star<\infty$ whenever $b>0$. If $r^\star<\infty$: for $t>r^\star$, $\mu(\mathcal R\cap\{\chi>t\})\le b$, and continuity from below along $\{\chi>r^\star+1/k\}\uparrow\{\chi>r^\star\}$ gives $\mu(\mathcal R\cap\{\chi>r^\star\})\le b$; for $t<r^\star$, $\mu(\mathcal R\cap\{\chi>t\})>b$, and continuity from above gives $\mu(\mathcal R\cap\{\chi\ge r^\star\})\ge b$. Hence $\mu(\mathcal R\cap\{\chi<r^\star\})\le M\le\mu(\mathcal R\cap\{\chi\le r^\star\})$ and $\alpha\in[0,1]$ exists. If $r^\star=\infty$ (so $b=0$), $\mu^{\rm out}=\mu|_{\mathcal R}$ has mass $M$. In all cases $\mu^{\rm out}\le\mu|_{\mathcal R}$, $\mu^{\rm out}(\mathcal X)=M$, and $\mu^{\rm out}$ is concentrated on $\{\chi\le r^\star\}$. Moreover $\nu^\star(\mathcal R)=\mu(\mathcal R)-M=b$ because $\mathrm{pr}$ maps into $C$, and $\nu^\star\in\Pc$ because $|\mathrm{pr}(x)|\le|x|+\chi(x)\le2|x|+|y_0|$ for any fixed $y_0\in C$. Let
+\[
+\gamma^\star:=(\id,\id)_\#(\mu-\mu^{\rm out})+(\id,\mathrm{pr})_\#\mu^{\rm out}\in\Pi(\mu,\nu^\star).
+\]
+
+\begin{lemma}[Bathtub inequality]\label{lem:bathtub}
+Let $\mu(\mathcal R)>b$, let $h\ge0$ be nondecreasing, and let $\sigma\le\mu|_{\mathcal R}$ be a measure with $\sigma(\mathcal X)\ge M$. Then $\int h\circ\chi\,d\sigma\ge\int h\circ\chi\,d\mu^{\rm out}$. If $h$ is strictly increasing with $h(0)=0$, $\mu(\mathcal R\cap\{\chi=r^\star\})=0$, and equality holds, then $\sigma=\mu^{\rm out}$.
+\end{lemma}
+\begin{proof}
+If $r^\star=\infty$, then $b=0$, $\mu^{\rm out}=\mu|_{\mathcal R}$, and $\sigma\le\mu|_{\mathcal R}$ with $\sigma(\mathcal X)\ge\mu(\mathcal R)$ forces $\sigma=\mu^{\rm out}$. Let $r^\star<\infty$; then $\int h\circ\chi\,d\mu^{\rm out}\le h(r^\star)M<\infty$. Put $\sigma':=\frac{M}{\sigma(\mathcal X)}\sigma\le\sigma$, so $\int h\circ\chi\,d\sigma\ge\int h\circ\chi\,d\sigma'$, and split $\mathcal R$ into $A_<,A_=,A_>$ according to $\chi<r^\star$, $=r^\star$, $>r^\star$. On $A_<$, $\mu^{\rm out}=\mu\ge\sigma'$ and $h\circ\chi\le h(r^\star)$; on $A_>$, $\mu^{\rm out}=0$ and $h\circ\chi\ge h(r^\star)$; on $A_=$, $h\circ\chi=h(r^\star)$. Hence
+\begin{multline*}
+\int h\circ\chi\,d\sigma'-\int h\circ\chi\,d\mu^{\rm out}=\int_{A_>}h\circ\chi\,d\sigma'\\
+-\int_{A_<}h\circ\chi\,d(\mu-\sigma')+h(r^\star)(\sigma'-\alpha\mu)(A_=)\\
+\ge h(r^\star)\big[\sigma'(\mathcal R)-\mu^{\rm out}(\mathcal R)\big]=0 .
+\end{multline*}
+For the equality case, $h\circ\chi>0$ on $\mathcal R$; if $\sigma(\mathcal X)>M$ then $\sigma-\sigma'$ is a nonzero measure on $\mathcal R$ and $\int h\circ\chi\,d\sigma>\int h\circ\chi\,d\sigma'\ge\int h\circ\chi\,d\mu^{\rm out}$, so $\sigma=\sigma'$. With $\mu(A_=)=0$, mass balance gives $m':=\sigma(A_>)=(\mu-\sigma)(A_<)$. If $m'>0$, strict monotonicity of $h$ makes the first integral above exceed $h(r^\star)m'$ and the second fall below $h(r^\star)m'$, a contradiction. So $\sigma(A_>)=0$, $\sigma=\mu$ on $A_<$ and $\sigma(A_=)=0$, i.e.\ $\sigma=\mu^{\rm out}$.
+\end{proof}
+
+\begin{lemma}[Distance functions]\label{lem:distfn}
+Let $C\subset\R^d$ be closed and nonempty and $f:=\operatorname{dist}(\cdot,C)$. Then \textup{(i)} for Lebesgue-a.e.\ $x\notin C$ the nearest point of $x$ in $C$ is unique, and \textup{(ii)} $\{f=t\}$ is Lebesgue-null for every $t>0$.
+\end{lemma}
+\begin{proof}
+$f$ is $1$-Lipschitz, hence differentiable a.e.\ with $|\nabla f|\le1$ (Rademacher). Let $x\notin C$ be a point of differentiability and $q$ a nearest point, $u:=(q-x)/|q-x|$. For $s\in(0,|q-x|)$, $f(x+su)\le|x+su-q|=f(x)-s$, so $\ip{\nabla f(x)}u\le-1$ and therefore $\nabla f(x)=-u$. Thus $q=x-f(x)\nabla f(x)$ is unique, proving (i), and $|\nabla f(x)|=1$. For (ii), suppose $A:=\{f=t\}$ has positive measure; then some $x\in A$ (note $A\cap C=\emptyset$) is both a Lebesgue density point of $A$ and a point of differentiability, with $g:=\nabla f(x)$, $|g|=1$. For $y\in A\cap B_\rho(x)$, $0=f(y)-f(x)=\ip g{y-x}+o(\rho)$, so $A\cap B_\rho(x)$ lies in a slab of width $o(\rho)$ around a hyperplane and has measure $o(\rho^d)$, contradicting density $1$.
+\end{proof}
+
+\emph{Leaving mass.} Let $\nu\in\mathcal S_b$, $\pi\in\Pi(\mu,\nu)$, and let $\sigma_\pi:=(p_1)_\#(\pi|_{\mathcal R\times C})\le\mu|_{\mathcal R}$ be the mass that leaves $\mathcal R$. Then
+\begin{equation}\label{eq:bt-leave}
+\sigma_\pi(\mathcal X)=\mu(\mathcal R)-\pi(\mathcal R\times\mathcal R)\ge\mu(\mathcal R)-\nu(\mathcal R)\ge M ,
+\end{equation}
+and since $|x-y|\ge\chi(x)$ for $y\in C$ and $h$ is nondecreasing,
+\begin{equation}\label{eq:bt-cost}
+\int h(|x-y|)\,d\pi\ge\int_{\mathcal R\times C}h(\chi(x))\,d\pi=\int h\circ\chi\,d\sigma_\pi .
+\end{equation}
+
+\emph{(a)} By \eqref{eq:bt-leave}, \eqref{eq:bt-cost} and \cref{lem:bathtub}, $\int h(|x-y|)d\pi\ge\int h\circ\chi\,d\mu^{\rm out}$ for every $\nu\in\mathcal S_b$ and $\pi\in\Pi(\mu,\nu)$. The coupling $\gamma^\star$ costs exactly $\int h\circ\chi\,d\mu^{\rm out}$ and $\nu^\star\in\mathcal S_b$. Neither $\mu^{\rm out}$ nor $\nu^\star$ depends on $h$; $h(s)=s^p$ gives the $W_p$ statement.
+
+\emph{(b)} Let $\nu\in\mathcal S_b$ and $\pi\in\Pi(\mu,\nu)$ with $\pi(D_t)=1$. For $(x,y)\in(\mathcal R\times C)\cap D_t$, $\chi(x)\le|x-y|\le t$, so $\sigma_\pi$ is concentrated on $\mathcal R\cap\{\chi\le t\}$ and \eqref{eq:bt-leave} gives $\mu(\mathcal R\cap\{\chi\le t\})\ge M$, i.e.\ $\mu(\mathcal R\cap\{\chi>t\})\le b$, so $t\ge r^\star$. Hence $\Winf(\mu,\nu)\ge r^\star$. Conversely $\gamma^\star$ moves $\mu^{\rm out}$-a.e.\ $x$ by $\chi(x)\le r^\star$.
+
+\emph{(c)} The first statement is \eqref{eq:bt-leave}, since $\pi(\{x\ne y\})\ge\pi(\mathcal R\times C)=\sigma_\pi(\mathcal X)$. $\gamma^\star$ moves exactly the mass $\mu^{\rm out}(\mathcal X)=M$, because $\mathrm{pr}(x)\ne x$ on $\mathcal R$; the rest is the construction.
+
+\emph{(d)} Let $\nu\in\mathcal S_b$ attain the minimum in (a). Since $h$ is lower semicontinuous and bounded below, $\Pi(\mu,\nu)$ contains an optimal $\pi$~\cite[Thm.~4.1]{villani2009optimal}, and all inequalities in \eqref{eq:bt-cost} and \cref{lem:bathtub} are equalities. Off $\mathcal R\times C$, $h(|x-y|)=0$ $\pi$-a.e., so $x=y$ because $h(s)>0$ for $s>0$. On $\mathcal R\times C$, $h(|x-y|)=h(\chi(x))$, so $|x-y|=\chi(x)$ and $y$ is a nearest point of $x$; by \cref{lem:distfn}(i) and absolute continuity, $y=\mathrm{pr}(x)$ $\pi$-a.e.\ there. By \cref{lem:distfn}(ii), $\mu(\mathcal R\cap\{\chi=r^\star\})=0$, so the equality case of \cref{lem:bathtub} gives $\sigma_\pi=\mu^{\rm out}$. Therefore $\pi|_{\mathcal R\times C}=(\id,\mathrm{pr})_\#\mu^{\rm out}$ and $\pi$ restricted to the complement is $(\id,\id)_\#(\mu-\mu^{\rm out})$, i.e.\ $\pi=\gamma^\star$ and $\nu=\nu^\star$.
+
+\emph{(e)} For $\nu\in\mathcal S_b$ and $p\in[1,\infty]$, $W_p(\mu',\nu)\le W_p(\mu',\mu)+W_p(\mu,\nu)$ (for $p=\infty$ by gluing); taking the infimum over $\nu$ and exchanging $\mu,\mu'$ gives the Lipschitz bound, and (b) identifies $\Winf(\cdot,\mathcal S_b)$ with $r^\star$. Hence $\E|W_p(\mu_n,\mathcal S_b)-W_p(\mu,\mathcal S_b)|\le\E W_p(\mu_n,\mu)\le(\E W_p^p(\mu_n,\mu))^{1/p}$. For $p<d/2$ and $\mu$ with a finite moment of order $q\ne d/(d-p)$, \cite[Thm.~1]{fournier2015rate} gives $\E W_p^p(\mu_n,\mu)\le C(n^{-p/d}+n^{-(q-p)/q})$; a compactly supported $\mu$ has all moments, and $q=2pd/(d-p)$ makes the second term at most $n^{-p/d}$.
+
+\emph{(f)} Let $\pi\in\Pi(\mu,\nu)$. Mass starting in $C$ costs at least $0$; mass starting at $x\in\mathcal R$ either ends in $\mathcal R$ and pays $\varpi$ in $\varpi\nu(\mathcal R)=\varpi\pi(\mathcal X\times\mathcal R)$, or ends in $C$ and pays transport at least $h(\chi(x))$. Hence $\int h(|x-y|)d\pi+\varpi\nu(\mathcal R)\ge\int_{\mathcal R}\min\{h\circ\chi,\varpi\}d\mu$. The threshold rule (agents of $C$ and agents of $\mathcal R$ with $h(\chi)\ge\varpi$ stay, the others move to $\mathrm{pr}$) pays exactly this, since nothing enters $\mathcal R$. For the duality, weak duality is immediate: for $\nu\in\mathcal S_b$ and $\varpi\ge0$, $\mathcal T_h(\mu,\nu)\ge\mathcal T_h(\mu,\nu)+\varpi(\nu(\mathcal R)-b)\ge\int_{\mathcal R}\min\{h\circ\chi,\varpi\}d\mu-\varpi b$. At $\varpi^\star=h(r^\star)$ with $r^\star<\infty$ (if $\mu(\mathcal R)\le b$ both sides vanish at $\varpi^\star=0$), since $h\circ\chi\le h(r^\star)$ on $\{\chi<r^\star\}$ and $\ge h(r^\star)$ on $\{\chi\ge r^\star\}$,
+\begin{multline*}
+\int_{\mathcal R}\min\{h\circ\chi,\varpi^\star\}d\mu-\varpi^\star b=\int_{A_<}h\circ\chi\,d\mu\\
++h(r^\star)\big[\mu(\mathcal R\cap\{\chi\ge r^\star\})-b\big],
+\end{multline*}
+and by the choice of $\alpha$, $\alpha\mu(A_=)=M-\mu(A_<)=\mu(\mathcal R\cap\{\chi\ge r^\star\})-b$, so this equals $\int h\circ\chi\,d\mu^{\rm out}$, the value in (a). Thus strong duality holds and $\varpi^\star$ is optimal. Finally $\Phi(b):=\min_{\mathcal S_b}\mathcal T_h(\mu,\cdot)=\max_{\varpi\ge0}[g(\varpi)-\varpi b]$, with $g(\varpi):=\int_{\mathcal R}\min\{h\circ\chi,\varpi\}d\mu$, is a supremum of affine functions of $b$, hence convex, and $\Phi(b')\ge g(\varpi^\star)-\varpi^\star b'=\Phi(b)-\varpi^\star(b'-b)$, so $-\varpi^\star\in\partial\Phi(b)$. \qed
+
+\emph{Proper metric spaces.} The proofs of (a)--(c) and (f) use only that bounded closed sets are compact (existence of nearest points and of the selection $\mathrm{pr}$) and the triangle inequality; they hold verbatim with $|x-y|$ replaced by the distance of a proper metric space. (d) uses the Euclidean structure (Rademacher), and the rate in (e) is Euclidean.
+
+\subsection{Proof of \texorpdfstring{\cref{main-cor:safe-round}}{the safe-round corollary}}
+
+$\mu_{t+1}=\nu^\star(\mu_{t+1/2})\in\mathcal S_b$ by \cref{main-thm:bathtub}(a). Let $\gamma_1\in\Pi(\mu_t,\mu_{t+1/2})$ be concentrated on $D_r$ (\cref{main-prop:safe-step}(i)) and $\gamma_2=\gamma^\star\in\Pi(\mu_{t+1/2},\mu_{t+1})$, concentrated on $D_{r^\star(\mu_{t+1/2})}$ by \cref{main-thm:bathtub}(b). By the gluing lemma~\cite[Ch.~1]{villani2009optimal} there is a probability measure on $(\R^d)^3$ with these two-dimensional marginals; its $(1,3)$-marginal couples $\mu_t$ and $\mu_{t+1}$ and, by the triangle inequality, is concentrated on $D_{r+r^\star(\mu_{t+1/2})}$. By \cref{main-thm:bathtub}(e) and $\Winf(\mu_t,\mu_{t+1/2})\le r$, $r^\star(\mu_{t+1/2})\le r^\star(\mu_t)+r$, and $r^\star(\mu_t)=0$ if $\mu_t\in\mathcal S_b$. The moved mass is \cref{main-thm:bathtub}(c); the budget test is the displayed bound, and the converse is \cref{main-thm:bathtub}(b). \qed
+
+\begin{remark}[Open problems]\label{rem:safety-open}
+(1) Whether the factor $\sqrt{\kE}$ in the migration term of \cref{main-prop:safe-prox}(iv) can be removed; the lower bound is $(D_0-\varepsilon)/r$, and the two agree for $\kE=1$. (2) Two-phase bounds for the safe step \eqref{main-eq:safe-step} with interaction or entropy terms, where the step no longer acts agent by agent. (3) Our round projects after the step; whether the joint problem, \eqref{main-eq:safe-step} restricted to $\mathcal S_b$, has a comparably explicit solution is open.
+\end{remark}

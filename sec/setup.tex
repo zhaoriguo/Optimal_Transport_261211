@@ -6,8 +6,9 @@ Each agent configuration (prompt, code, workflow, adapter weights) is represente
 \paragraph{Imperfect verification.}
 The system never observes $F$. At round $t$ it observes the self-evaluation $\hF_t=F+E_t$ with $E_t(\mu)=\int e_t\,d\mu$, and we measure the evaluator's imperfection by
 \begin{equation}\label{eq:gap}
-\delta:=\sup_t\Lip(e_t),\qquad\text{so that}\qquad\abs{E_t(\mu)-E_t(\mu')}\le\delta\,W_1(\mu,\mu')\quad\text{for all }\mu,\mu'.
+\delta:=\sup_t\Lip(e_t),
 \end{equation}
+so that $\abs{E_t(\mu)-E_t(\mu')}\le\delta\,W_1(\mu,\mu')$ for all $\mu,\mu'$.
 The evaluator therefore distinguishes two populations only up to resolution $\delta$ in the Kantorovich--Rubinstein dual sense; this is our geometric definition of the generation--verification gap. A deterministic $e_t$ models a persistent bias, a random field models noise. Some results also use $\beta$, the Lipschitz constant of $\nabla e_t$.
 
 \paragraph{A round of self-improvement.}

@@ -1,7 +1,6 @@
 % IEEE Transactions version (format follows the authors' earlier IEEEtran journal submission).
-% Scope (proposal Sec. 6): proposal Theorems 1-4, Proposition S, Theorem 2-infinity; experiments X1-X4, X10, X11.
-% Numbering map  paper <- proposal:  Thm 1 <- Thm 1;  Thm 2 <- Thm 2;  Thm 3 <- Thm 2-inf;  Thm 4 <- Thm 3;
-%                                    Thm 5 <- Thm 4;  Thm 6 <- Prop S;  Cor 1 <- Cor 0.4;  Cor 2 <- Cor 3.5.
+% Scope: proposal Theorems 1-10, Proposition S, Theorem 2-infinity; experiments X1-X11.
+% Proposal -> paper: see the correspondence paragraph in app/notation.tex (uses \cref, so numbers stay correct).
 % Proofs, notation table and experiment details are in supplementary.tex; cross-document labels use the
 % prefixes supp- (here) and main- (there) through xr-hyper; latexmkrc compiles supplementary.tex first.
 \documentclass[journal]{IEEEtran}
@@ -39,7 +38,12 @@ Recursive self-improvement, optimal transport, Wasserstein gradient flows, JKO s
 \input{sec/recursion}
 \input{sec/diversity}
 \input{sec/aggregation}
+\input{sec/composition}
+\input{sec/safety}
 \input{sec/drift}
+\input{sec/implementation}
+\input{sec/specialisation}
+\input{sec/consensus}
 \input{sec/numerics}
 \input{sec/related}
 \input{sec/discussion}

@@ -33,9 +33,11 @@ and since $\tau\le1/\LA$ the model majorises $\hf$, so
 \emph{(i)} $y=x$ is feasible and $\mathsf m$ is strictly convex, so $M(x)=x$ iff $x$ minimises $\mathsf m$ over the ball; $x$ is the centre, whose normal cone is $\{0\}$, so this holds iff $g=0$, i.e.\ $x=\xh$. For $E$: $\hf$ is strictly convex, so for $x\ne\xh$ the ball contains a point with a smaller value. The bound $|\xh-\xs|\le\delta/\lambda$ and the lower bound are as in \cref{main-thm:rate}(i); the indistinguishable instances do not depend on the budget.
 
 \emph{(ii)} For $y_s=x+s(\xh-x)$, feasible iff $s|x-\xh|\le r$, \eqref{eq:winf1}--\eqref{eq:winf2} with $D_A:=|\xh-x|_A$ give
-\[
-\varphi(M(x))\le\mathsf m(y_s)-\min\hf\le(1-s)\varphi(x)-\frac{s\lA}{2}D_A^2+\frac{s^2}{2\tau}D_A^2\le(1-s)\varphi(x)\qquad\text{if }s\le\tau\lA=1/\kt .
-\]
+\begin{multline*}
+\varphi(M(x))\le\mathsf m(y_s)-\min\hf\\
+\le(1-s)\varphi(x)-\frac{s\lA}{2}D_A^2+\frac{s^2}{2\tau}D_A^2\le(1-s)\varphi(x)
+\end{multline*}
+if $s\le\tau\lA=1/\kt$.
 In a contraction round ($|x-\xh|\le\kt r$), $s=1/\kt$ is feasible and $\varphi^+\le(1-1/\kt)\varphi$. In a migration round, $s=r/|x-\xh|<1/\kt$ gives $\varphi^+\le(1-s)\varphi$; with $\sqrt{1-s}\le1-s/2$ and $\sqrt\varphi\ge\sqrt{\lE/2}\,|x-\xh|$, $\sqrt{\varphi^+}\le\sqrt\varphi-\frac r2\sqrt{\lE/2}$. Both kinds of round decrease $\varphi$, so there are at most $\lceil\sqrt{\varphi_0}/(\frac r2\sqrt{\lE/2})\rceil$ migration rounds. Contraction rounds start from $\varphi\le\frac{\LE}2\kt^2r^2$, and $\varphi\le\frac{\lE}2\varepsilon^2$ implies $|x-\xh|\le\varepsilon$; with $\ln\frac1{1-1/\kappa}\ge\frac1\kappa$ at most $\lceil\kt\ln(\kE\kt^2r^2/\varepsilon^2)\rceil$ contraction rounds are needed. Finally $\varphi_0\le\frac{\LE}2D_0^2$. The lower bound for any budgeted method follows from $|x_{t+1}-\xh|\ge|x_t-\xh|-r$.
 
 \emph{(iii)} For $A=I$, $\tau=1/\LE$: $\lA=\lE$ and $\kt=\kE$; substitute into (ii). For the lower bound take $e\equiv0$ and $x_0-\xs=D_0w$, $Hw=\lambda w$. With $A=I$ the subproblem's solution is the radially truncated gradient step $M(x)=x-\min\{r,|g|/L\}g/|g|$, and $g=\lambda(x-\xs)$ is parallel to $w$, so $d_t:=|x_t-\xs|$ satisfies $d_{t+1}=d_t-\min\{r,d_t/\kappa\}$. While $d_t\ge\kappa r$ each round moves exactly $r$: this takes at least $(D_0-\kappa r)/r$ rounds and ends with $d\ge(\kappa-1)r$. Afterwards $d$ contracts by $1-1/\kappa$ per round, which needs at least $(\kappa-1)\ln\frac{(\kappa-1)r}{\varepsilon}$ rounds.

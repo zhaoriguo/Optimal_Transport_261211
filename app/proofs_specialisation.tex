@@ -1,0 +1,84 @@
+\section{Proofs for \texorpdfstring{\cref{main-sec:specialisation}}{the section on specialisation}}\label{app:specialisation}
+
+For a finite measure $\rho$ on $\R^d$ with mass $m>0$, finite second moment and barycentre $b=\frac1m\int z\,d\rho$, expanding the square gives, for every $a\in\R^d$,
+\begin{equation}\label{eq:spec-bias-variance}
+\int|z-a|^2\,d\rho(z)=\int|z-b|^2\,d\rho(z)+m|b-a|^2 .
+\end{equation}
+
+\begin{lemma}[Routings and serviceable measures]\label{lem:capacitated-routing}
+Let $\nu\in\Pc(\R^d)$, $y\in(\R^d)^k$ and $Q\in\R^k_+$ with $\sum_jQ_j\ge1$. The routing problem defining $J_\nu(y)$ has a minimiser, and $J_\nu(y)=\min_{\zeta\in\mathcal K(y)}\Wtwo^2(\nu,\zeta)$. More precisely, routings with masses $w$ and couplings in $\Pi(\nu,\zeta_w)$, $\zeta_w:=\sum_jw_j\delta_{y_j}$, induce each other with the same cost. The same holds for any continuous cost $c(z,y)\ge0$ in place of $|z-y|^2$ with $\int c(z,y_j)\,d\nu(z)<\infty$ for all $j$.
+\end{lemma}
+\begin{proof}
+\emph{Correspondence.} A routing $\pi$ with masses $w$ induces $\gamma:=\sum_j\pi_j\otimes\delta_{y_j}\in\Pi(\nu,\zeta_w)$ with the same cost. Conversely, let $\gamma\in\Pi(\nu,\zeta_w)$. For each point $y'$ in $\{y_1,\dots,y_k\}$ let $G(y'):=\{j:y_j=y'\}$ and $w(y'):=\sum_{j\in G(y')}w_j$, and set $\pi_j:=\frac{w_j}{w(y')}\gamma(\cdot\times\{y'\})$ for $j\in G(y')$ when $w(y')>0$ (and $\pi_j:=0$ otherwise). Then $\sum_j\pi_j=\gamma(\cdot\times\R^d)=\nu$, $\pi_j(\R^d)=w_j$, and the cost is $\int c\,d\gamma$. Hence $J_\nu(y)$ equals $\inf_w\min_{\gamma\in\Pi(\nu,\zeta_w)}\int c\,d\gamma$ over $w\ge0$, $\sum_jw_j=1$, $w\le Q$, which for the quadratic cost is $\inf_{\zeta\in\mathcal K(y)}\Wtwo^2(\nu,\zeta)$.
+
+\emph{Existence.} Routings exist ($\pi_j=w_j\nu$ with any feasible $w$, which exists since $\sum_jQ_j\ge1$). Let $\pi^n$ be a minimising sequence. Since $\pi^n_j\le\nu$, each sequence $(\pi^n_j)_n$ is tight, and by Prokhorov's theorem a subsequence converges weakly, $\pi^n_j\to\pi_j$ for all $j$. Testing against bounded continuous functions shows $\sum_j\pi_j=\nu$ and $\pi_j(\R^d)=\lim_n\pi^n_j(\R^d)\le Q_j$, so $\pi$ is a routing. The integrands $c(\cdot,y_j)\ge0$ are continuous, so $\int c(z,y_j)\,d\pi_j\le\liminf_n\int c(z,y_j)\,d\pi^n_j$, and $\pi$ is optimal. The value is finite because $\pi_j=w_j\nu$ has finite cost. By the correspondence, the measure $\zeta_m$ given by the masses $m$ of $\pi$ attains the infimum over $\mathcal K(y)$, so it is a minimum.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{main-thm:specialisation}}{Theorem}}
+\emph{(a) and (c).} The routing $\pi^t$ is feasible for $y^{t+1}$, because the constraints involve only the masses. Apply \eqref{eq:spec-bias-variance} to $\rho=\pi^t_j$ (for $m^t_j>0$) with $a=y^{t+1}_j$ and with $a=y^t_j$:
+\begin{align*}
+\int|z-y^{t+1}_j|^2d\pi^t_j&=\int|z-y^t_j|^2d\pi^t_j\\
+&\quad-m^t_j|b^t_j-y^t_j|^2+m^t_j|\xi^t_j|^2 .
+\end{align*}
+Summing over $j$ (idle agents contribute $0$) and using the optimality of $\pi^t$ for $y^t$,
+\begin{equation}\label{eq:spec-descent}
+J_\nu(y^{t+1})\le J_\nu(y^t)-\mathcal R_t^2+\sum_jm^t_j|\xi^t_j|^2 ,
+\end{equation}
+which is (a). With $\xi\equiv0$, $|b^t_j-y^t_j|=|y^{t+1}_j-y^t_j|$ for active agents, and idle agents do not move, so $\mathcal R_t^2=\sum_jm^t_j|y^{t+1}_j-y^t_j|^2$. Under the assumption of (c), \eqref{eq:spec-descent} gives $J_\nu(y^{t+1})\le J_\nu(y^t)-\mathcal R_t^2+\bar\xi^2<J_\nu(y^t)$ when $\mathcal R_t>\bar\xi$. Summing \eqref{eq:spec-descent} over $t<T$,
+$\sum_{t<T}\mathcal R_t^2\le J_\nu(y^0)-J_\nu(y^T)+T\bar\xi^2\le J_\nu(y^0)-\inf J_\nu+T\bar\xi^2$, and the minimum is at most the average.
+
+For the last claim of (c): the self-evaluated cost equals $m^t_j\big(|y-b^t_j|^2+e_j(y)\big)$ plus a constant, by \eqref{eq:spec-bias-variance}. It is continuous and coercive ($e_j$ grows at most linearly), so it has minimisers, and every minimiser satisfies $2(y-b^t_j)=-\nabla e_j(y)$, hence $|\xi^t_j|\le\delta/2$. Since $\sum_jm^t_j=1$, $\sum_jm^t_j|\xi^t_j|^2\le\delta^2/4$.
+
+\emph{(b).} Let $\nu=\sum_{i=1}^Na_i\delta_{z_i}$. Routings are the matrices $\pi_{ij}=\pi_j(\{z_i\})$ of the polytope $\mathcal P:=\{\pi\ge0:\sum_j\pi_{ij}=a_i,\ \sum_i\pi_{ij}\le Q_j\}$, which is nonempty, bounded and independent of $y$; let $N_{\mathcal P}$ be its number of vertices. For $\pi\in\mathcal P$ let $\Gamma(\pi):=\sum_{j:m_j(\pi)>0}\int|z-b_j(\pi)|^2d\pi_j$ be the within-cell cost. Two facts hold for every $t$:
+\begin{enumerate}
+\item[(i)] $\Gamma(\pi^t)=J_\nu(y^t)-\mathcal R_t^2$, by \eqref{eq:spec-bias-variance} and the optimality of $\pi^t$ for $y^t$;
+\item[(ii)] $J_\nu(y^{t+1})\le\Gamma(\pi^t)$, because $\pi^t$ is feasible for $y^{t+1}$ and $y^{t+1}_j=b_j(\pi^t)$ for every active agent.
+\end{enumerate}
+Suppose $y^{s+1}\ne y^s$ for $s=0,\dots,t$. Then some active agent moves in each of these rounds, so $\mathcal R_s>0$, and by (i) and (ii), $\Gamma(\pi^s)<J_\nu(y^s)\le\Gamma(\pi^{s-1})$ for $1\le s\le t$. The vertices $\pi^0,\dots,\pi^t$ are therefore pairwise distinct and $t+1\le N_{\mathcal P}$. Hence $y^{t+1}=y^t$ for some $t\le N_{\mathcal P}-1$. Then $\mathcal R_t=0$, so every active agent is at the barycentre of its tasks, and $\pi^t$ is optimal for $y^t=y^{t+1}$. \qed
+
+\subsection{Proof of \texorpdfstring{\cref{main-thm:generator-ceiling}}{Theorem}}
+\emph{(a)} By \cref{lem:capacitated-routing}, $J_\nu(y)^{1/2}=\inf_{\zeta\in\mathcal K(y)}\Wtwo(\nu,\zeta)$ is the $\Wtwo$-distance from $\nu$ to the set $\mathcal K(y)$. For every $\zeta$, $\Wtwo(\nu,\zeta)\le\Wtwo(\nu,\tilde\nu)+\Wtwo(\tilde\nu,\zeta)$; taking the infimum over $\zeta\in\mathcal K(y)$ and exchanging $\nu,\tilde\nu$ gives (a). The argument uses only the triangle inequality, so it holds for $W_p$ (with $J^{1/p}$) and for $\Winf$.
+
+\emph{(b)} Let $W:=\Wtwo(\nu,\tilde\nu)$. For every $y$, by (a) twice,
+\begin{align*}
+J_\nu(\check y)^{1/2}&\le J_{\tilde\nu}(\check y)^{1/2}+W\le\inf_{y'}J_{\tilde\nu}(y')^{1/2}+\alpha+W\\
+&\le J_{\tilde\nu}(y)^{1/2}+\alpha+W\le J_\nu(y)^{1/2}+\alpha+2W .
+\end{align*}
+Take the infimum over $y$.
+
+\emph{(c)} By the triangle inequality, $|\Wtwo(\nu,\tilde\nu_N)-\Wtwo(\nu,\nu_g)|\le\Wtwo(\nu_g,\tilde\nu_N)$. Take expectations and bound $\E\Wtwo(\nu_g,\tilde\nu_N)\le(\E\Wtwo^2(\nu_g,\tilde\nu_N))^{1/2}$ by Fournier and Guillin~\cite[Thm.~1]{fournier2015rate} with $p=2$ and a moment of order $q>4$; for this $q$ the term $N^{-(q-2)/q}$ of their bound is dominated by the main term in every dimension, which gives $C\,r_N(d)$ with $C$ depending on $d$, $q$ and the $q$-th moment of $\nu_g$.
+
+\emph{(d)} Upper bound: the algorithm that outputs an $\alpha$-optimal configuration for $\tilde\nu=\nu_g$ has excess at most $2\gamma+\alpha$ by (b), for every $\alpha>0$. Lower bound: let $\nu_g=\delta_0$, $k=1$ (so $\mathcal K(y)=\{\delta_y\}$), and $\nu^\pm:=\delta_{\pm\gamma u}$ for a unit vector $u$. Then $\Wtwo(\nu^\pm,\nu_g)=\gamma$, $J_{\nu^\pm}(y)^{1/2}=|y\mp\gamma u|$ and $\inf_yJ_{\nu^\pm}(y)^{1/2}=0$. The output $Y$ of any (possibly randomised) algorithm has the same law under $\nu^+$ and $\nu^-$, and $\E|Y-\gamma u|+\E|Y+\gamma u|\ge2\gamma$, so the expected excess is at least $\gamma$ under one of them. \qed
+
+\subsection{Proof of \texorpdfstring{\cref{main-thm:capacity-price}}{Theorem}}
+With $c_{ij}:=|z_i-y_j|^2$, the routing problem is the linear program
+\[
+\min_{\pi\ge0}\ \sum_{i,j}c_{ij}\pi_{ij}\quad\text{s.t.}\quad
+\begin{cases}\sum_j\pi_{ij}=a_i&\forall i,\\ \sum_i\pi_{ij}\le Q_j&\forall j.\end{cases}
+\]
+It is feasible (\cref{lem:capacitated-routing}) and bounded below by $0$, so strong duality holds and both problems have optimal solutions. With multipliers $u_i\in\R$ for the equalities and $g_j\ge0$ for the capacities, the Lagrangian is $\sum_ia_iu_i-\sum_jQ_jg_j+\sum_{ij}\pi_{ij}(c_{ij}-u_i+g_j)$, so the dual is
+\begin{gather*}
+\max_{u,\ g\ge0}\ \sum_ia_iu_i-\sum_jQ_jg_j\\
+\text{s.t.}\quad u_i\le c_{ij}+g_j\ \ \forall i,j .
+\end{gather*}
+Fix an optimal dual solution $(u,g)$. Since $a_i>0$, optimality forces $u_i=\min_l(c_{il}+g_l)$ (otherwise $u_i$ could be increased). Complementary slackness between any primal optimum $\pi$ and $(u,g)$ gives $\pi_{ij}>0\Rightarrow u_i=c_{ij}+g_j$, which is (a), and $g_j>0\Rightarrow\sum_i\pi_{ij}=Q_j$, which is (b). Strong duality gives (c). The cells $\{z:|z-y_j|^2+g_j\le|z-y_l|^2+g_l\ \forall l\}$ are the cells of the power diagram of the points $y_j$ with weights $-g_j$. \qed
+
+\subsection{Proof of \texorpdfstring{\cref{main-prop:percentile}}{Proposition}}
+\emph{Strict submodularity.} Let $\psi$ be strictly convex, $a<b$ and $z<z'$. The four numbers $u_1=z-b$, $u_2=z-a$, $u_3=z'-b$, $u_4=z'-a$ satisfy $u_1<u_2,u_3<u_4$ and $u_1+u_4=u_2+u_3$. Writing $u_2=(1-\theta)u_1+\theta u_4$ with $\theta\in(0,1)$ gives $u_3=\theta u_1+(1-\theta)u_4$, and strict convexity yields
+\begin{equation}\label{eq:spec-submod}
+\psi(z-a)+\psi(z'-b)<\psi(z-b)+\psi(z'-a).
+\end{equation}
+For convex $\psi$ the same holds with $\le$.
+
+\emph{Strictly convex $\psi$.} Let $\pi$ be an optimal routing and suppose that $z<z'$, $z\in\operatorname{supp}\pi_j$, $z'\in\operatorname{supp}\pi_{j'}$ and $y_j>y_{j'}$. Let
+\begin{align*}
+\Delta(v,v')&:=\psi(v-y_{j'})+\psi(v'-y_j)\\
+&\quad-\psi(v-y_j)-\psi(v'-y_{j'}) .
+\end{align*}
+By \eqref{eq:spec-submod} with $a=y_{j'}$, $b=y_j$, $\Delta(z,z')<0$, and $\Delta$ is continuous ($\psi$ is convex on $\R$), so $\Delta<0$ on $I\times I'$ for open intervals $I\ni z$, $I'\ni z'$. By the support property, $\pi_j(I)>0$ and $\pi_{j'}(I')>0$. Let $\epsilon:=\min\{\pi_j(I),\pi_{j'}(I')\}$, $\alpha:=\epsilon\,\pi_j|_I/\pi_j(I)\le\pi_j$ and $\alpha':=\epsilon\,\pi_{j'}|_{I'}/\pi_{j'}(I')\le\pi_{j'}$, both of mass $\epsilon$. Exchanging these parts, $\tilde\pi_j:=\pi_j-\alpha+\alpha'$, $\tilde\pi_{j'}:=\pi_{j'}-\alpha'+\alpha$, gives a routing with the same masses, and its cost minus that of $\pi$ is
+\[
+\frac1\epsilon\iint\Delta(v,v')\,d\alpha(v)\,d\alpha'(v')<0 ,
+\]
+contradicting optimality. Hence every optimal routing is monotone.
+
+\emph{Convex $\psi$.} Let $\pi$ be an optimal routing with masses $m$. Merging agents with equal positions (and splitting their tasks proportionally to their masses afterwards, as in \cref{lem:capacitated-routing}), we may assume $y_1<\dots<y_k$. By \cref{lem:capacitated-routing} with $c(z,y)=\psi(z-y)$, routings with masses $m$ correspond to couplings in $\Pi(\nu,\zeta_m)$ with equal costs. The comonotone coupling $\gamma_{\rm mon}=(F_\nu^{-1},F_{\zeta_m}^{-1})_\#\mathrm{Leb}_{[0,1]}$ is optimal in $\Pi(\nu,\zeta_m)$ for every convex $\psi$, and is the unique optimum when $\psi$ is strictly convex~\cite[Thm.~2.9]{santambrogio2015optimal}. Since $F_{\zeta_m}^{-1}(s)=y_j$ for $s\in(M_{j-1},M_j]$, the routing induced by $\gamma_{\rm mon}$ is $\pi_j=(F_\nu^{-1})_\#\mathrm{Leb}_{(M_{j-1},M_j]}$: agent $j$ serves the quantile levels $(M_{j-1},M_j]$. This routing is monotone and has the masses and the cost of $\pi$ or less, hence is optimal. For strictly convex $\psi$ and distinct positions, uniqueness of the optimal coupling shows that every optimal routing with masses $m$ is this one. For a discrete $\nu$ with $N$ atoms and given masses, it is computed by sorting the atoms and one sweep, in $O(N\log N+k)$ operations. \qed

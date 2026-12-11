@@ -10,6 +10,12 @@ All experiments use planted instances with known answers and exact solvers, and 
 
 \paragraph{X4 (\cref{main-thm:aggregation}).} $d=10$, $\rho\in[0,0.9]$, $m\in[1,256]$, 400 runs per cell; 300 random non-quadratic potentials for the Jensen inequality. With $\kappa=10$ and the common error along the softest direction, the RMS is below the isotropic prediction and converges to it as $m$ grows. The diversity bonus is about 30\% of the Jensen gap (median).
 
+\input{app/exp_composition}
+\input{app/exp_safety}
+\input{app/exp_implementation}
+\input{app/exp_specialisation}
+\input{app/exp_consensus}
+
 \paragraph{X10 (\cref{main-thm:drift}).} $d=5$, $\kappa\in\{1,10,100\}$, quadratic and log-cosh objectives, $|v|/r\in[0.1,1.5]$, including $\kappa=100$ with $|v|/r\in\{0.9,0.99\}$ and drift and initial error aligned with the softest or stiffest eigendirection. When both align with the softest direction and the agent lags, the lag decreases by exactly $\Delta$ per round and $N_0=\lceil|z_0|/\Delta\rceil$, one less than the upper bound.
 
 \paragraph{X11 (\cref{main-thm:winf}).} $d=5$, $\kappa\in[1,1000]$ (7 values), log-cosh verification error; fixed, recursive and exact $W_\infty$ steps. The per-round migration and contraction inequalities hold with zero violations; migration rounds are of the same order for all three improvers; the recursive improver has $\kt\le2.04$.

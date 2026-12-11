@@ -7,9 +7,10 @@ Let $\Cls(\lambda,\delta)$ be the class of pairs $(F,e)$ with $F$ lower semicont
 
 \begin{theorem}[Verification ceiling]\label{thm:ceiling}
 \textup{(a) Upper bound.} For $(F,e_t)\in\Cls(\lambda,\delta)$, every $\nu\in\Pc$ and every $t$,
-\[
-\Big(1+\frac{\lambda\tau}{2}\Big)\Wtwo^2(\mu_{t+1},\nu)\le\Wtwo^2(\mu_t,\nu)+2\tau\big[F(\nu)-F(\mu_{t+1})\big]-\Wtwo^2(\mu_{t+1},\mu_t)+\frac{2\tau\delta^2}{\lambda}.
-\]
+\begin{multline*}
+\Big(1+\frac{\lambda\tau}{2}\Big)\Wtwo^2(\mu_{t+1},\nu)\le\Wtwo^2(\mu_t,\nu)\\
++2\tau\big[F(\nu)-F(\mu_{t+1})\big]-\Wtwo^2(\mu_{t+1},\mu_t)+\frac{2\tau\delta^2}{\lambda}.
+\end{multline*}
 Consequently $\Wtwo^2(\mu_T,\mus)\le(1+\frac{\lambda\tau}2)^{-T}\Wtwo^2(\mu_0,\mus)+\frac{4\delta^2}{\lambda^2}$ and $\limsup_T\Wtwo(\mu_T,\mus)\le2\delta/\lambda$.
 
 \textup{(b) Lower bound.} For every process in the oracle model and every $T$,

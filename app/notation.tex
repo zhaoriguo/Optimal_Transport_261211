@@ -22,8 +22,18 @@ $\sxi$, $s$, $\sigma$ & query noise; exploration scale; temperature, $s^2=2\sigm
 $\Sh$, $\hH$ & population covariance (denominator $n$); self-model of $H$ \\
 $\delta_c$, $\delta'$, $\rho$; $\dbar$, $\deff$ & common / individual error; error correlation; aggregated gaps \\
 $v$, $z_t$, $\Delta=r-|v|$ & drift velocity; tracking error $x_t-\xs_t$; budget slack \\
+$K$, $\Lambda$; $\zeta$, $Z_c$ & number of stages in a round; composition loss; handover population; pivoting functional \\
+$c_r$, $P_{\tau,r}$, $\tau_e$ & budgeted cost $\frac12|x-y|^2+\iota_{\{|x-y|\le r\}}$; safe proximal step; its effective step \\
+$\mathcal R$, $b$, $\mathcal S_b$; $r^\star$, $\varpi$ & risk region; quota; safe set $\{\nu(\mathcal R)\le b\}$; $\Winf(\mu,\mathcal S_b)$; risk price \\
+$P$, $\Psi_x$; $q$, $\kappa_{\rm p}$ & exact proximal step of $\hf$ and its objective; $(1+\tau\lE)^{-1}$; $\frac{1+\tau\LE}{1+\tau\lE}$ \\
+$\eta^i_t$, $D^i_t$; $B$, $h$, $\varepsilon$ & implementation error, distance to $\xh$; pool size, resolution, selection temperature \\
+$\nu$, $y_j$, $Q_j$; $J_\nu$, $g$ & task law, skill positions, capacities; coverage cost, capacity prices \\
+$\bar x_\omega$, $\omega$, $B_c$, $\beta_c$ & consensus point; Gibbs consensus weights; their effective size; inverse temperature \\
+$\vartheta$, $c_i^{(\vartheta)}$, $I_\vartheta$ & consensus step fraction; consensus candidates; consensus operator \\
+$\hat G_k$, $\esc$; $\Beff$ & scores and their error; effective pool size of the Gibbs implementations \\
+$\mathcal E$, $\ell$, $c_\ell$ & elite set; number of non-elite agents; $\frac\ell n(1-\frac1n)$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\paragraph{Correspondence with the research notes.} Paper $\leftarrow$ notes: \cref{main-thm:ceiling} $\leftarrow$ Thm.~1; \cref{main-cor:potential} $\leftarrow$ Cor.~0.4; \cref{main-thm:rate} $\leftarrow$ Thm.~2; \cref{main-thm:winf} $\leftarrow$ Thm.~2$\infty$ and Prop.~2$\infty$.E; \cref{main-thm:diversity} $\leftarrow$ Thm.~3 (Lemmas 3.1--3.4); \cref{main-cor:explore} $\leftarrow$ Cor.~3.5; \cref{main-thm:aggregation} $\leftarrow$ Thm.~4; \cref{main-thm:drift} $\leftarrow$ Prop.~S (S.1--S.4). Renamed symbols: tracking error $e_t\to z_t$, slack $\rho\to\Delta$, embedding dimension $D\to d$, trust-region multiplier $\mu\to\theta$. \todo{Delete this paragraph before submission.}
+\paragraph{Correspondence with the research notes.} Paper $\leftarrow$ notes: \cref{main-thm:ceiling} $\leftarrow$ Thm.~1; \cref{main-cor:potential} $\leftarrow$ Cor.~0.4; \cref{main-thm:rate} $\leftarrow$ Thm.~2; \cref{main-thm:winf} $\leftarrow$ Thm.~2$\infty$ and Prop.~2$\infty$.E; \cref{main-thm:diversity} $\leftarrow$ Thm.~3 (Lemmas 3.1--3.4); \cref{main-cor:explore} $\leftarrow$ Cor.~3.5; \cref{main-thm:aggregation} $\leftarrow$ Thm.~4; \cref{main-thm:drift} $\leftarrow$ Prop.~S (S.1--S.4); \cref{main-thm:composition,main-thm:modular,main-prop:modgap,main-prop:lookahead} $\leftarrow$ Thm.~5 (5.2--5.7); \cref{main-prop:w2-individual,main-prop:safe-step,main-prop:safe-prox,main-thm:bathtub,main-cor:safe-round} $\leftarrow$ Thm.~6 (6.1--6.6); \cref{main-lem:no-accumulation,main-prop:pool,main-prop:gibbs,main-prop:finite-agents,main-thm:implementation,main-cor:design-rule} $\leftarrow$ Thm.~7 (7.1--7.6); \cref{main-thm:specialisation,main-thm:generator-ceiling,main-thm:capacity-price,main-prop:percentile} $\leftarrow$ Thm.~8 (8.1--8.4); \cref{main-thm:consensus,main-cor:consensus-collapse} $\leftarrow$ Thm.~9; \cref{main-thm:elite-entropy,main-cor:elite-selfmodel} $\leftarrow$ Thm.~10. Renamed symbols: tracking error $e_t\to z_t$, slack $\rho\to\Delta$, embedding dimension $D\to d$, trust-region multiplier $\mu\to\theta$. \todo{Delete this paragraph before submission.}
