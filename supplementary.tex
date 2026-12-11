@@ -1,0 +1,1487 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,multirow,array}
+\usepackage{algorithm,algpseudocode}
+\usepackage{cite,xcolor,microtype}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\usepackage{stfloats,placeins}
+\newcommand{\method}{\textsc{MAGIC}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\Dataset}[1]{\texttt{\detokenize{#1}}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\renewcommand{\theproposition}{S\arabic{proposition}}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\renewcommand{\thecorollary}{S\arabic{corollary}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\graphicspath{{figures/}}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1em}
+\hyphenation{crowd-sourcing cali-bra-tion like-li-hood}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\dbltopfraction}{.95}
+\renewcommand{\textfraction}{.05}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{14pt}
+\makeatother
+\newcommand{\smalltable}{\footnotesize\setlength{\tabcolsep}{3.5pt}}
+
+\externaldocument[main-]{main}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\begin{document}
+\title{MAGIC: Supplementary Material}
+\author{}\date{}\maketitle
+\section{Implementation and Reproducibility Details}
+\label{app:implementation}
+\subsection{Prediction Interfaces and Paid Training}
+The experiments use the saved prediction arrays in the main release. Each array contains a full-pool probability matrix, fixed labels, stable task identifiers, rewards, prices, loss rows, and public annotation summaries. Reference labels are stored separately. These outputs allow MAGIC to be rerun directly.
+
+Our LAGNN adaptation uses the authors' public implementation, released as the CrowdGNN repository. It uses the first ten tasks as paid training labels and constructs a graph from annotation agreement. Those labels have already influenced its predictions. They consume the same monetary budget and are never queried again or inserted into MAGIC's calibration history. Our TLLC adaptation uses annotation-derived features and sampled training pairs; pair sampling is part of upstream training, not a reduction of MAGIC's task pool. Both adaptations use the annotations available in the study. MACE uses the authors' publicly released Python implementation; BCC and TIN retain the behavior of their released implementations. All utility calculations use the recorded fixed label even when it differs from the probability-vector maximizer.
+
+\subsection{Dataset Statistics}
+Table~\ref{tab:datastats} complements Table~\ref{main-tab:datasets} with worker and annotation counts and the utilities behind the relative gains. Reference utility is the mean per-task net utility of calibrated selective delivery without additional verification, so net utility equals reference utility plus utility gain; relative gain is reported only when the reference utility is positive. Face has a reference utility of only 0.0351, so its relative gain of 613.15\% mainly reflects the near-zero denominator.
+
+\begin{table*}[t]
+\caption{Dataset statistics and MAGIC utilities averaged over 9 baselines and three economic settings. Annotations per task divides the annotation count by $n$. Utilities are per task, and reference utility is net utility minus the utility gain in Table~\ref{main-tab:datasets}. ``--'' indicates a nonpositive mean reference utility.}
+\label{tab:datastats}\centering\smalltable
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Dataset & $n$ & $C$ & Workers & Annotations & Annotations/task & Reference utility & Net utility & Gain (\%) \\
+\midrule
+CF & 300 & 5 & 461 & 1720 & 5.73 & 2.0687 & 2.7855 & 34.65\% \\
+Face & 584 & 4 & 27 & 5242 & 8.98 & 0.0351 & 0.2504 & 613.15\% \\
+Senti & 1000 & 5 & 917 & 5503 & 5.50 & 2.3181 & 3.1208 & 34.63\% \\
+Web & 2653 & 5 & 176 & 15539 & 5.86 & 1.7417 & 2.5966 & 49.08\% \\
+ZenCrowd\_all & 2040 & 2 & 78 & 20125 & 9.87 & 2.6289 & 2.8217 & 7.34\% \\
+ZenCrowd\_in & 2040 & 2 & 25 & 10495 & 5.14 & 1.8125 & 1.9832 & 9.42\% \\
+ZenCrowd\_us & 2040 & 2 & 74 & 11155 & 5.47 & 2.2818 & 2.7502 & 20.53\% \\
+aircrowd6 & 478 & 6 & 50 & 1473 & 3.08 & 1.6927 & 2.2078 & 30.43\% \\
+fej2013 & 576 & 3 & 48 & 2902 & 5.04 & 2.6540 & 3.4053 & 28.31\% \\
+product & 8315 & 2 & 176 & 24945 & 3.00 & 3.2134 & 3.7944 & 18.08\% \\
+valence5 & 100 & 5 & 38 & 1000 & 10.00 & -2.8046 & -2.2174 & -- \\
+valence7 & 100 & 7 & 38 & 1000 & 10.00 & -3.9413 & -0.8270 & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Economic Settings for the Real Pools}
+\label{app:economics}
+Each economic seed $s\in\{20261401,20261402,20261403\}$ generates task payoffs deterministically from a SHA-256 hash of the seed, dataset, task identifier, and quantity, so all baselines share identical economics. A public difficulty score $d_i\in[0,1]$ averages normalized vote entropy, one minus the top-two vote margin, and the entropy of reliability-weighted votes, where worker reliability is leave-one-out plurality agreement shrunk toward the global rate with strength 10; reference labels are not used. With $\mathrm{LN}(m,v)$ denoting a log-normal variable with mean $m$ and coefficient of variation $v$, rewards and gold prices are
+\begin{equation}
+ r_i=\mathrm{LN}(5,0.1)\,(1+0.5d_i),\qquad c_i=\mathrm{LN}(10,0.1)\,(1+0.5d_i).
+\end{equation}
+For every incorrect pair $(a,y)$ with $y\ne a$, a loss tier is drawn with probabilities 0.6, 0.3, and 0.1 for means 5, 10, and 100, and $L_i(a,y)=\mathrm{LN}(\text{tier mean},0.1)\,(1+d_i)$. Losses therefore depend on the incorrect class, and about one tenth of incorrect pairs carry a high penalty. Because $r_i$ and $c_i$ share the difficulty factor, $c_i/r_i$ does not depend on difficulty. Across all pools and seeds, rewards range from 3.40 to 10.25, prices from 6.61 to 22.11, $c_i/r_i$ from 1.10 to 3.60 with median 2.00, and wrong-label losses from 3.26 to 267.45 with mean 22.90. The budget is $30$ times the median price of the complete pool.
+
+
+\subsection{Numerical Evaluation and Trace Reuse}
+The initial main implementation uses the dense backend when its cross-moment tensor fits in 3~GiB and the blocked backend otherwise; the blocked backend scores groups of 128 candidates, and candidates in the same leaf with identical hypothesis distributions share their moment rows and are evaluated once. The auxiliary implementation uses exact rectangular moments, candidate blocks of 512, and a cache threshold of 256 tasks for small subtrees. These numbers control working storage and cache reuse. None truncates the task pool, the feasible candidate set, or the observable context tree. Binary hypotheses that differ only in their residual allocation define identical distributions and can be combined by summing prior masses. This optional exact simplification was checked separately; the retained experiment runs preserve the original hypothesis ordering.
+
+Two settings admit exact prefix reuse. Removing the stop gate preserves every previously selected positive-gain purchase before continuing. Under a reduced budget, if the original maximizer remains affordable, it is still a maximizer over the smaller feasible set. Reuse ends when that condition fails, and all feasible scores are recomputed. If the original stop condition has been reached, restricting the feasible set cannot introduce a positive score. Replayed prefixes still invoke the paid oracle, deduct costs, and update evidence. Twenty-six trajectories were checked against complete rescoring with identical query sequences and final delivery.
+
+The verification records include 25 default trajectory replays in the auxiliary implementation and all auxiliary settings replayed on the full 8,315-task product/TLLC input for the first economic seed. Dense and blocked moments are compared across all auxiliary settings; separate numerical checks test evidence and cross moments. These tests address mathematical and implementation equivalence. The audit additionally checks every configuration, input hash, and paid-query trace. For binary outcomes, the extension recovers the second cross moment from $J_{ji}(1)=\mu_i-J_{ji}(0)$ to reduce repeated computation. Scores near ties or the stopping threshold use the original evaluation. State checks and complete trajectory comparisons verify the equivalence. Multiclass pools use FP64 GPU cross moments. Each of two storage implementations passes nine state checks and four complete trajectory comparisons, supplemented by full traces on five further pools, preserving query and delivery decisions. The comprehensive audit recomputes realized utility, accounting identities, paid-label access, uniqueness of queries, and budget feasibility for all 11,016 reported rows. The 2,334 files in the main-release checksum list remain unchanged, and rerunning the main configuration within the supporting framework reproduces the original query sequences and deliveries.
+
+\section{Model Construction and Conditional Evaluation}
+
+\label{app:model}
+
+\subsection{Notation}
+
+Table~\ref{tab:notation} summarizes the main notation of the main text.
+
+\begin{table}[t]
+\caption{Main notation. Default hyperparameter values are listed in Table~\ref{tab:settings}.}
+\label{tab:notation}\centering\smalltable
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\columnwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Problem and economics}} \\
+$n$, $C$ & Numbers of tasks and classes \\
+$Y_i$ & Unknown reference label of task $i$ \\
+$a_i$, $q_i$ & Fixed predicted label and upstream probability vector \\
+$r_i$, $c_i$ & Reward for a correct delivery and gold-label price \\
+$L_i(a_i,y)$ & Loss of delivering $a_i$ when the truth is $y$ \\
+$U_i(y)$ & Utility of an unverified delivery, \eqref{main-eq:utility} \\
+$B$, $B_{\rm r}$ & Total and remaining budget \\
+$Q_{\rm tr}$ & Prepaid training tasks of the upstream model \\
+$H$, $Q_H$ & Paid calibration history and its purchased tasks \\
+$R_H$ & Remaining candidate tasks under $H$ \\
+$\mu_i(H)$ & Posterior mean utility $\E[U_i(Y_i)\mid H]$ \\
+$S(H)$, $T(H)$ & Delivery set and terminal value, \eqref{main-eq:terminal} \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Calibration hypotheses}} \\
+$\mathcal{H}$, $K$ & Hypothesis bank and its size $K=|\mathcal{H}|$ \\
+$p_{hi}(y)$ & Class distribution of task $i$ under hypothesis $h$ \\
+$w_h$ & Prior weight of $h$ \\
+$p_i^0$ & Initial predictive distribution, \eqref{main-eq:p0} \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Context sharing and evidence}} \\
+$v$, $I_v$ & Node of the context tree and its tasks \\
+$\alpha$, $\beta$ & Prior masses of the independent branch and the pooled explanation \\
+$w_{vh}(H)$ & Posterior weight of $h$ at node $v$ \\
+$Z_v^{\rm pool}(H)$, $Z_v(H)$ & Pooled and mixture evidence at $v$ \\
+$\rho_v(H)$, $\alpha(H)$ & Posterior masses of the pooled explanation at $v$ and the independent branch \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Acquisition}} \\
+$\Delta_j(H)$ & One-step value of purchasing task $j$, \eqref{main-eq:gain} \\
+$I_j(H)$ & Information value of $j$ for the other tasks, \eqref{main-eq:info} \\
+$J_{ji}(y;H)$ & Cross moment $\E[\ind\{Y_j=y\}U_i(Y_i)\mid H]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Table~\ref{tab:settings} lists the default settings of the calibration bank, context mixture, and acquisition rule in Equations~\eqref{main-eq:calibrator}--\eqref{main-eq:p0} and Algorithm~\ref{main-alg:magic}. The confidence-dependent family contains $3\times5\times2=30$ hypotheses, and the confidence-independent family contains $11\times2=22$, giving $K=52$. The prior-sensitivity analysis in the main text varies $\gamma$, $\alpha$, and $\beta$ one at a time while holding the other settings fixed.
+
+\begin{table}[t]
+\caption{Default MAGIC settings, shared by all datasets, baselines, and economic settings.}
+\label{tab:settings}\centering\smalltable\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lll}
+\toprule
+Symbol & Role & Default \\
+\midrule
+$\kappa$ & Confidence clipping & $10^{-6}$ \\
+$\mathcal{G}_t$ & Calibration slopes & $\{0.5,1,2\}$ \\
+$\mathcal{G}_b$ & Calibration offsets & $\{-4,-2,0,2,4\}$ \\
+$\lambda_t,\lambda_b$ & Slope and offset regularization & $1/2,\ 1/8$ \\
+$\mathcal{P}$ & Constant correctness probabilities & $\{0.05,0.1,0.2,\ldots,0.9,0.95\}$ \\
+$\eta$ & Upstream-residual mass & $0.75$ \\
+$\gamma$ & Confidence-independent family mass & $0.25$ \\
+$K$ & Number of hypotheses & $52$ \\
+$\alpha$ & Independent-branch mass & $0.5$ \\
+$\beta$ & Pooled mass at internal nodes & $0.5$ \\
+-- & Purchase threshold & $10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Residual Probabilities}
+For a fixed-label correctness probability $p_{hi}(a_i)$, the upstream-residual hypothesis distributes $1-p_{hi}(a_i)$ over $y\ne a_i$ proportionally to $q_i(y)$; the uniform-residual hypothesis uses $(1-p_{hi}(a_i))/(C-1)$. Degenerate residual mass is handled by a uniform residual. The family weights are normalized before use. A broad constant-correctness hypothesis still allows a task-specific distribution over incorrect classes through the upstream residual; ``constant'' refers only to the probability of the fixed label being correct.
+
+Public rank transformations and tree construction precede purchases. Consequently, selecting a task does not change the context partition. The posterior can nevertheless change the relative weight assigned to pooled and split explanations. In an unsplittable nonsingleton, the alternative to pooling is independent mixing at individual tasks. This avoids manufacturing context distinctions from task order. Because the features have different units, the midrank transformation puts all of them in $(0,1)$ before splitting, and balanced cuts keep the tree shallow.
+
+\subsection{Evidence under Adaptive Purchases}
+Let $H_t$ denote a particular observed history and $\varphi_t(j\mid H_t)$ the action probability under the policy. The likelihood of the history contains products of label likelihoods and action probabilities. Given the same realized history and public inputs, the action factors do not depend on the latent calibration hypothesis. They cancel in Bayes' rule. For a deterministic policy they equal one along the reached path. The conditioning argument assumes that task selection uses public inputs and previously purchased labels.
+
+For a split node, child evidence factors because its child laws are independent conditional on that split. For a pooled node, observations update the shared hypothesis weights. The mixture evidence then normalizes both explanations. At the outer independent branch, observing task $j$ leaves the remaining task marginals unchanged within that branch, while the branch's posterior mass can change. Thus, the full model can transfer information both through a shared hypothesis and through evidence about the degree of sharing itself.
+
+\subsection{Why Exact Cross Moments Are Sufficient}
+The terminal decision is separable over remaining tasks. For an outcome with positive probability, its conditional mean utility is the cross moment divided by that outcome probability. Positive homogeneity of $[\cdot]_+$ eliminates this denominator in the expectation. An outcome with zero probability has zero cross moment and contributes zero. This proves that the acquisition identity remains well-defined without explicit division by tiny outcome probabilities.
+
+The diagonal must be treated separately. For example, $\E[\ind\{Y_j=y\}U_j(Y_j)]=p_j(y)U_j(y)$, whereas multiplying hypothesis-wise marginal means generally yields a different expression. MAGIC removes the queried task from terminal delivery and accounts for it by $r_j-c_j$. This is why only off-diagonal moments appear in the acquisition sum.
+
+The finite probabilistic model permits exact evaluation of the one-step objective without Monte Carlo sampling. The expected-return theorem requires correct conditional expectations at reached histories, including conditioning on the information already embedded in baseline predictions.
+
+\section{Ablation Definitions and Comparison References}
+\label{app:ablations}
+Global-pool-only replaces the entire hierarchy and outer independent mixture with one shared calibrator. No-broad removes the 22 confidence-independent hypotheses and renormalizes the remaining 30. Direct-only acquisition replaces the score by $r_j-c_j-[\mu_j]_+$; purchased labels would still update the joint posterior if a query were made. No-stop retains full gain ranking but continues while any task is affordable, regardless of the sign of its score. Compulsory delivery replaces both lookahead terminal utility and final delivery with delivery of all remaining fixed labels, producing score $r_j-c_j-\mu_j$.
+
+The global-pool control changes more than one structural component, and compulsory delivery changes acquisition as well as final decisions. Each comparison measures the corresponding joint intervention. Similarly, changing $\gamma$ can alter initial marginals, unlike changing $\alpha$ or $\beta$.
+
+Let $N_v$ be variant $v$'s final net utility, $N_0$ the common default-prior no-query reference, and $N_{v,0}$ the variant's own no-query value. Then
+\begin{equation}
+ N_v-N_0=(N_{v,0}-N_0)+(N_v-N_{v,0}).
+\end{equation}
+The first term measures a changed starting decision and the second measures purchases and subsequent delivery relative to that starting decision. Comparing only the second term can favor a variant with a poor starting point. We therefore assess relative performance using $N_v-N_{\rm full}$ and report own-reference gains only for interpretation. In a price scenario, $N_0$ is recalculated with that scenario's training prices; the difference from the original final utility also includes changes in training expenditure.
+
+\begin{table}[t]
+\caption{Paired sensitivity details over 108 combinations. Difference and W/T/L compare final utility with default MAGIC. Median gain uses the setting's common reference. Intervals are descriptive cluster-bootstrap intervals.}
+\label{tab:intervals}\centering\smalltable
+\begin{tabular}{lrrrr}
+\toprule
+Setting & Difference & 95\% CI & W/T/L & Median gain \\
+\midrule
+$\alpha=0$ & 0.0739 & [0.0239, 0.1682] & 74/0/34 & 0.4660 \\
+$\gamma=0.10$ & -0.1433 & [-0.3589, 0.0339] & 56/2/50 & 0.2455 \\
+$\gamma=0.50$ & 0.1045 & [-0.0876, 0.3194] & 59/0/49 & 0.3124 \\
+$\alpha=0.25$ & 0.1276 & [0.0163, 0.2735] & 61/0/47 & 0.3609 \\
+$\alpha=0.75$ & -0.2911 & [-0.5738, -0.0868] & 32/0/76 & 0.0411 \\
+$\beta=0.25$ & 0.0118 & [-0.0415, 0.0540] & 54/0/54 & 0.2444 \\
+$\beta=0.75$ & 0.0025 & [-0.1353, 0.1847] & 34/0/74 & 0.1408 \\
+$B=15\tilde c$ & -0.0241 & [-0.0516, -0.0031] & 28/39/41 & 0.2048 \\
+$B=60\tilde c$ & 0.0056 & [-0.0157, 0.0254] & 20/62/26 & 0.2541 \\
+$c\times0.5$ & 0.6001 & [0.2893, 1.0945] & 106/0/2 & 0.7768 \\
+$c\times2$ & -0.4483 & [-0.8692, -0.1702] & 18/0/90 & 0.0353 \\
+$\gamma=0.125$ & -0.0652 & [-0.1838, 0.0211] & 55/2/51 & 0.2591 \\
+$\gamma=0.375$ & 0.0886 & [-0.0409, 0.2417] & 56/0/52 & 0.2745 \\
+$\gamma=0.625$ & 0.1293 & [-0.1586, 0.5032] & 50/0/58 & 0.2482 \\
+$\gamma=0.75$ & 0.1699 & [-0.1314, 0.5846] & 56/0/52 & 0.3712 \\
+$\gamma=0.875$ & 0.1829 & [-0.1505, 0.6221] & 59/0/49 & 0.3692 \\
+$\gamma=1$ & 0.0253 & [-0.4718, 0.5325] & 46/0/62 & 0.2905 \\
+$\alpha=0.125$ & 0.1557 & [0.0240, 0.3339] & 72/0/36 & 0.3656 \\
+$\alpha=0.375$ & 0.0935 & [0.0136, 0.2050] & 68/1/39 & 0.3165 \\
+$\alpha=0.625$ & -0.0315 & [-0.0906, 0.0058] & 42/0/66 & 0.1936 \\
+$\alpha=0.875$ & -0.5520 & [-1.0911, -0.2048] & 21/0/87 & 0.0015 \\
+$\alpha=1$ & -0.7475 & [-1.2251, -0.4135] & 16/0/92 & 0.0000 \\
+$\beta=0$ & -0.7475 & [-1.2251, -0.4135] & 16/0/92 & 0.0000 \\
+$\beta=0.125$ & -0.4021 & [-1.0071, -0.0322] & 38/0/70 & 0.0568 \\
+$\beta=0.375$ & 0.0211 & [-0.0093, 0.0478] & 52/3/53 & 0.3319 \\
+$\beta=0.625$ & -0.0110 & [-0.0569, 0.0303] & 40/4/64 & 0.2044 \\
+$\beta=0.875$ & -0.0171 & [-0.1816, 0.1806] & 32/0/76 & 0.0902 \\
+$\beta=1$ & -0.0966 & [-0.2384, 0.0365] & 31/0/77 & 0.0549 \\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\begin{table*}[t]
+\caption{All paired comparisons, extending Table~\ref{main-tab:comparisons} with rules run until budget exhaustion. Difference is final net utility minus MAGIC per task; W/T/L counts combinations where the variant is better, tied, or worse. Holm correction applies within each block.}
+\label{tab:paired}\centering\smalltable\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Comparison & Difference & 95\% CI & W/T/L & Holm $p$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Acquisition rules, matched queries}} \\
+Decision boundary & 0.0362 & [-0.0942, 0.2003] & 43/0/65 & 0.8789 \\
+Random & -0.1143 & [-0.1856, -0.0645] & 29/0/79 & 0.0273 \\
+Cost-normalized unc. & -0.3876 & [-0.5307, -0.2620] & 18/0/90 & 0.0273 \\
+Margin & -0.5046 & [-0.6193, -0.4074] & 13/0/95 & 0.0273 \\
+Vote disagreement & -0.5169 & [-0.7012, -0.3482] & 19/0/89 & 0.0273 \\
+Entropy & -0.5222 & [-0.6776, -0.4030] & 15/0/93 & 0.0273 \\
+Least confidence & -0.5239 & [-0.6645, -0.4038] & 13/0/95 & 0.0273 \\
+\multicolumn{5}{l}{\emph{Acquisition rules, budget exhaustion}} \\
+Decision boundary & -0.0721 & [-0.1938, 0.0259] & 36/0/72 & 0.3906 \\
+Random & -0.1853 & [-0.3067, -0.0855] & 25/0/83 & 0.0273 \\
+Cost-normalized unc. & -0.5131 & [-0.7546, -0.3087] & 17/0/91 & 0.0273 \\
+Vote disagreement & -0.5714 & [-0.8308, -0.3514] & 17/0/91 & 0.0273 \\
+Margin & -0.6255 & [-0.8367, -0.4416] & 11/0/97 & 0.0273 \\
+Entropy & -0.6325 & [-0.8640, -0.4353] & 12/0/96 & 0.0273 \\
+Least confidence & -0.6557 & [-0.8798, -0.4653] & 12/0/96 & 0.0273 \\
+\multicolumn{5}{l}{\emph{Component ablations}} \\
+Budget exhaustion & -0.0219 & [-0.1217, 0.0841] & 44/8/56 & 0.7031 \\
+Global sharing & -0.1855 & [-0.4070, 0.0753] & 40/0/68 & 0.4531 \\
+Direct-only queries & -0.7475 & [-1.2251, -0.4135] & 16/0/92 & 0.0195 \\
+w/o broad hypotheses & -0.7804 & [-1.8415, -0.0573] & 48/0/60 & 0.3633 \\
+Compulsory delivery & -2.4545 & [-3.6674, -1.1229] & 7/0/101 & 0.0195 \\
+\multicolumn{5}{l}{\emph{Context-tree variants}} \\
+Random-split tree & -0.1882 & [-0.2973, -0.1214] & 26/0/82 & 0.0234 \\
+w/o class indicator & -0.1619 & [-0.2754, -0.0656] & 27/3/78 & 0.0586 \\
+w/o entropy & -0.0085 & [-0.0387, 0.0090] & 30/58/20 & 1.0000 \\
+w/o confidence & -0.0033 & [-0.0216, 0.0086] & 24/52/32 & 1.0000 \\
+w/o annotation count & 0.0019 & [-0.0211, 0.0194] & 39/29/40 & 1.0000 \\
+w/o margin & 0.0451 & [-0.0408, 0.1373] & 50/13/45 & 1.0000 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\section{Statistical Units and Complete Main Results}
+\label{app:statistics}
+Let $d_{ebs}$ be a per-task gain for dataset $e$, upstream $b$, and economic realization $s$. The principal observation is $\bar d_{eb}=\frac13\sum_s d_{ebs}$ and the main mean is $\frac1{108}\sum_{e,b}\bar d_{eb}$. For paired differences, the same averaging is applied to variant-minus-full values. The index $s$ denotes economic settings with baseline predictions held fixed.
+
+The three ZenCrowd pools contain the same 2,040 tasks with identical ground truth and differ only in the workers whose annotations they include, and valence5 and valence7 share their tasks; these related datasets form shared clusters, giving 9 clusters in total. For the 9 dependence clusters, write $D_g$ for the sum of paired differences in cluster $g$ and $m_g$ for its number of combinations. A bootstrap resample of cluster indices $g_1,\ldots,g_{9}$ produces
+\begin{equation}
+ \widehat d^*=\frac{\sum_{k=1}^{9}D_{g_k}}{\sum_{k=1}^{9}m_{g_k}}.
+\end{equation}
+This keeps all observations in a sampled cluster together and preserves combination weighting. The interval uses empirical 2.5th and 97.5th percentiles of 20,000 resamples with seed 20261025. Sign-flip inference enumerates $2^{9}$ sign assignments to the cluster sums and compares the absolute signed sum with the observed absolute sum. With nine clusters, the smallest attainable two-sided $p$-value is $2/2^9\approx0.0039$. The null hypothesis assumes cluster-level sign symmetry. Holm correction controls each comparison family under the test assumptions: the five ablations, the seven acquisition rules under each budget mode, and the six context-tree variants. Sensitivity intervals are descriptive. Ablations and prior settings share the default reference; price experiments use the reference at their respective prices.
+
+Table~\ref{tab:seeds} retains all three economic groups separately. Tables~\ref{tab:complete1} and~\ref{tab:complete2} show every averaged main combination, including zero and negative outcomes. These values are rounded for presentation; sign classifications use unrounded values and the stated tolerance.
+
+\begin{table}[t]
+\caption{Economic groups before averaging. }
+\label{tab:seeds}\centering\smalltable
+\begin{tabular}{lrrrr}
+\toprule
+Economic seed & Net gain & Positive & Zero & Negative \\
+\midrule
+20261401 & 0.7056 & 73 & 4 & 31 \\
+20261402 & 0.6249 & 79 & 2 & 27 \\
+20261403 & 0.9122 & 85 & 2 & 21 \\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\begin{table*}[t]
+\caption{Complete main net-utility increments, part I. Values are per task and average three economics.}
+\label{tab:complete1}\centering\smalltable
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset & BCC & BWA & CrowdFM & LAGNN & DawidSkene \\
+\midrule
+CF & 0.2000 & 0.3910 & -0.3074 & 0.5355 & 0.2573 \\
+Face & 0.1678 & 0.1263 & 0.1955 & 0.0511 & 0.9881 \\
+Senti & 0.0519 & 0.6598 & 0.0590 & 0.8614 & 0.2056 \\
+Web & 0.0550 & 1.0122 & 0.9350 & 0.4438 & 0.2828 \\
+ZenCrowd\_all & -0.0244 & 0.2619 & -0.0121 & 0.0146 & 0.2089 \\
+ZenCrowd\_in & 0.1413 & 0.1680 & 0.0714 & -0.1472 & 0.2267 \\
+ZenCrowd\_us & 0.0811 & 0.0023 & -0.0125 & 0.0292 & 0.1027 \\
+aircrowd6 & 0.1580 & 0.0284 & 0.0204 & 0.6263 & 0.4661 \\
+fej2013 & -0.0238 & 0.0274 & 0.4323 & 0.2639 & 1.0381 \\
+product & -0.0124 & 0.0152 & 0.0724 & 0.2229 & 0.1058 \\
+valence5 & 2.3991 & -0.0596 & 0.7179 & 0.0571 & 1.6428 \\
+valence7 & 9.7230 & 0.5586 & 3.6054 & 0.0991 & 7.4294 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+\begin{table*}[t]
+\caption{Complete main net-utility increments, part II. On valence7, MajorityVote and TIN have identical reference deliveries and realized gains in every economic setting, so their entries coincide.}
+\label{tab:complete2}\centering\smalltable
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & MACE & MajorityVote & TIN & TLLC \\
+\midrule
+CF & 0.3625 & 2.4932 & 2.3180 & 0.2011 \\
+Face & 0.4318 & 0.0165 & 0.0746 & -0.1136 \\
+Senti & -0.0698 & 2.6326 & 2.6168 & 0.2071 \\
+Web & 0.5192 & 1.7684 & 1.9726 & 0.7051 \\
+ZenCrowd\_all & -0.0065 & 0.5810 & 0.6435 & 0.0686 \\
+ZenCrowd\_in & 0.2734 & 0.3416 & 0.3017 & 0.1602 \\
+ZenCrowd\_us & 0.2334 & 0.5300 & 3.2727 & -0.0231 \\
+aircrowd6 & -0.1014 & 1.4323 & 1.9788 & 0.0268 \\
+fej2013 & 0.2948 & 0.4236 & 3.1172 & 1.1881 \\
+product & 1.4454 & 1.0889 & 1.1306 & 1.1601 \\
+valence5 & 1.1164 & -0.1166 & -0.1465 & -0.3266 \\
+valence7 & 5.6864 & 0.0847 & 0.0847 & 0.7579 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\section{Accounting and Diagnostic Definitions}
+\label{app:accounting}
+Let $S_0$ be the common no-additional-query delivery set, $Q_+$ the additional purchased set, and $S$ the final unqueried delivery set. All exclude prepaid training tasks. Writing $u_i=U_i(Y_i)$ for offline realized utility, define
+\begin{align}
+ D&=\frac1n\sum_{j\in Q_+}\big(r_j-\ind\{j\in S_0\}u_j\big),\\
+ V&=\frac1n\left(\sum_{i\in S\setminus S_0}u_i-
+ \sum_{i\in S_0\setminus(S\cup Q_+)}u_i\right),\\
+ C_+&=\frac1n\sum_{j\in Q_+}c_j.
+\end{align}
+The exact identity is $N-N_0=D+V-C_+$. The direct term measures gold delivery relative to what the reference would have delivered on purchased tasks. The other-task term measures changes on tasks that remain unqueried. It may include changed initial decisions in prior-changing ablations. This decomposition follows the realized decisions and their costs. The ratio 85.31\% is the ratio of the aggregate other-task gain to aggregate gross gain. The identity is checked for every run.
+
+For each full-MAGIC run, let $A$ be its final unqueried set. The multiclass Brier score is
+\begin{equation}
+ \operatorname{Brier}(p)=\frac1{|A|}\sum_{i\in A}\sum_{y=1}^{C}
+ (p_i(y)-\ind\{Y_i=y\})^2.
+\end{equation}
+It is not divided by $C$. Fixed-label ECE partitions $p_i(a_i)$ into ten equal-width bins and sums each bin's frequency times the absolute difference between mean confidence and empirical fixed-label correctness. Upstream, initial-prior, and final-posterior scores use the identical $A$ within each run. Reported means weight runs equally. Both measures are computed on the adaptively selected remaining tasks.
+
+Learning curves count additional verification steps, excluding prepaid training. Every prefix mean uses all 324 runs. A run that has already stopped contributes its last realized value; an inactive run contributes zero gain. These curves describe progress under the original budget. Budget sensitivity is evaluated separately.
+
+Across all 324 runs, with the terminal state carried forward after stopping, mean cumulative gain reaches 0.2955 after one additional query, 0.5788 after five, 0.6789 after ten, and 0.7330 after twenty. The final gain is 0.7475, so most average improvement occurs early. Of the 5,125 verification steps, 2,014 have negative realized increments, showing variation within individual trajectories.
+
+\subsection{Delivery-Level Diagnostics}
+Let $S_0$ be the delivery set before verification and $Q_{\rm tr}$ the paid training set. Define per-task decision headroom by
+\begin{equation}
+ E_0=\frac1n\left(\sum_{i\in S_0:a_i\ne y_i}L_i(y_i)+\sum_{i\notin S_0\cup Q_{\rm tr}:a_i=y_i}r_i\right).
+\end{equation}
+This counts wrong-delivery losses and rewards of correctly predicted but rejected tasks. New error loss concerns incorrect predictions in $S\setminus S_0$; lost correct reward concerns correct predictions in $S_0\setminus(S\cup Q)$. The favorable counterparts are recovered correct deliveries and avoided wrong deliveries. Their signed sum equals other-task gain. Task stakes are $\zeta_i=r_i+\frac1{C-1}\sum_{y\ne a_i}L_i(y)$, and dispersion is their standard deviation divided by their mean. Boundary proximity is the fraction satisfying $|\mu_i(\varnothing)|<0.1\zeta_i$. Economic settings are averaged within combinations before computing quartiles and Spearman associations. Failure-case posteriors replay the recorded paid observations; expected and realized utility sums for newly delivered or rejected sets are divided by the original pool size. Reference labels enter these diagnostics only after decisions have finished.
+
+\begin{table*}[t]
+\caption{Five combinations with the lowest utility gains. New error loss and lost correct reward concern delivery changes on unpurchased tasks; utility and cost are per task.}
+\label{tab:failures}\centering\smalltable
+\begin{tabular}{llrrrrr}
+\toprule
+Dataset & Baseline & Accuracy & New error loss & Lost correct reward & Query cost & Utility gain \\
+\midrule
+valence5 & TLLC & 46.00\% & 0.2858 & 0.0386 & 0.4438 & -0.3266 \\
+CF & CrowdFM & 88.33\% & 0.3213 & 0.0954 & 0.2542 & -0.3074 \\
+ZenCrowd\_in & LAGNN & 77.25\% & 0.2877 & 0.6282 & 0.1174 & -0.1472 \\
+valence5 & TIN & 35.00\% & 0.1250 & 0.0000 & 0.1784 & -0.1465 \\
+valence5 & MajorityVote & 33.00\% & 0.1684 & 0.0000 & 0.0267 & -0.1166 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{synthetic.pdf}
+\caption{Synthetic validation. Left: predicted (sum of one-step gains) and realized gains on correctly specified pools, with 95\% bootstrap intervals over pools. Middle and right: gains of MAGIC, the decision-boundary heuristic, and random selection at MAGIC's query count under majority-vote and Dawid--Skene upstreams; each row varies one factor from the default.}
+\label{fig:synthetic}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{runtime.pdf}
+\caption{Mean time per acquisition step versus pool size, measured in a single process. (a)--(b)~Log--log curves for each backend on product (two classes) and Web (five classes); numbers in the legend are log--log slopes, and the shaded band between the GPU and the fastest CPU backend marks the speed-up. (c)~GPU speed-up over the fastest CPU backend at each pool size.}
+\label{fig:runtime}
+\end{figure*}
+
+\section{Supporting Experiments}
+\label{app:supporting}
+Unless stated otherwise, supporting runs read the frozen main-release inputs, verify their hashes, and use the averaging and cluster inference of Section~\ref{main-sec:protocol}. A run denotes one input (dataset, baseline, and economic seed) under one experimental condition; when several acquisition rules are compared, all of them are evaluated within the same run on that input.
+
+The auxiliary grid contains 34 configurations: the default, five ablations, 24 one-factor prior settings (eight non-default values each of $\gamma$, $\alpha$, and $\beta$), two budgets, and two price multipliers. Together they comprise 11,016 runs including the 324 main runs (3,672 combinations after averaging economics). The supporting study adds 24,979 completed runs: 2,268 subsample the six largest pools (including 162 full-pool runs that reproduce the main results), 1,570 use synthetic pools, 2,592 draw labels from known laws on the frozen inputs, and the remainder reuse the 324 frozen inputs with their gold labels. The exact-enumeration study additionally checks 12,360 small-pool candidates. Single-process timing is measured separately.
+
+\subsection{Alternative Acquisition Rules}
+Seven rules select tasks under MAGIC's posterior: random selection (five seeds), least confidence, entropy, margin, uncertainty divided by price, vote disagreement, and a decision-boundary heuristic that selects the task minimizing $|\mu_i(H)|/\zeta_i$, with stake $\zeta_i$ defined in Section~\ref{app:accounting}. With matched queries, each run buys as many new labels as the corresponding MAGIC run unless the budget or the pool is exhausted first, which happens in 25\%--32\% of runs depending on the rule; these rules therefore buy 13.8--15.0 new labels on average, compared with 15.82 for MAGIC; with budget exhaustion, it continues until no task is affordable. Delivery uses MAGIC's posterior and~\eqref{main-eq:terminal}. The Platt pipeline instead fits MAP Platt recalibration with prior $N((1,0),I)$ to purchased labels and delivers by the same utility threshold. The comparison comprises 1,296 runs: the 324 main inputs under four conditions (MAGIC's posterior or the Platt pipeline, each with matched queries or budget exhaustion), and each run evaluates all eleven rule trajectories.
+
+\subsection{Published Acquisition Methods}
+\label{app:published}
+Three acquisition principles cited in the main text are adapted to paid gold verification on the 324 main inputs. Published budgeted-crowdsourcing and advisor-selection methods acquire noisy labels or binary advice without a rejection action, so we compare their selection principles within the same posterior and not their original pipelines. \emph{Opt-KG} (Chen et al.) keeps a Dirichlet posterior with parameters one plus the vote counts for each task; the optimistic knowledge gradient of revealing the label is $1-\max_c I_c$, where $I_c$ is the posterior probability that class $c$ has the largest share, computed exactly for two classes and with 4,000 Monte Carlo draws otherwise. Delivery uses either this vote posterior or MAGIC's posterior. \emph{Optimistic utility} applies the same optimism to MAGIC's exact one-step gain, replacing the expectation over the outcome by its maximum, and stops when this optimistic gain is at most $10^{-8}$. \emph{Liu Local+Global} (Liu et al.) applies the A-optimal greedy rule of their Eq.~(5) to the correctness indicators $z_k$ of the upstream labels, scoring $\mathrm{Var}(z_j)+\sum_{k\ne j}\mathrm{Var}_{y}\,\E[z_k\mid Y_j=y]$ exactly under MAGIC's joint posterior; in the Gaussian case this coincides with the original criterion. \emph{Liu Local} keeps only $\mathrm{Var}(z_j)$, as in their Eq.~(7). \emph{Kapoor VOI} (Kapoor et al.) scores $r_j-c_j+\E_{z_j}\big[\sum_{k\ne j}\pos{\mu_k\mid z_j}\big]-\sum_k\pos{\mu_k}$ under a MAP logistic calibrator on the public context features, refitted exactly for both outcomes, over the 128 tasks closest to the delivery threshold, and stops when the score is at most $10^{-8}$. The advisor-selection methods MADDM and its cautious extension are not included, because their actions choose among imperfect advisors for individual binary decisions rather than selecting tasks for trusted labels.
+
+Each rule follows one deterministic trajectory until budget exhaustion; results at MAGIC's query count and under a rule's own stopping condition are exact prefixes of that trajectory, which was confirmed against separate runs on six inputs. Expected gains recomputed from the joint moments agree with MAGIC's native scores to within $7\times10^{-13}$. The study comprises 972 runs: the 324 main inputs in three computation groups, each evaluating one or more rule trajectories.
+
+\subsection{Cheaper and Noisy Gold Labels}
+Cheaper gold labels multiply all prices by 0.1 or 0.25 with the monetary budget fixed, and the reference is recomputed with the new training prices. Random selection (three seeds) and cost-normalized uncertainty use MAGIC's posterior with matched queries or budget exhaustion (648 runs: the 324 main inputs at two price multipliers, each run evaluating MAGIC and the eight comparison trajectories).
+
+For $\theta\in\{5\%,10\%,20\%\}$, whether each task's gold label is corrupted is fixed before purchasing, so corruption does not depend on query order; prepaid training labels remain clean. The loss charged when an incorrect verified label is delivered (the task's mean, zero, or maximum wrong-label loss) affects evaluation only. With zero loss, MAGIC gains 0.7033, 0.5844, and 0.4812 per task. Random selection (three seeds), least confidence, and the decision-boundary heuristic buy MAGIC's query count under the same noise (972 runs: the 324 main inputs at three noise rates, each run evaluating MAGIC and the five comparison trajectories).
+
+\subsection{Noise-Aware Likelihood}
+\label{app:noise-aware}
+The noise-aware variant assumes that a returned gold label equals the reference label with probability $1-\theta_m$ and is otherwise uniform over the other $C-1$ classes. Only the observation channel changes: the hypothesis probabilities used to score candidate outcomes and to update evidence become $p_{hj}(y)(1-\theta_m)+(1-p_{hj}(y))\,\theta_m/(C-1)$, while terminal utilities keep the noise-free label distribution, so initial delivery is unchanged; every run asserts this. The direct value of delivering a purchased label becomes $(1-\theta_m)r_j$ minus $\theta_m$ times the task's mean wrong-label loss. The corruption streams are those of the noisy-gold experiment, and $\theta_m=0$ reproduces the original MAGIC query sequences and utilities exactly. Settings cross $\theta\in\{5\%,10\%,20\%\}$ with $\theta_m\in\{\theta/2,\theta,2\theta\}$ and add $\theta=0$ with $\theta_m\in\{5\%,10\%\}$ to measure the cost without noise (3,564 runs).
+
+\subsection{Synthetic Pools}
+\label{app:synthetic}
+Each pool has 500 tasks, rewards drawn from $U(5,9)$, price-to-reward ratios from $U(1.1,3.0)$, wrong-label losses from a log-normal distribution with median 15 and log-scale deviation 0.8, and a budget of 30 median prices. In the correctly specified setting, labels are sampled exactly from the joint law of the default MAGIC prior for 100 pools with two classes and 100 with three. In the misspecified setting, a Dawid--Skene-type simulation assigns tasks to five latent groups whose effects $\delta_g\sim N(0,\sigma^2)$ shift each worker's accuracy logit, with default $\sigma=1$, 20\% spammers, and $R=5$ votes per task. One factor varies at a time: $\sigma\in\{0,0.5,2\}$, spammer rate $\in\{0,0.4\}$, or $R\in\{3,7\}$. Smoothed majority vote and Dawid--Skene EM provide upstream predictions from the same votes, with 20 replicates per setting (520 runs in total).
+
+Fig.~\ref{fig:synthetic} summarizes the results. MAGIC exceeds random selection in all 16 misspecified settings, with 14 bootstrap intervals over replicates excluding zero, and exceeds the decision-boundary heuristic by 0.0721--0.3772 per task. The other-task share of gross gain ranges from 8.9\% to 74.7\% and is lower for Dawid--Skene than for majority vote in seven of eight settings.
+
+\subsection{Task-Value Dispersion}
+For positive rewards and wrong-label losses within a pool, $\log x'=\overline{\log x}+\psi(\log x-\overline{\log x})$, followed by a rescaling that restores the arithmetic mean. Prices, predictions, and budgets are unchanged, and $\psi=1$ reproduces the main runs (972 new runs). The mean coefficient of variation of task stakes is 0, 0.39, and 1.46 for $\psi=0$, 0.5, and 1.5. At $\psi=0$ the gain concentrates on fewer combinations: 62 improve and 26 decline, compared with 92 and 16 at $\psi=1$.
+
+\subsection{Two-Step Lookahead}
+For the three pools with at most 300 tasks (CF, valence5, and valence7; 81 runs, 27 combinations, two clusters), the two-step value is
+\begin{equation}
+ V_2(j)=\Delta_j(H)+\sum_y P(Y_j=y\mid H)\,\pos{\max_{j'}\Delta_{j'}\big(H\cup\{(j,y)\}\big)},
+\end{equation}
+evaluated for the 20 tasks with the largest one-step gain, where $j'$ ranges over tasks still affordable after paying for $j$. The policy buys the maximizer when $V_2>10^{-8}$ and replans. It makes 5.41 new queries on average, compared with 4.79, and gains 1.6767 compared with 1.4728. With two clusters the smallest attainable sign-flip $p$ is 0.5, which is also the observed value, so the cluster test is uninformative; a Wilcoxon test gives $p=0.5872$, and the two-step rule is better on 9 combinations, tied on 3, and worse on 15. The mean difference is $+0.2039$ (interval $[0.0024,0.3046]$), so this comparison cannot establish equivalence. In the 8 main-design runs where the one-step rule makes no purchase, the two-step rule buys labels in 2 runs (0.25 per run on average) and changes utility by $-0.0069$ per task on average, with no run improving, 6 tied, and 2 declining.
+
+\subsection{Controlled Misspecification, Exact Certificates, and Real-Pool Dose Response}
+\label{app:controlled}
+The true law follows Section~\ref{app:misspecification-protocol}. $Q_\Gamma$ multiplies the prior weight of the root-level independent or pooled event by $\Gamma$, so its density-ratio radius is exactly $\Gamma$; $R$ assigns tasks to five hidden groups with group-specific pooled calibrations. Pools follow the synthetic design of Section~\ref{app:synthetic} ($n=500$, budget of 30 median prices), with 25 pools per class count and setting. At every MAGIC purchase we record the nominal gain $\Delta_j=m_{X_j}$ (checked against the recursion to $10^{-6}$), $V_{X_j}$, $S_{X_j}$, the exact increment under $P^\star$ and under $Q_\Gamma$, and the largest marginal or pairwise total variation between $P^\star$ and $Q_\Gamma$ over the tasks involved, which serves as $\varepsilon$. Every trajectory also checks the pathwise identity between realized step increments and the realized gain. Table~\ref{tab:controlled} lists all settings; no structural, single-step, cumulative, decision-local, or total variation bound is violated.
+
+The exact-enumeration study uses pools with $n\in\{8,12,16,24,32\}$ and $C\in\{2,3\}$. For every candidate, it enumerates all sharing structures to obtain the exact critical radius and worst-case value, and compares them with the moment certificate (Table~\ref{tab:exact}). On balanced trees with $n$ from 64 to 4096, the moment certificate takes 1.2~ms to 41~ms (log--log slope 0.85).
+
+The real-pool dose response uses all 9 baselines on the 12 datasets with the first economic setting and the prices, budgets, and paid training labels of the main design. For each input, $Q_\Gamma$ and $R$ are built on that input's context tree and hypothesis bank, and labels are drawn twice per dose: $\Gamma=1$; $\Gamma\in\{2,4,8,16\}$ in each direction; and $\eta_{\rm mis}\in\{0.1,0.2,0.4\}$ at $\Gamma=1$ (12 doses, 2,592 runs). Large pools use the GPU backend for acquisition scores; certificates and true increments are computed in double precision on the CPU. Table~\ref{tab:dose} lists all doses; intervals bootstrap the 216 runs of each dose. Every certified lower bound is covered, so every purchase certified positive has a positive true increment, and every losing run loses through uncertified purchases. In the independent direction, the certified share falls with $\Gamma$ from 62.1\% to 3.3\%, together with the share of positive true increments, so the certificate tracks the growing risk. The median radius varies little across doses because it is computed from the model's posterior alone.
+
+\begin{table}[t]
+\caption{All controlled-misspecification settings ($C\in\{2,3\}$ pooled). Certified: share of purchases with a positive lower bound. Positive: share with a positive true increment among certified and uncertified purchases. Local/global: range over $C$ of the median ratio of the decision-local error bound to the pairwise error over all remaining tasks.}
+\label{tab:controlled}\centering\smalltable\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+$\Gamma$ & Direction & $\eta_{\rm mis}$ & Purchases & Certified & \multicolumn{2}{c}{Positive (\%)} & Local/global \\
+ & & & & (\%) & Cert. & Uncert. & (\%) \\
+\midrule
+1 & -- & 0 & 926 & 100.0 & 100.0 & -- & 1.0--1.3 \\
+1 & -- & 0.1 & 897 & 17.4 & 100.0 & 97.3 & 3.1--3.6 \\
+1 & -- & 0.2 & 1,065 & 6.9 & 100.0 & 90.1 & 2.9--3.4 \\
+2 & pooled & 0 & 975 & 71.7 & 100.0 & 86.6 & 3.3 \\
+2 & pooled & 0.1 & 944 & 3.2 & 100.0 & 92.8 & 3.9--4.3 \\
+2 & pooled & 0.2 & 956 & 2.2 & 100.0 & 90.9 & 2.8--3.4 \\
+2 & independent & 0 & 943 & 69.0 & 100.0 & 56.5 & 2.6--3.8 \\
+2 & independent & 0.1 & 836 & 2.9 & 100.0 & 81.3 & 2.5--3.2 \\
+2 & independent & 0.2 & 974 & 1.1 & 100.0 & 83.5 & 2.5--3.3 \\
+4 & pooled & 0 & 1,118 & 27.3 & 100.0 & 90.8 & 3.5--3.8 \\
+4 & pooled & 0.1 & 930 & 1.5 & 100.0 & 91.4 & 3.3--3.7 \\
+4 & pooled & 0.2 & 974 & 0.0 & -- & 88.8 & 3.1--3.4 \\
+4 & independent & 0 & 770 & 22.3 & 100.0 & 33.6 & 3.2--4.0 \\
+4 & independent & 0.1 & 922 & 1.5 & 100.0 & 55.3 & 3.0--3.3 \\
+4 & independent & 0.2 & 783 & 0.0 & -- & 54.7 & 2.9--3.6 \\
+8 & pooled & 0 & 1,157 & 12.8 & 100.0 & 86.6 & 3.3--3.5 \\
+8 & pooled & 0.1 & 945 & 0.1 & 100.0 & 88.7 & 3.4--4.1 \\
+8 & pooled & 0.2 & 930 & 0.0 & -- & 87.7 & 3.5--3.8 \\
+8 & independent & 0 & 742 & 8.0 & 100.0 & 26.9 & 2.8--3.0 \\
+8 & independent & 0.1 & 823 & 0.0 & -- & 40.3 & 3.6--3.9 \\
+8 & independent & 0.2 & 791 & 0.0 & -- & 40.5 & 2.7--3.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Moment certificate versus exact enumeration of all sharing structures. Cand.: candidates. $\log_{10}$ struct.: number of sharing structures on a $\log_{10}$ scale. Exceed: candidates whose moment radius exceeds the exact radius. Times are medians per candidate.}
+\label{tab:exact}\centering\smalltable
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & & & $\log_{10}$ & & \multicolumn{2}{c}{$\Gamma^{\rm cert}/\Gamma^{\rm exact}$} & \multicolumn{2}{c}{Time (ms)} \\
+\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+$n$ & $C$ & Cand. & struct. & Exceed & Median & 10\% & Moment & Exact \\
+\midrule
+8 & 2 & 300 & 1.39 & 0 & 0.52 & 0.22 & 0.27 & 0.92 \\
+8 & 3 & 300 & 1.42 & 0 & 0.74 & 0.15 & 0.28 & 0.99 \\
+12 & 2 & 660 & 2.02 & 0 & 0.68 & 0.12 & 0.36 & 1.21 \\
+12 & 3 & 660 & 2.02 & 0 & 0.73 & 0.17 & 0.36 & 1.30 \\
+16 & 2 & 1,020 & 2.70 & 0 & 0.69 & 0.09 & 0.41 & 1.37 \\
+16 & 3 & 1,020 & 2.72 & 0 & 0.71 & 0.13 & 0.45 & 1.56 \\
+24 & 2 & 1,740 & 4.04 & 0 & 0.66 & 0.06 & 0.51 & 1.80 \\
+24 & 3 & 1,740 & 4.05 & 0 & 0.67 & 0.08 & 0.54 & 1.91 \\
+32 & 2 & 2,460 & 5.39 & 0 & 0.64 & 0.06 & 0.65 & 2.27 \\
+32 & 3 & 2,460 & 5.42 & 0 & 0.58 & 0.04 & 0.66 & 2.38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Real-pool dose response (9 baselines on 12 datasets; 216 runs per dose). Law: direction of the structural distortion; Correct is the correctly specified law, and $\eta_{\rm mis}$ rows add contamination outside the context tree at $\Gamma=1$. Gain: true expected gain per task with 95\% run-bootstrap interval. Neg.: share of runs with negative true expected gain. Cert. and Pos.: shares of purchases with a positive lower bound and with a positive true increment. $\Gamma^{\rm cert}$: median certified structural radius at purchase.}
+\label{tab:dose}\centering\smalltable\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Law & $\Gamma$ & Gain & 95\% interval & Neg. & Cert. & Pos. & $\Gamma^{\rm cert}$ \\
+ & & & & (\%) & (\%) & (\%) & \\
+\midrule
+Correct & 1 & 0.351 & [0.306, 0.398] & 0.0 & 100.0 & 100.0 & 2.41 \\
+Pooled & 2 & 0.456 & [0.410, 0.504] & 0.0 & 60.3 & 96.6 & 2.27 \\
+Pooled & 4 & 0.625 & [0.564, 0.691] & 0.0 & 21.1 & 91.7 & 2.31 \\
+Pooled & 8 & 0.671 & [0.612, 0.733] & 0.0 & 9.1 & 88.7 & 2.30 \\
+Pooled & 16 & 0.809 & [0.737, 0.884] & 0.0 & 5.3 & 86.9 & 2.42 \\
+Independent & 2 & 0.210 & [0.173, 0.250] & 10.6 & 62.1 & 80.3 & 2.29 \\
+Independent & 4 & 0.096 & [0.054, 0.142] & 60.6 & 20.7 & 47.3 & 2.26 \\
+Independent & 8 & 0.024 & [$-$0.021, 0.074] & 74.1 & 7.3 & 29.8 & 2.22 \\
+Independent & 16 & $-$0.046 & [$-$0.085, 0.000] & 81.5 & 3.3 & 27.7 & 2.24 \\
+$\eta_{\rm mis}=0.1$ & 1 & 0.295 & [0.260, 0.333] & 0.5 & 16.3 & 96.5 & 2.27 \\
+$\eta_{\rm mis}=0.2$ & 1 & 0.280 & [0.246, 0.318] & 1.4 & 6.2 & 94.1 & 2.32 \\
+$\eta_{\rm mis}=0.4$ & 1 & 0.224 & [0.193, 0.258] & 2.3 & 2.7 & 83.5 & 2.35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Context-Tree Variants}
+Random trees replace the public splitting features with random features (three seeds). Feature-removal variants rebuild the tree without confidence, margin, annotation count, entropy, or class indicators. The hypothesis bank, priors, independent branch, and node pooling are unchanged, and each run asserts that its initial delivery matches the full model (2,592 runs).
+
+\subsection{Runtime}
+Timing uses one process with single-threaded BLAS and no concurrent jobs. Subpools of product (two classes) and Web (five classes) range from 250 tasks to the full pool. Fig.~\ref{fig:runtime} reports the mean time per acquisition step. Log--log slopes are 1.46, 1.88, 1.34, and 0.88 on product for the blocked, dense, exact-binary, and GPU backends, and 2.01, 1.96, and 0.58 on Web for the blocked, dense, and GPU backends. The CPU slopes are close to the quadratic pair interactions of exact moment computation, and the lower slopes on product reflect linear overhead at these sizes; the GPU slopes reflect incomplete device utilization at these sizes rather than a lower complexity. The dense CPU backend exceeds memory on the full product pool, where the blocked backend peaks at 0.5~GB and the GPU uses a 9.4~GB memory pool. On the full Web pool, a step takes 1.02~s on the blocked CPU backend and 0.031~s on the GPU.  At the largest pools, the GPU backend is 3.9 times faster than the fastest CPU backend on product and 25.8 times faster on Web (Fig.~\ref{fig:runtime}c).
+
+\subsection{Rank-Based Cross-Check}
+\label{app:rank}
+Treating the 108 combinations as independent, Wilcoxon signed-rank tests with Holm correction over the main gain and the five ablations give $p=3.1\times10^{-14}$ for the main gain and for direct-only queries, $1.3\times10^{-17}$ for compulsory delivery, $2.0\times10^{-4}$ for global sharing, and $0.012$ for removing the broad hypotheses, each in the direction of the cluster analysis. Global sharing and removal of the broad hypotheses are significant under this test but not under the cluster test (Holm $p=0.4531$ and 0.3633), which remains the primary analysis. Budget exhaustion is significant under neither test (Wilcoxon $p=0.29$; cluster Holm $p=0.7031$).
+
+% ============================================================
+% Extended experimental results moved from the main text
+% ============================================================
+\section{Extended Experimental Results and Discussion}
+\label{app:extended}
+
+This section gives the full experimental analysis summarized in Section~\ref{main-sec:experiments} of the main text.
+
+\subsection{Evaluation Protocol}
+\label{app:ext-protocol}
+Pool sizes range from 100 to 8,315 tasks, with 2--7 classes and 20,226 task entries in total; each pool contains every task with a reference label and annotations from at least two distinct workers after duplicate-vote consolidation. Reference labels are reserved for offline evaluation and enter the decision process only through paid queries. All candidate identities and features are public. The relative gain is computed after averaging utilities and is reported only when $\overline U_0>0$. Overall and per-baseline gains follow the same definition. Ablations and prior settings share the default reference; price experiments use the reference at their respective prices.
+
+An auxiliary grid adds five ablations, three one-factor prior grids, two budgets, and two price multipliers to the main design (11,016 runs in total). A supporting study (24,979 runs) evaluates alternative and published acquisition rules, cheaper and noisy gold labels, a noise-aware likelihood, joint loss--price scaling, task-value dispersion, two-step lookahead, context-tree variants, frozen structural weights, pool-size subsampling, and synthetic pools (Section~\ref{app:supporting}). A controlled-misspecification study adds 1,050 synthetic pools with a known true law, a dose-response study draws labels from known laws on the real pools for all 9 baselines (2,592 runs), and an exact-enumeration study checks the moment certificates on 12,360 small-pool candidates (Section~\ref{app:controlled}).
+
+\subsection{RQ1: Further Results}
+\label{app:ext-rq1}
+The task-entry-weighted mean gain is 0.5433, and no combination ties. TIN has the largest absolute gain (1.4470) and LAGNN the smallest (0.2548); BWA, with the strongest reference, has the smallest relative gain (13.36\%). Excluding Dawid--Skene, whose reference utility is near zero, relative gains are largest for TIN and BCC (295.73\% and 227.46\%), whose reference utilities are low (0.4893 and 0.4732). Dawid--Skene has a reference utility of only 0.0143, so its relative gain of 7530.05\% mainly reflects the near-zero denominator; its absolute gain is 1.0795. BWA gains 0.2660 from a reference of 1.9913. Valence7 contributes a mean gain of 3.1143, which is 34.72\% of the sum across dataset means; leave-one-dataset-out mean gains range from 0.5324 to 0.8000, with the minimum when valence7 is excluded.
+
+The three economic settings yield mean gains of 0.7056, 0.6249, and 0.9122. Fifty-two of the 108 combinations are nonnegative in all three settings, and 40 of the 92 with positive mean gain decline in at least one (Table~\ref{tab:seeds}).
+
+\subsection{RQ2: Further Results}
+\label{app:ext-rq2}
+\paragraph{Component ablations over the common reference}
+Over the common reference, the five ablations gain 0.7256 (budget exhaustion), 0.5621 (global sharing), 0.0000 (direct-only queries), $-0.0329$ (without broad hypotheses), and $-1.7070$ (compulsory delivery). Direct-only acquisition makes no additional purchases and has zero gain, the empirical counterpart of Corollary~\ref{main-cor:cost}: under $c_i>r_i$, the positive-gain stopping rule requires cross-task information value to justify a purchase. Compulsory delivery has 101 losses and 7 wins against MAGIC (Holm $p=0.0195$) and a mean net utility of $-0.5652$.
+
+\paragraph{Global sharing}
+Global sharing achieves a mean gain of 0.5621 (paired difference interval $[-0.4070,0.0753]$). It trails MAGIC on 68 combinations and leads on 40, and its dataset-mean utility is higher on Senti, valence5, and valence7. With nine dependence clusters, its deficit is not significant. The comparison sets the complete context-dependent mixture against a single shared calibrator.
+
+\paragraph{Adaptive versus frozen sharing}
+The frozen policy buys more labels (18.11 versus 15.82 per run) at a higher verification cost (0.2452 versus 0.1877), yet its gain on other tasks falls from 0.7979 to 0.6473 (Table~\ref{tab:frozen}). Freezing only $\alpha$ or only $\beta$ lowers the mean gain by 0.1376 and 0.0647, with intervals $[-0.2396,-0.0382]$ and $[-0.1112,-0.0314]$. At a common history, adaptive delivery gains 0.1619 per task over frozen delivery (interval $[0.0945,0.2494]$, $p=0.0078$), and the nominal value $m_{X_A}$ is positive on all 103 combinations where the two deliveries differ, as terminal Bayes optimality requires. The realized contrast is negative on 31 of them because it is evaluated on a single draw of the gold labels, but its mean remains significantly positive. On the synthetic pools with known true law (Table~\ref{tab:frozen-synthetic}), the advantage is 0.141--0.425 per task over all contamination levels when the true law shares more evidence than assumed (0.247--0.425 when $\eta_{\rm mis}=0$). When the true law shares less, there is less evidence to transfer, both policies approach zero gain, and the difference ranges from $-0.006$ to 0.209 ($-0.006$ to 0.116 when $\eta_{\rm mis}=0$). Adaptive sharing cannot dominate frozen sharing uniformly, but in these experiments it is never significantly worse.
+
+\paragraph{Context-tree construction}
+Splitting on random features, averaged over three seeds, lowers final utility by 0.1882 (interval $[-0.2973,-0.1214]$), and each seed is worse individually. Removing the class indicators lowers it by 0.1619 (interval $[-0.2754,-0.0656]$), not significant after Holm correction ($p=0.0586$). Removing confidence, margin, annotation count, or entropy changes utility by at most 0.0451, with every adjusted $p$ equal to 1.00; these four features summarize the same vote and probability vectors, so the tree can split on any of them. Useful sharing therefore depends on grouping tasks by informative public features, and the class indicators appear to carry information that the other features do not.
+
+\paragraph{Broad calibration hypotheses}
+Removing the broad hypotheses gives a common-reference gain of $-0.0329$ and a deficit of 0.7804 relative to MAGIC (interval $[-1.8415,-0.0573]$). The interval excludes zero, but with nine clusters the Holm-adjusted sign-flip test is not significant. This variant changes both the calibration before querying and the subsequent learning: its own no-query utility is 0.6576, and additional queries improve that value by 0.4512.
+
+\paragraph{Stopping and spending}
+Under budget exhaustion the extra expenditure slightly exceeds the extra benefit on average. The paired difference interval is $[-0.1217,0.0841]$ (Holm $p=0.7031$), and continued querying improves 44 combinations. Compulsory delivery changes both the lookahead objective and the final delivery rule.
+
+\paragraph{Alternative acquisition rules}
+At MAGIC's query count, the uncertainty rules retain at most 48\% of MAGIC's gain. Spending the remaining budget raises their purchases from about 14 to 24--28 per run and lowers their mean gains to 0.0919--0.2345, so they fall further behind MAGIC. The uncertainty rules and random selection all have Holm $p=0.0273$, and replacing the joint posterior with MAP Platt recalibration under the same rules lowers final utility by 1.1879--2.2241 (all Holm $p=0.0273$). The decision-boundary heuristic differs from MAGIC by $+0.0362$ (interval $[-0.0942,0.2003]$) and is better on 43 combinations and worse on 65 at the same query count; run until budget exhaustion it trails MAGIC by 0.0721 (interval $[-0.1938,0.0259]$, Holm $p=0.3906$). It inherits MAGIC's joint posterior and query count and, like the cross-moment score, targets delivery changes. The exact score thus supplies a positive-gain stopping rule that a ranking heuristic lacks.
+
+\paragraph{Published acquisition methods}
+Run until budget exhaustion, the adapted methods trail MAGIC by 0.0561 for optimistic Opt-KG (Holm $p=0.2812$) to 2.5567 for Kapoor VOI (Holm $p=0.0234$). After Holm correction, Liu Local (0.3940, $p=0.0234$), Opt-KG with MAGIC delivery (0.4955, $p=0.0312$), and Kapoor VOI are significantly worse, whereas Liu Local+Global (0.1442) and Opt-KG with vote delivery (0.9696) are not ($p=0.2812$ and 0.1641). The Kapoor pipeline already starts 0.87 below the common reference before any purchase, and its purchases lower utility further. At MAGIC's query count, Local+Global and optimistic Opt-KG differ from MAGIC by $+0.0050$ and $-0.0041$ (both Holm $p=1.0000$). Under its own stopping rule, optimistic Opt-KG is not significantly different from MAGIC ($+0.1151$, interval $[-0.1103,0.4153]$) but buys 25.16 new labels per run, compared with 15.82 for MAGIC. MAGIC makes no purchase in 2.5\% of runs (Fig.~\ref{main-fig:budget}c), and every rule loses gain when it keeps buying beyond MAGIC's query count (Fig.~\ref{main-fig:budget}d).
+
+\subsection{RQ3: Further Results}
+\label{app:ext-rq3}
+The grids also retain the existing $\gamma=10\%$ result. Setting $\beta=25\%$ raises both the mean gain (0.7593) and the nonnegative rate (87.96\%), although it is not the peak. The paired difference of $\alpha=12.5\%$ from the default is $+0.1557$ (interval $[0.0240,0.3339]$).
+
+\paragraph{Broad-hypothesis mass}
+The highest observed mean occurs at $\gamma=87.5\%$: 0.9304, an 81.49\% relative gain, with a nonnegative rate of 75.93\%. The 0\% and 100\% endpoints give gains of $-0.0329$ and 0.7728. This parameter changes the calibration before querying as well as the subsequent learning, so the curve reflects both effects.
+
+\paragraph{Independent-component mass}
+The highest observed mean occurs at $\alpha=12.5\%$: 0.9032, a 79.11\% relative gain, with a nonnegative rate of 83.33\% and 72/0/36 paired wins, ties, and losses against the default. The 0\% and 100\% endpoints give gains of 0.8214 and 0.0000. At 0\% the model uses only the context branch, while 100\% makes the tasks independent; under the current prices, the independent endpoint supplies no cross-task information value to cover the purchase cost and makes no additional queries. On these 12 pools, a smaller independent mass raises the mean gain, but it does not raise the frequency of improvement: the nonnegative rate at $\alpha=0\%$ is below the default, and among the settings that make purchases it is highest at $\alpha=37.5\%$ (88.89\%). The endpoint $\alpha=0\%$ lies outside the model class $\alpha\in(0,1)$: it removes the independent branch, so $\alpha(H)$ stays at zero and cannot respond to purchases. With the prior fixed at its default, freezing $\alpha(H)$ instead lowers the mean gain by 0.1376. Adapting $\alpha(H)$ thus raises the gain, while retaining the independent branch keeps a higher frequency of improvement.
+
+\paragraph{Node-sharing mass}
+The highest observed mean occurs at $\beta=37.5\%$: 0.7686, a 67.32\% relative gain, with a nonnegative rate of 84.26\%. The 0\% and 100\% endpoints give gains of 0.0000 and 0.6510. At 0\%, every node splits until the tasks are independent; at 100\%, the root pools all tasks while retaining the outer independent mixture. Intermediate values let the posterior adapt the sharing hierarchy using purchased evidence.
+
+\paragraph{Mean gain versus frequency of improvement}
+These patterns distinguish changes in gain magnitude from changes in the frequency of improvement. The original defaults remain in the main evaluation; the stars in Fig.~\ref{main-fig:parameters} only identify observed maxima within the one-factor grids. Table~\ref{tab:intervals} lists the paired differences, intervals, and win/tie/loss counts for every prior, budget, and price setting.
+
+\subsection{RQ4: Further Results}
+\label{app:ext-rq4}
+Every configuration was checked for training-cost feasibility before execution. Budget settings use $15\tilde c$ and $60\tilde c$; price settings multiply all gold prices, including training prices, by 0.1, 0.25, 0.5, or 2.
+
+\paragraph{Budget}
+The loss from halving the budget is small but consistent (paired interval $[-0.0516,-0.0031]$). Doubling the budget ties MAGIC on 62 combinations, and its paired interval $[-0.0157,0.0254]$ includes zero. The halved and doubled budgets make 11.34 and 22.46 total queries. Together with the default budget utilization of 51.18\%, these results indicate that the positive-gain stopping rule often determines the number of purchases.
+
+\paragraph{Gold prices}
+Halving gold prices makes about half of the prices lower than their rewards. Mean total queries increase from 16.93 to 58.22, and new expenditure rises from 0.1877 to 0.8172. Gold prices thus act jointly on purchasing capacity, query selection, and posterior updates. At price multipliers of 0.25 and 0.1, MAGIC makes 109.02 and 220.31 new queries per run (0.27 and 0.38 per task). Random and cost-normalized uncertainty acquisition, run at MAGIC's query count or until budget exhaustion, trail MAGIC by 0.3226--0.5134, and all eight paired intervals exclude zero. New verification cost per task peaks at 0.8524 at multiplier 0.25; at 0.1, about 1.4 times as many purchases per task cost 0.4797.
+
+\paragraph{Joint loss and price scaling}
+Price changes alone leave wrong-label losses fixed, so the grid multiplies losses by $\lambda_L\in\{0.25,0.5,1,2,4\}$ and prices by $m\in\{0.25,0.5,1,2\}$. Mean gains range from 0.3659 to 2.4945 for $m\le0.5$ and from 0.0159 to 0.6433 at $m=2$. Because $\lambda_L$ moves the delivery threshold, each cell uses its own no-query reference, and gains are compared within, not across, loss scales. With nine dependence clusters the smallest attainable sign-flip $p$ is 0.0039, which bounds the adjusted $p$ over 20 cells below by 0.078, although all ten cells with $m\le0.5$ reach this smallest unadjusted value. Across loss scales gains peak at $\lambda_L=2$ and are 0.13--0.22 lower at $\lambda_L=4$ for $m\le1$. Doubling prices gives combination medians of at most 0.0857, and at $\lambda_L=0.25$ the original prices give only 0.0817. The $\lambda_L=1$ row reproduces the price results, and $(\lambda_L,m)=(1,0.25)$ matches the cheaper-gold-label runs exactly.
+
+\paragraph{Noisy gold labels}
+Moderate noise reduces the gain gradually, whereas frequent errors combined with severe penalties remove most of it (0.1792 at $\theta=20\%$ with maximum loss, with 74 of 108 combinations declining). In that setting the decision-boundary heuristic and random selection gain 0.1026 and 0.0451 more than MAGIC. Under mean-loss accounting and at MAGIC's query count, least-confidence acquisition trails MAGIC by 0.3099--0.4971 and random acquisition by 0.0066--0.0929. The decision-boundary heuristic is 0.0310--0.0972 higher, with every interval including zero. Under maximum-loss accounting, the decision-boundary interval at $\theta=20\%$, $[0.0011,0.2335]$, excludes zero, as does its interval at $\theta=10\%$ (0.1440, $[0.0214,0.2911]$), but no difference is significant after Holm correction. Least confidence, omitted from Fig.~\ref{main-fig:noise}a--b, trails MAGIC by 0.26--0.48.
+
+\paragraph{Noise-aware likelihood}
+With $\theta_m=\theta=20\%$, the noise-aware posterior buys 8.46 new labels per run instead of 13.04, improves on MAGIC in 83 combinations while trailing in 25, and has maximum-loss gain 0.1546 versus 0.1792, with interval $[0.0455,0.2762]$ compared with MAGIC's $[-0.2792,0.7913]$. Of the purchased labels, 1.59 per run instead of 2.61 are corrupted (Fig.~\ref{main-fig:noise}d). Under mean-loss accounting the same caution lowers the gain to 0.1567, compared with 0.3415. Assuming half the true error rate gives the highest noise-aware gains under both accounting rules (0.3185 and 0.2970 at $\theta=20\%$), but no paired difference from MAGIC is significant after Holm correction. Without noise, assuming $\theta_m=10\%$ costs 0.2117 (cluster $p=0.0352$). Its two accounting rules differ by only 0.002, compared with 0.162 for MAGIC, because they differ only when a corrupted label in a multiclass pool differs from the upstream label, and the noise-aware posterior rarely buys in the small multiclass pools (CF, valence5, and valence7), where one such label weighs most per task: 47 new labels there across all runs, compared with 354 for MAGIC. Every purchased label is still delivered. The noise-aware likelihood therefore narrows the downside rather than raising the mean gain.
+
+\subsection{RQ5: Further Results}
+\label{app:ext-rq5}
+\paragraph{Gain decomposition across settings}
+Under the joint loss and price grid (Fig.~\ref{main-fig:loss_price}b), the other-task share of gross gain is 8.1\%--29.9\% at $m=0.25$ and 76.6\%--93.3\% at $m\ge1$. On synthetic crowdsourcing pools, the share ranges from 8.9\% to 74.7\% with upstream quality and dependence strength (Section~\ref{app:synthetic}).
+
+\paragraph{Pool size}
+The six largest pools are Senti, Web, ZenCrowd\_all, ZenCrowd\_in, ZenCrowd\_us, and product. Paid training tasks are retained, upstream predictions and task economics are inherited from the full pool, and the budget follows the main rule of 30 median subset prices (2,106 subsample runs, plus 162 full-pool runs that reproduce the main results exactly). Product rises from 0.3370 at $n'=100$ to 0.5958 at $n'=4000$. The ratio of other-task gain to verification cost stays below one up to $n'=1000$ on ZenCrowd\_in and up to $n'=500$ on ZenCrowd\_all, and ZenCrowd\_in declines for all 9 baselines at $n'=100$. The gains of ZenCrowd\_in and ZenCrowd\_all at $n'=100$ are $-0.0826$ and $-0.0075$, compared with 0.1708 and 0.1928 on the full pools. At $n'=100$, the gross gains of ZenCrowd\_in and ZenCrowd\_all fall short of their verification costs (0.144 versus 0.226 and 0.201 versus 0.208).
+
+\paragraph{Calibration}
+Baseline probabilities, MAGIC's prior probabilities, and its final posterior have mean multiclass Brier scores of 0.4503, 0.4266, and 0.3706 and 10-bin ECE values of 0.1987, 0.1874, and 0.1086. Relative to the baseline probabilities, the final posterior reduces the Brier score by 17.69\% and ECE by 45.34\%. Reductions are computed from the unrounded mean scores. The evaluation set follows the adaptive query policy.
+
+\paragraph{Limited scope for profitable revision}
+Decision headroom separates opportunities to change delivery from overall prediction accuracy. The lowest-headroom quartile contains 7 negative combinations out of 27, and the highest quartile one out of 27. Grouping by accuracy shows no increasing pattern: the lowest-accuracy quartile gains 1.4310 and the highest 0.5969 (Fig.~\ref{main-fig:mechanism}c). Accurate predictions can still benefit when their confidence causes unnecessary rejection; headroom and the cost of learning how to use it are more informative diagnostics than accuracy.
+
+\paragraph{Costly errors after optimistic transfer}
+Two failure cases show how transfer can go wrong in either direction. CF/CrowdFM illustrates costly delivery revisions by the shared posterior despite 88.33\% baseline accuracy and 0.5480 of incorrect-delivery loss before querying. On average, about one newly delivered incorrect label incurs a loss of 0.3213 per pool task, exceeding the 0.2176 benefit from favorable changes to other deliveries. ZenCrowd\_in/LAGNN exhibits overly conservative transfer: the rejected set has posterior expected utility of $-0.7145$ per pool task but realized utility of 0.0617, which rejection forgoes. Lost correct-label rewards amount to 0.6282, alongside verification costs of 0.1174. Table~\ref{tab:failures} reports these harmful revisions for the five lowest-gain combinations.
+
+\paragraph{Task values and decision thresholds}
+Using the coefficient of variation of reward plus mean wrong-label penalty, the lowest-dispersion quartile has two negative combinations out of 27, compared with five out of 27 in the highest quartile. The rank correlation with gain is $-0.194$. Even equal-value tasks can benefit from verification when their correctness probabilities lie on different sides of the delivery threshold. A controlled experiment rescales rewards and wrong-label losses within each pool in log space by a factor $\psi$ while preserving their arithmetic means. Gains are 1.0809 and 1.0829 at $\psi=0$ (equal values) and 0.5, and fall to 0.7475 and 0.2559 at $\psi=1$ (original) and 1.5 (Table~\ref{main-tab:sensitivity}); each remains positive with cluster $p=0.0039$. Because each $\psi$ has its own no-query reference, these gains are compared only with one another. Beyond $\psi=0.5$, the controlled result agrees with the observed negative association in mean gain. At $\psi=0$, however, the gain concentrates on fewer combinations: 26 decline, compared with 16 at $\psi=1$.
+
+\paragraph{Numerical verification}
+All 11,016 results pass checks for budget feasibility, paid-label access, complete task pools, and realized-utility accounting; trajectory replays and exact-backend comparisons further verify the implementation (Section~\ref{app:implementation}).
+
+\subsection{RQ6: Further Results}
+\label{app:ext-rq6}
+\paragraph{Coverage and separation}
+The structural bound and the cumulative bound of Corollary~\ref{cor:cumulative-certificate} hold in every setting and every pool. When the true law shares less evidence than the model assumes, MAGIC's nominal gains become optimistic; the certificate withholds approval from exactly these purchases and certifies only 8.0\% of them at $\Gamma=8$. As misspecification grows, the certified share falls from 100\% at $\Gamma=1$ to 69.0\%--71.7\% at $\Gamma=2$ and 8.0\%--12.8\% at $\Gamma=8$. With residual contamination, the worst-case residual term dominates and at most 17.4\% of purchases are certified when $\eta_{\rm mis}>0$, although 81.3\%--97.3\% of the uncertified purchases still have positive true increments for $\Gamma\le2$ (Table~\ref{tab:controlled}).
+
+\paragraph{Decision-local errors}
+At every purchase, the realized acquisition-value error is below the decision-local bound $\mathcal E_j(H)$ of Theorem~\ref{main-thm:misspec}, which in turn is below the utility-weighted total variation bound stated in the same theorem.
+
+\paragraph{Exact versus moment certificates}
+The moment lower bound never exceeds the exact worst case (Table~\ref{tab:exact}). Its median ratio to the exact radius is 0.52--0.74, the price of a bound that uses only two moments; the log--log slope of its cost is 0.85.
+
+\paragraph{Dose response on real pools}
+Synthetic pools fix the public inputs by design, which motivates drawing labels from known laws on the real pools. The mean gains in the independent direction are 0.210, 0.096, and 0.024 at $\Gamma=2$, 4, and 8. The median certified radius is nearly the same at every dose (2.22--2.42) because it depends only on MAGIC's posterior; 41\% of all purchases have $\Gamma^{\rm cert}$ between 2 and 4 (Fig.~\ref{main-fig:dose}d). As the distortion grows, the certified share falls together with the share of positive true increments (Fig.~\ref{main-fig:dose}c). The mean gain at $\Gamma=16$ lies about seven times beyond the median radius, and the 95\% intervals at $\Gamma=8$ and 16 include zero. With $\eta_{\rm mis}=0.1$, 0.2, and 0.4, the gain stays at 0.295, 0.280, and 0.224, and at most 2.3\% of runs lose (Table~\ref{tab:dose}). The dose-response design uses the first economic setting and two label draws per dose, and its gains measure robustness, so they are not comparable with the main results.
+
+\subsection{Extended Discussion}
+\label{app:discussion}
+\paragraph{Different baselines leave different decisions to improve}
+In Fig.~\ref{main-fig:mechanism}a, recovered rewards are rewards of correct labels that the reference rejected but MAGIC delivers, and avoided losses are losses of incorrect labels that the reference delivered but MAGIC rejects. TIN and MajorityVote obtain large gains by recovering correct answers that the reference rejects. Their mean baseline confidences are 0.5502 and 0.5720, and the reference delivers 23.62\% and 28.16\% of untrained tasks. Subsequent delivery of previously rejected correct labels contributes 1.5992 and 1.4735, respectively, before subtracting harmful changes and verification cost. TIN's 295.73\% relative gain also reflects its reference utility of 0.4893. BWA starts from 1.9913 and gains 0.2660, or 13.36\%; its smaller gain combines a stronger reference with less beneficial transfer and a verification cost of 0.1800.
+
+BCC and Dawid--Skene show the opposite mechanism. Their mean confidences are 0.9633 and 0.9564, while their mean accuracies are 72.11\% and 70.90\%. The reference therefore delivers many predictions exposed to substantial error penalties, and rejecting previously delivered incorrect labels after verification recovers 1.2956 and 1.4348. Thus, the large gains of TIN/MajorityVote and BCC/Dawid--Skene arise from opposite delivery adjustments, recovering overly cautious rejections and suppressing costly errors, visible as the dark and light blue segments in Fig.~\ref{main-fig:mechanism}a. The probability interface, together with task economics, determines which adjustment is valuable.
+
+LAGNN and TLLC gain 0.2548 and 0.3343. Their favorable changes to unpurchased deliveries contribute 0.6890 and 0.7061, but harmful changes consume 0.3613 and 0.3072, leaving 0.3277 and 0.3989 of other-task gain. Their verification costs of 0.1949 and 0.1977 further reduce the net benefit. These outcomes explain why a more elaborate prediction model can still have a modest verification gain: its errors, confidence, and transferable corrections need to align with the economic decision.
+
+\paragraph{Dataset gains reflect distinct opportunities for sharing}
+Valence7's large gain is driven by avoided error penalties. Baseline accuracy averages 21.78\%, and the reference incurs 4.3069 of incorrect-delivery loss. Subsequent rejection of incorrect predictions saves 3.4423; after other changes, other-task gain is 3.0290. Web benefits primarily from recovering correct answers: the reference forgoes 2.9818 of correct-label rewards, and later delivery recovers 1.3235. These two datasets illustrate why low accuracy and excessive caution can both create substantial economic improvement. Product has 90.11\% mean accuracy yet gains 0.5810. Its other-task gain is 0.5907 and its verification cost is 0.0294, consistent with sharing the benefit of a few observations over a large pool, which the pool-size subsampling confirms (Fig.~\ref{main-fig:pool_size}).
+
+\paragraph{Implications for verification policies}
+The useful target for acquisition is a set of consequential delivery revisions; high accuracy, a high-confidence predictor, or a large task pool alone does not determine the return. The main gains come from two regimes: reducing confident but expensive errors, and recovering reliable predictions that are being rejected. The failure cases show where this logic breaks down: evidence is transferred to a subset with a different realized error profile, rare mistakes carry disproportionate penalties, or too few beneficial revisions amortize the purchase cost. These distinctions motivate calibrating the transfer model around the delivery threshold and evaluating queries by the decisions they can change. The loss--price grid further shows that verification pays most when gold labels are cheap relative to the losses they prevent, at least up to $\lambda_L=2$.
+
+\paragraph{Further limitations}
+The two-step comparison covers only three pools with at most 300 tasks (CF, valence5, and valence7) and two dependence clusters: the mean difference is $+0.2039$ (interval $[0.0024,0.3046]$), yet two-step lookahead is worse on 15 of 27 combinations and better on 9. Combination-level Wilcoxon tests agree in direction with the cluster analysis for every ablation but are more optimistic: global sharing and removal of the broad hypotheses are significant only under that test, and budget exhaustion is significant under neither. No cell of the loss--price grid is significant after Holm correction, although every mean gain is positive. Under contamination outside the context tree, few purchases are certified positive, although most true increments remain positive. When the true law shares markedly less evidence than the model assumes, the mean gain remains nonnegative up to $\Gamma=8$ and turns negative at $\Gamma=16$, consistent with the result that adaptive sharing cannot dominate uniformly. Finally, the budget per task in the pool-size study decreases with $n'$ under the main budget rule.
+
+% ============================================================
+% Proofs of the results stated in the main text
+% ============================================================
+\section{Proofs of Main Theoretical Results}
+\label{app:proofs}
+
+This section proves the results stated in Section~\ref{main-sec:theory} of the main text, under the standing assumptions stated there: expectations are taken under MAGIC's predictive model $P$ unless stated otherwise, utilities are finite, verification is perfect, each task is purchased at most once, and $P$ assigns positive probability to every history reachable under the true law $P^\star$.
+
+\subsection{Decision-Dependent Information Value}
+
+\begin{proof}[Proof of Proposition~\ref{main-prop:matched}]
+Each pooled distribution~\eqref{main-eq:pool} is normalized and has marginal $\sum_h w_hp_{hi}=p_i^0$. Products over disjoint child nodes preserve these marginals, as does the independent alternative at an unsplittable node. The result follows by induction over the context tree and application of the outer mixture~\eqref{main-eq:root}, whose two branches have the same marginals for every $\alpha$ and $\beta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:info}]
+For $p_j(y)>0$, the conditional mean utility of task $i$ after observing $Y_j=y$ is $J_{ji}(y)/p_j(y)$. By positive homogeneity,
+\[
+p_j(y)\left[J_{ji}(y)/p_j(y)\right]_+=[J_{ji}(y)]_+.
+\]
+Zero-probability outcomes contribute zero. Summing over outcomes and remaining tasks gives~\eqref{main-eq:computable} and the stated decomposition. Since $\sum_yJ_{ji}(y)=\mu_i$, subadditivity of the positive part implies $I_{j\to i}\ge0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{main-prop:bound}]
+Using $\sum_yJ_{ji}(y)=\mu_i$, we obtain
+\[
+I_{j\to i}
+=
+\begin{cases}
+\sum_y[-J_{ji}(y)]_+,&\mu_i>0,\\
+\sum_y[J_{ji}(y)]_+,&\mu_i\le0.
+\end{cases}
+\]
+Substituting $J_{ji}(y)=p_j(y)\mu_i+\xi_{ji}(y)$ establishes~\eqref{main-eq:margin-info}. Because $\sum_y\xi_{ji}(y)=0$,
+\[
+I_{j\to i}
+\le\sum_y[-\chi_i\xi_{ji}(y)]_+
+=\frac12\sum_y|\xi_{ji}(y)|,
+\]
+which is the first term of~\eqref{main-eq:bound}; summing over $i$ gives $0\le I_j\le\frac12\sum_{i\ne j}\sum_y|\xi_{ji}(y)|$.
+
+Let $M_{ji}=\E[U_i(Y_i)\mid H,Y_j]$. Then $\E[M_{ji}\mid H]=\mu_i$ and $\operatorname{Var}(M_{ji}\mid H)=V_{ji}$. Using $[x]_+=(x+|x|)/2$ and Cauchy--Schwarz,
+\begin{align}
+I_{j\to i}
+&=\frac12(\E[|M_{ji}|\mid H]-|\mu_i|)\nonumber\\
+&\le\frac12\bigl(\sqrt{\mu_i^2+V_{ji}}-|\mu_i|\bigr),
+\end{align}
+the second term of~\eqref{main-eq:bound}. Finally, rationalizing the numerator gives
+\[
+\frac{\sqrt{\mu_i^2+V_{ji}}-|\mu_i|}{2}
+=
+\frac{V_{ji}}
+{2(\sqrt{\mu_i^2+V_{ji}}+|\mu_i|)}
+\le\frac{V_{ji}}{4|\mu_i|}.
+\]
+\end{proof}
+
+Combining the two bounds over tasks gives
+\begin{equation}
+I_j\le
+\sum_{i\ne j}
+\min\left\{
+\frac12\sum_y|\xi_{ji}(y)|,\,
+\frac{\sqrt{\mu_i^2+V_{ji}}-|\mu_i|}{2}
+\right\}.
+\label{eq:combined-information-bound}
+\end{equation}
+In particular, $|\xi_{ji}(y)|\le p_j(y)|\mu_i|$ for all $y$ is sufficient for $I_{j\to i}=0$ by~\eqref{main-eq:margin-info}.
+
+\begin{proof}[Proof of Corollary~\ref{main-cor:cost}]
+The direct-only score is $r_j-c_j-[\mu_j]_+\le0$. Under independence, $\xi_{ji}(y)=0$, so Proposition~\ref{main-prop:bound} gives $I_j=0$. Under compulsory delivery, linearity of terminal utility and the law of total expectation cancel the transfer effects, leaving $r_j-c_j-\mu_j$.
+\end{proof}
+
+\subsection{Decision-Local Misspecification and Sequential Return}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:misspec}]
+Taking expectations of~\eqref{main-eq:query-contrast} under $P^\star$ and $P$ and subtracting gives~\eqref{main-eq:exact-misspec}. For each $i$, the coefficient $b_{ji}(y)$ vanishes outside $\mathcal A_{ji}$ and equals $1-2d_i$ inside it. Hence
+\[
+\left|\sum_y b_{ji}(y)e_{ji}(y)\right|
+=
+\left|\sum_{y\in\mathcal A_{ji}}e_{ji}(y)\right|,
+\]
+and the triangle inequality gives~\eqref{main-eq:local-error}. For the total variation bound, note that for a bounded function $f$,
+\[
+|\E_Pf-\E_Qf|
+\le(\sup f-\inf f)\operatorname{TV}(P,Q).
+\]
+Apply this inequality to $U_j$ and to $\ind\{Y_j\in\mathcal A_{ji}\}U_i(Y_i)$, whose ranges are bounded by $D_j$ and $D_i$, respectively, and sum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:cumulative-robust}]
+Let $Z(Y;H)$ denote the realized return obtained by stopping at history $H$, including accumulated verified rewards and costs. By~\eqref{main-eq:query-contrast},
+\[
+Z(Y;H_{t+1})-Z(Y;H_t)
+=X_{j_t}(Y;H_t).
+\]
+Summing over the finite acquisition trajectory gives the pathwise identity, since $Z(Y;H_\tau)=R_\pi$ and $Z(Y;H_0)=R_0$. The common prepaid-training contribution cancels. Taking expectations and conditioning each increment on $H_t$ gives the equality in~\eqref{main-eq:cumulative-robust}. The lower bound follows from Theorem~\ref{main-thm:misspec}. Finally, under a correct conditional law, $\widetilde{\Delta}_j^\star=\Delta_j$, so $\E[R_\pi-R_0]=\E[\sum_{t<\tau}\Delta_{j_t}(H_t)]$, and each increment is positive under the positive-gain purchase rule.
+\end{proof}
+
+These results concern expected return rather than the realized return of every individual pool, and they do not imply optimality relative to nonmyopic acquisition policies.
+
+\subsection{Adaptive Sharing and Structural Misspecification}
+
+The following proposition formalizes the statement in Section~\ref{main-sec:theory-structure} that structural adaptation requires joint evidence.
+
+\begin{proposition}[Evidence-driven sharing adaptation]
+\label{prop:sharing-evidence}
+If an internal node $v$ contains exactly one paid observation, its pooled--split posterior odds equal their prior odds. If $v$ contains exactly two paid observations $(j,y_j)$ and $(k,y_k)$ in different children, then, for $0<\beta<1$,
+\begin{equation}
+\frac{\rho_v(H)}{1-\rho_v(H)}
+=
+\frac{\beta}{1-\beta}
+\left(
+1+
+\frac{\operatorname{Cov}_w
+(p_{hj}(y_j),p_{hk}(y_k))}
+{p_j^0(y_j)p_k^0(y_k)}
+\right).
+\label{eq:sharing-bayes-factor}
+\end{equation}
+\end{proposition}
+
+Compatible observations therefore increase the pooled odds, whereas conflicting evidence can suppress sharing.
+
+\begin{proof}
+With exactly one observation, both explanations assign likelihood $p_j^0(y_j)$ by Proposition~\ref{main-prop:matched}. With exactly two observations in different children, their likelihoods under the split and pooled explanations are, respectively,
+\[
+p_j^0(y_j)p_k^0(y_k)
+\quad\text{and}\quad
+\sum_h w_hp_{hj}(y_j)p_{hk}(y_k).
+\]
+Expanding the second expression as the product of the means plus their covariance, and applying Bayes' rule, gives~\eqref{eq:sharing-bayes-factor}.
+\end{proof}
+
+\paragraph{Structural posterior}
+In the notation of Section~\ref{main-sec:theory-structure}, the posterior structural weights are
+\begin{equation}
+\pi_H(s)=
+\frac{\pi_sP_s(H)}
+{\sum_{s'}\pi_{s'}P_{s'}(H)},
+\label{eq:structural-posterior}
+\end{equation}
+where the likelihood $P_s(H)$ is evaluated on the realized paid observations and the nonanticipating query-selection factors cancel. The frozen comparator does not generally preserve Bayesian conditioning consistency, so its one-step score is defined separately in Section~\ref{app:frozen-sharing}.
+
+\begin{proof}[Proof of Proposition~\ref{main-prop:adaptive-decision}]
+Substitute $\mu_i^\star=\mu_i+e_i$ into the expectation of $X_A$, and use
+\[
+(d_i-d_i^{\rm fix})\mu_i
+=|\mu_i|\ind\{i\in\mathcal D_H\},
+\]
+which holds because $d_i=\ind\{\mu_i>0\}$ is optimal under the adaptive posterior. The bound follows from the triangle inequality.
+\end{proof}
+
+Adaptive sharing is thus strictly beneficial when the aggregate decision margin on the disagreement set exceeds its aggregate utility estimation error. This condition explicitly permits misspecification but depends on unknown true utilities, which motivates the computable certificates.
+
+\begin{proof}[Proof of Theorem~\ref{main-thm:structural-robustness}]
+Write $q_s=\pi_H(s)$. By Bayesian conditioning under the perturbed structural prior,
+\[
+q_s^\star
+=\frac{q_sz_s}{\E_q[z_s]},
+\qquad 1\le z_s\le\Gamma,
+\]
+where the common scaling of the density ratios does not affect the normalized posterior. Consequently,
+\begin{align}
+|\E_Q[X\mid H]-m_X|
+&=
+\frac{|\operatorname{Cov}_q(z_s,g_s)|}
+{\E_q[z_s]}
+\le
+\sqrt{V_X}
+\frac{\sqrt{\operatorname{Var}_q(z_s)}}
+{\E_q[z_s]}.\nonumber
+\end{align}
+Let $u=\E_q[z_s]$. Since $(z_s-1)(\Gamma-z_s)\ge0$, $\operatorname{Var}_q(z_s)\le(\Gamma-u)(u-1)$, and for $u\in[1,\Gamma]$,
+\[
+\frac{(\Gamma-u)(u-1)}{u^2}
+\le\frac{(\Gamma-1)^2}{4\Gamma}.
+\]
+This proves the first claim.
+
+For the residual error, every nonzero term of $X_A$ depends on one label and has range at most $D_i$. Every transfer term of $X_j$ depends on a pair of labels and has range at most $D_i$, since $b_{ji}(y)$ has a constant nonzero sign for each $i$. Applying the bounded-function total variation inequality termwise gives
+\[
+|\E_{P^\star}[X\mid H]-\E_Q[X\mid H]|
+\le\varepsilon S_X.
+\]
+Combining the two bounds establishes~\eqref{main-eq:joint-robust-certificate}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{main-cor:robust-radius}]
+By~\eqref{main-eq:joint-robust-certificate}, positivity holds whenever $\frac{\Gamma-1}{2\sqrt\Gamma}\sqrt{V_X}<M_X$. With $x=\sqrt\Gamma\ge1$ and $k=M_X/\sqrt{V_X}$, this reads $x-1/x<2k$, i.e., $x^2-2kx-1<0$, which holds exactly for $x<k+\sqrt{k^2+1}$. Squaring gives $\Gamma<(M_X+\sqrt{M_X^2+V_X})^2/V_X=\Gamma_X^{\rm cert}$. If $V_X=0$, the structural term vanishes and $M_X>0$ suffices for every finite $\Gamma$.
+\end{proof}
+
+Solving the same strict inequality for $\varepsilon$ instead gives, for fixed $\Gamma$ and $S_X>0$, the residual frontier
+\begin{equation}
+\varepsilon_X^{\max}(\Gamma)
+=
+\frac{
+m_X-\frac{\Gamma-1}{2\sqrt{\Gamma}}\sqrt{V_X}
+}{S_X}:
+\label{eq:robustness-frontier}
+\end{equation}
+whenever it is positive, strict utility improvement is certified for $0\le\varepsilon<\varepsilon_X^{\max}(\Gamma)$. Together, $\Gamma_X^{\rm cert}$ and $\varepsilon_X^{\max}$ characterize a joint sensitivity region without a single prespecified pair of uncertainty radii. For $X_A$, this region quantifies when adaptive sharing remains preferable to frozen sharing at a common history; for $X_j$, when a purchase retains positive true expected incremental utility. Membership of the true law in the region cannot be inferred from marginal calibration metrics alone.
+
+\begin{corollary}[Cumulative certified return]
+\label{cor:cumulative-certificate}
+Suppose the assumptions of Theorem~\ref{main-thm:structural-robustness} hold at every true-reachable paid history, with structural radius $\Gamma$ and residual radii $\varepsilon(H)$. Define
+\begin{align}
+\underline{\Delta}_j(H)
+={}&\Delta_j(H)
+-\frac{\Gamma-1}{2\sqrt{\Gamma}}
+\sqrt{V_{X_j}(H)}\nonumber\\
+&-\varepsilon(H)S_{X_j}(H).
+\label{eq:certified-acquisition}
+\end{align}
+Then every feasible nonanticipating policy using MAGIC's terminal delivery rule satisfies
+\begin{equation}
+\E_{P^\star}[R_\pi-R_0]
+\ge
+\E_{P^\star}
+\left[\sum_{t<\tau}
+\underline{\Delta}_{j_t}(H_t)\right].
+\label{eq:cumulative-certificate}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Apply~\eqref{main-eq:joint-robust-certificate} to each acquisition contrast $X_{j_t}$ at $H_t$, for which $m_{X_{j_t}}=\Delta_{j_t}(H_t)$, and substitute into the equality in~\eqref{main-eq:cumulative-robust}.
+\end{proof}
+
+A policy that purchases only when $\underline{\Delta}_j(H)>0$ would have nonnegative expected incremental return within the specified uncertainty class. MAGIC, however, uses the nominal positive-gain rule in Algorithm~\ref{main-alg:magic}; the certificates characterize its sensitivity to misspecification and do not constitute an implemented robust acquisition policy.
+
+\begin{proof}[Proof of Proposition~\ref{main-prop:strict-policy-benefit}]
+See the explicit construction in Section~\ref{app:strict-policy-benefit}. Within $\mathcal Q_\Gamma$, the smallest admissible pooled mass of that instance is $1/(1+3\Gamma)$, and the expected advantage~\eqref{eq:strict-policy-advantage} is increasing in the true pooled mass, so it is strictly positive for every admissible law exactly when $1/(1+3\Gamma)>91/384$, that is, $\Gamma<293/273$.
+\end{proof}
+
+\paragraph{Scope of the guarantees}
+The analysis connects posterior dependence to economic decision margins, localizes the utility effects of misspecification to revised decisions, and characterizes when adaptive sharing remains beneficial under structural and residual errors. The sensitivity certificates quantify admissible misspecification regions rather than establishing membership of the unknown true law in those regions. Section~\ref{main-sec:rq6} of the main text verifies their coverage under controlled misspecification, where membership is known by construction, and shows on the real pools that the radius reported at purchase lies where losing runs become common. Consequently, neither positive nominal acquisition value nor improved marginal calibration alone implies universally positive realized utility.
+
+% ============================================================
+% Additional theoretical analysis (added to the supplement)
+% ============================================================
+\section{Additional Theoretical Analysis}
+\label{app:theory}
+
+This section complements the decision-aware analysis in
+Section~\ref{main-sec:theory}. Throughout, $H$ denotes a paid
+history, all gold observations are perfect, and the nominal model
+and each positive-prior structural component have positive likelihood
+on the histories and hypothetical extensions being considered.
+The results below concern sensitivity of the specified decision
+rules, not an implemented robust acquisition policy.
+
+\subsection{Exact Structural Sensitivity}
+\label{app:exact-structural}
+
+Let $P=\sum_{s\in\mathcal S}\pi_s P_s$ be the structural mixture,
+$q_s=\pi_H(s)$ its posterior structural weights, and
+$g_s=\E_{P_s}[X\mid H]$ the conditional expected value of a fixed
+contrast $X$ (either the adaptive-sharing contrast or the acquisition
+contrast in the main text). For an odds-distortion radius
+$\Gamma\ge1$, define the structural ambiguity class as in
+\eqref{main-eq:structural-ambiguity}.
+Bayesian updating preserves the ratio of the largest to the smallest
+structural density ratio. Hence the posterior weights of an admissible
+law $Q$ can be written as
+\begin{equation}
+ q_s^Q=\frac{q_s z_s}{\sum_{s'}q_{s'}z_{s'}},
+ \qquad 1\le z_s\le\Gamma.
+ \label{eq:supp-reweight}
+\end{equation}
+Conversely, every such reweighting is generated by the normalized
+prior proportional to $\pi_s z_s$.
+
+\begin{proposition}[Exact structural robustness condition]
+\label{prop:exact-structural-robustness}
+For any threshold $a\in\mathbb R$, define
+\begin{equation}
+ A_+(a)=\sum_s q_s[g_s-a]_+,\quad
+ A_-(a)=\sum_s q_s[a-g_s]_+.
+\end{equation}
+Then
+\begin{equation}
+ \inf_{Q\in\mathcal Q_\Gamma}\E_Q[X\mid H]>a
+ \quad\Longleftrightarrow\quad
+ A_+(a)>\Gamma A_-(a).
+ \label{eq:exact-robustness}
+\end{equation}
+If $A_+(a)>A_-(a)>0$, the exact critical radius is
+$\Gamma_X^{\rm exact}(a)=A_+(a)/A_-(a)$.
+At this radius, the worst-case conditional expected contrast equals $a$.
+If $A_-(a)=0<A_+(a)$, strict improvement over $a$ holds for every
+finite $\Gamma$. If $A_+(a)\le A_-(a)$, no radius $\Gamma\ge1$
+certifies strict improvement over $a$.
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:supp-reweight},
+\[
+ \E_Q[X\mid H]-a=
+ \frac{\sum_s q_sz_s(g_s-a)}{\sum_s q_sz_s}.
+\]
+The denominator belongs to $[1,\Gamma]$.
+The numerator is minimized by setting $z_s=1$ when $g_s\ge a$
+and $z_s=\Gamma$ when $g_s<a$, giving $A_+(a)-\Gamma A_-(a)$.
+A strictly positive minimum numerator implies a strictly positive
+infimum of the ratio; a nonpositive minimum yields an admissible
+nonpositive ratio. This proves the equivalence and the boundary cases.
+\end{proof}
+
+The exact worst-case value itself is the unique scalar $a_\Gamma$
+satisfying $A_+(a_\Gamma)=\Gamma A_-(a_\Gamma)$, since the
+left-hand side minus the right-hand side is continuous and strictly
+decreasing from positive to negative values as $a$ increases.
+It lies in $[\min_s g_s,\max_s g_s]$ and can be found by bisection
+when the component contrasts are available.
+For residual conditional total variation error bounded by
+$\varepsilon$, taking $a=\varepsilon S_X$ gives a sufficient
+condition for positive true expected contrast, where $S_X$ is the
+economic exposure defined in the main text.
+The exact radius is no smaller than the moment-based certified
+radius at the same threshold, whenever both are defined.
+However, computing the exact component contrast distribution can
+require enumeration of exponentially many tree prunings, and no
+polynomial-time guarantee is claimed for its exact evaluation.
+The moment recursion in Section~\ref{app:structural-moments}
+provides a polynomial-time alternative for the variance-based bound.
+
+For the adaptive-sharing contrast, frozen sharing chooses an optimal
+terminal decision under the mixture with original weights. Therefore,
+$\sum_s\pi_sg_s\le0$ for that contrast.
+If its nominal adaptive advantage is strictly positive, at least one
+positive-prior component assigns it a negative expected value.
+Thus adaptive sharing cannot uniformly dominate frozen sharing over
+unrestricted structural priors. The radius in~\eqref{eq:exact-robustness}
+quantifies the limited distortion under which its advantage persists.
+
+\subsection{Frozen-Sharing Comparator}
+\label{app:frozen-sharing}
+
+To isolate the effect of structural adaptation, the frozen comparator
+uses $P^{\rm fix}(\cdot\mid H)=\sum_s\pi_sP_s(\cdot\mid H)$,
+keeping the same calibration bank, public tree, initial marginals,
+prices, and budget as MAGIC. Its tree recursion uses the prior
+structural weights $\alpha$ and $\beta$, while still updating the
+hypothesis weights $w_{vh}(H)$ within each pooled node. The
+hypothesis posterior within a pooled component is computed from
+its own evidence; it is not frozen.
+All positive-prior components must have positive likelihood on
+considered histories, so their conditional distributions exist.
+
+For a common-history comparison, the two rules observe identical paid
+labels, and only their terminal delivery indicators differ.
+For a policy-level comparison, each rule selects and stops its own
+queries. Frozen structural weights generally break sequential
+Bayesian conditioning consistency. Accordingly, one must not
+substitute frozen moments directly into the positive-part
+acquisition identity~\eqref{main-eq:computable}.
+
+Let $d_i^{\rm fix}(H)=\ind\{\mu_i^{\rm fix}(H)>0\}$,
+and let $d_i^{\rm fix}(H\cup\{(j,y)\})$ be obtained by
+recomputing the within-component posteriors after the hypothetical
+observation while retaining the original structural weights.
+Under the current frozen predictive law, define
+\[
+ J_{ji}^{\rm fix}(y;H)=
+ \E_{P^{\rm fix}(\cdot\mid H)}
+ [\ind\{Y_j=y\}U_i(Y_i)].
+\]
+The appropriate one-step score of this comparator is the expected
+utility of its actual post-query decisions under its current
+predictive law:
+\begin{align}
+ \Delta_j^{\rm fix}(H)
+ ={}&r_j-c_j-d_j^{\rm fix}(H)\mu_j^{\rm fix}(H)\nonumber\\
+ &+\sum_{i\ne j}\sum_y
+ b_{ji}^{\rm fix}(y;H)J_{ji}^{\rm fix}(y;H),
+ \label{eq:frozen-score}
+\end{align}
+where all sums over $i$ are restricted to $R_H$ and
+$b_{ji}^{\rm fix}(y;H)=d_i^{\rm fix}(H\cup\{(j,y)\})-
+ d_i^{\rm fix}(H)$.
+The comparator applies the same affordability constraint, numerical
+stopping tolerance, and deterministic tie-breaking rule as MAGIC.
+Section~\ref{main-sec:rq2} of the main text reports this ablation on
+the 324 inputs, and Table~\ref{tab:frozen} gives the details. Each
+variant uses~\eqref{eq:frozen-score} for acquisition and stopping and
+its own posterior for delivery. The partial variants fix only $\alpha$
+or only the node weights $\beta$ and update the other. Holm adjustment
+is applied over the three variants. All three cluster-bootstrap
+intervals exclude zero, and with nine clusters all three variants reach
+a Holm-adjusted $p=0.0469$.
+For the common-history comparison, MAGIC's purchases are replayed and
+only the terminal posterior is changed. On average 125.5 tasks per
+combination (median 51.2) receive different deliveries, and the
+nominal contrast $m_{X_A}$ averages 0.1747 per task (interval
+$[0.1437,0.2194]$).
+
+\begin{table*}[t]
+\caption{Frozen-sharing ablation on the 324 inputs. Gain: mean utility gain per task over the common reference. Difference: paired difference in final net utility from MAGIC with 9-cluster bootstrap interval; W/T/L counts combinations where the variant is better, tied, or worse. Queries: new labels per run. Other: gain on tasks other than the queried ones. Cost: new verification cost per task.}
+\label{tab:frozen}\centering\smalltable
+\begin{tabular}{lrrrrrrr}
+\toprule
+Policy & Gain & Difference [95\% CI] & W/T/L & Holm $p$ & Queries & Other & Cost \\
+\midrule
+MAGIC (adaptive) & 0.7475 & -- & -- & -- & 15.82 & 0.7979 & 0.1877 \\
+Frozen $\alpha,\beta$ & 0.6009 & $-0.1467$ [$-0.2392$, $-0.0625$] & 34/4/70 & 0.0469 & 18.11 & 0.6473 & 0.2452 \\
+Frozen $\alpha$ & 0.6100 & $-0.1376$ [$-0.2396$, $-0.0382$] & 41/3/64 & 0.0469 & 19.12 & 0.6622 & 0.2612 \\
+Frozen $\beta$ & 0.6828 & $-0.0647$ [$-0.1112$, $-0.0314$] & 31/8/69 & 0.0469 & 15.54 & 0.7414 & 0.1851 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Strict Policy Benefit with High-Cost Verification}
+\label{app:strict-policy-benefit}
+
+The following construction establishes an existence result for a
+strict policy-level advantage under structural misspecification
+(Proposition~\ref{main-prop:strict-policy-benefit}).
+Unlike a comparison at an externally supplied history, both policies
+must acquire their labels through their own positive-gain rules.
+
+Consider three binary tasks with identical public context features
+and two equally weighted constant-correctness hypotheses, $0.9$ and
+$0.1$. The unsplittable root has $\alpha=\beta=0.5$, so the nominal
+joint law assigns pooled and independent explanations masses $1/4$
+and $3/4$, respectively. This is a reduced two-hypothesis instance
+of the model, not its default 52-hypothesis configuration.
+Let the rewards, constant wrong-label losses, and prices be
+\begin{equation}
+ (r_i,\ell_i,c_i)=
+ \begin{cases}
+ (3,5,3.1),&i=1,\\
+ (9,11,9.1),&i=2,\\
+ (60,100,61),&i=3,
+ \end{cases}
+\end{equation}
+with budget $B=12.2$. Every price exceeds its corresponding reward.
+The initial correctness probability is $1/2$ for each task, and the
+three delivery thresholds are $5/8$, $11/20$, and $5/8$.
+All tasks are initially rejected; task 3 is unaffordable.
+
+\paragraph{First purchase}
+After a confirming first label, the pooled correctness probability
+of either other task is $0.82$; after mixing with the independent
+branch, it is $0.58$ under both policies. A conflicting observation
+gives $0.42$. A single observation cannot change the structural
+weights because all components have the same initial marginals.
+The initial gains for both policies are therefore
+\[
+ \Delta_1=-0.1+\tfrac12(20\times0.58-11)=0.2,
+ \qquad \Delta_2=-0.1.
+\]
+Both policies purchase task 1. If its label conflicts with the
+prediction, neither possible observation of task 2 would justify
+delivering task 3 under either rule; both stop with remaining tasks
+rejected.
+
+\paragraph{Second purchase}
+After a confirming first label, task 2 has expected delivery utility
+$20\times0.58-11=0.6$. If task 2 also confirms its prediction,
+the pooled and independent likelihoods of the history are $0.41$
+and $0.25$, and the pooled posterior correctness of task 3 is
+$0.365/0.41=73/82$.
+The adaptive and frozen posteriors then give
+\begin{equation}
+ p_3^{\rm adapt}=\frac{37}{58}>\frac58,
+ \qquad
+ p_3^{\rm fix}=\frac{49}{82}<\frac58.
+\end{equation}
+A conflicting second label yields $1/2$ under both rules.
+Consequently, the adaptive query score is
+\[
+ \Delta_2^{\rm adapt}
+ =-0.1-0.6+0.58(160\times37/58-100)=0.5,
+\]
+while the frozen score in~\eqref{eq:frozen-score} is $-0.7$.
+Thus MAGIC purchases task 2 after a confirming first observation
+and delivers task 3 only when both observations confirm.
+The frozen policy stops after task 1 and delivers task 2 exactly
+when the first observation confirms.
+
+\paragraph{True expected policy returns}
+Let the true pooled mass be $\phi\in(0,1)$, with the nominal
+mass fixed at $1/4$ for both decision rules. The true probabilities
+of two and three confirming labels are $0.25+0.16\phi$ and
+$0.125+0.24\phi$, respectively. The resulting whole-pool returns
+are
+\begin{align}
+ \E_{P^\star}[R_{\rm adapt}]
+ &=-0.15+160(0.125+0.24\phi)\nonumber\\
+ &\quad-100(0.25+0.16\phi)\\
+ &=22.4\phi-5.15,\nonumber\\
+ \E_{P^\star}[R_{\rm fix}]
+ &=-0.1+\tfrac12[20(0.5+0.32\phi)-11]\\
+ &=3.2\phi-0.6.\nonumber
+\end{align}
+Their difference is
+\begin{equation}
+ \E_{P^\star}[R_{\rm adapt}-R_{\rm fix}]
+ =19.2\phi-4.55,
+ \label{eq:strict-policy-advantage}
+\end{equation}
+which is positive when $\phi>91/384\approx0.23698$.
+At $\phi=0.24$, for example, the respective expected returns are
+$0.226$ and $0.168$, despite the nominal structural weight being
+incorrect.
+
+Within the structural ambiguity class $\mathcal Q_\Gamma$, the
+smallest admissible true pooled mass is $1/(1+3\Gamma)$.
+Substituting into~\eqref{eq:strict-policy-advantage} gives the
+strict policy-level advantage condition
+\begin{equation}
+ 1\le\Gamma<\frac{293}{273}\approx1.0733.
+ \label{eq:strict-policy-radius}
+\end{equation}
+This interval is nontrivial but narrow. The construction shows that
+structural adaptation can enable a genuinely profitable additional
+purchase under misspecification; it does not establish robustness to
+large structural distortions or universal superiority over frozen
+sharing.
+
+\paragraph{Numerical and synthetic checks}
+An independent implementation reproduces the two returns and their
+crossing at $\phi=91/384$ exactly. The interval above is a
+worst-case construction with three tasks; the synthetic pools show
+that the advantage is much broader in practice. On the 1,050 pools of
+Section~\ref{app:controlled}, the frozen policy is run with the same
+true law and label draws as MAGIC, and both are scored by exact true
+expected gain (Table~\ref{tab:frozen-synthetic}). The adaptive policy
+has the higher mean in 41 of 42 settings, its interval lies above
+zero in 33, and the frozen policy is significantly ahead in none.
+The adaptive policy also buys fewer labels: 18.5 per pool on average,
+compared with 28.0 for the frozen policy. Under pooled distortion the
+advantage persists to $\Gamma=8$. The only negative mean, $-0.006$
+at $C=3$, independent direction, $\Gamma=8$, arises where the true
+law shares little evidence and both policies earn almost nothing,
+consistent with the result above that adaptive sharing cannot
+dominate frozen sharing uniformly.
+
+\begin{table}[t]
+\caption{Adaptive versus frozen sharing on synthetic pools with known true law ($n=500$, 25 pools per setting, $\eta_{\rm mis}=0$ unless stated). Values are true expected gains per task. Diff.: MAGIC minus frozen, with 95\% interval bootstrapping pools. Better: share of pools where the adaptive policy is ahead. Settings with $\eta_{\rm mis}>0$ and $\Gamma>1$ are omitted; the ranges in the main text include them.}
+\label{tab:frozen-synthetic}\centering\smalltable\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+$C$ & Law & MAGIC & Frozen & Diff. & 95\% CI & Better \\
+ & & & & & & (\%) \\
+\midrule
+2 & $\Gamma=1$ & 0.509 & 0.323 & 0.186 & [0.100, 0.285] & 92 \\
+2 & $\Gamma=1$, $\eta_{\rm mis}=0.1$ & 0.484 & 0.302 & 0.182 & [0.115, 0.254] & 88 \\
+2 & $\Gamma=1$, $\eta_{\rm mis}=0.2$ & 0.479 & 0.267 & 0.212 & [0.099, 0.335] & 72 \\
+2 & Pooled, $\Gamma=2$ & 0.746 & 0.416 & 0.330 & [0.205, 0.464] & 96 \\
+2 & Pooled, $\Gamma=4$ & 0.954 & 0.529 & 0.425 & [0.302, 0.549] & 92 \\
+2 & Pooled, $\Gamma=8$ & 1.119 & 0.720 & 0.399 & [0.250, 0.567] & 88 \\
+2 & Indep., $\Gamma=2$ & 0.305 & 0.189 & 0.116 & [0.038, 0.209] & 52 \\
+2 & Indep., $\Gamma=4$ & 0.100 & 0.037 & 0.063 & [$-$0.021, 0.169] & 52 \\
+2 & Indep., $\Gamma=8$ & 0.019 & $-$0.017 & 0.037 & [$-$0.023, 0.109] & 48 \\
+3 & $\Gamma=1$ & 0.476 & 0.354 & 0.122 & [0.074, 0.175] & 92 \\
+3 & $\Gamma=1$, $\eta_{\rm mis}=0.1$ & 0.478 & 0.315 & 0.163 & [0.078, 0.262] & 84 \\
+3 & $\Gamma=1$, $\eta_{\rm mis}=0.2$ & 0.487 & 0.333 & 0.154 & [0.072, 0.246] & 68 \\
+3 & Pooled, $\Gamma=2$ & 0.734 & 0.487 & 0.247 & [0.151, 0.348] & 80 \\
+3 & Pooled, $\Gamma=4$ & 1.029 & 0.657 & 0.372 & [0.248, 0.504] & 88 \\
+3 & Pooled, $\Gamma=8$ & 1.254 & 0.845 & 0.408 & [0.281, 0.541] & 88 \\
+3 & Indep., $\Gamma=2$ & 0.372 & 0.260 & 0.112 & [$-$0.006, 0.233] & 72 \\
+3 & Indep., $\Gamma=4$ & 0.181 & 0.107 & 0.074 & [0.002, 0.161] & 48 \\
+3 & Indep., $\Gamma=8$ & $-$0.030 & $-$0.024 & $-$0.006 & [$-$0.062, 0.058] & 40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recursive Computation of Structural Utility Moments}
+\label{app:structural-moments}
+
+The moment-based certificate in~\eqref{main-eq:joint-robust-certificate}
+uses the variance of structure-specific expected utility, not the
+variance of realized label utility. We integrate calibration
+hypotheses within each structural component before taking moments
+over structures. The nominal pooled predictive moments
+$p_{vi}(y)$, $\mu_{vi}$, and $J_{v,ji}(y)$ are those in
+Section~\ref{main-sec:moments}. The coefficients of all decision
+contrasts are fixed at the considered history.
+
+\paragraph{Adaptive-sharing contrast}
+For $a_i^\Delta=d_i(H)-d_i^{\rm fix}(H)$, let $G_v$ be the local
+conditional expected contrast under a structural component sampled
+from the posterior within node $v$. The pooled contrast is
+\[
+ g_v^{\rm pool}=\sum_{i\in I_v\cap R_H}a_i^\Delta\mu_{vi}.
+\]
+Under a split, $G_v=G_{v_L}+G_{v_R}$, and the child structural
+components are conditionally independent. Let $m_v$ and $V_v$
+denote the mean and variance of $G_v$. At an ordinary internal node,
+\begin{align}
+ m_v^{\rm split}&=m_{v_L}+m_{v_R},\\
+ V_v^{\rm split}&=V_{v_L}+V_{v_R},\\
+ m_v&=\rho_v g_v^{\rm pool}+(1-\rho_v)m_v^{\rm split},\\
+ V_v&=(1-\rho_v)V_v^{\rm split}\nonumber\\
+ &\quad+\rho_v(1-\rho_v)
+ (g_v^{\rm pool}-m_v^{\rm split})^2.
+ \label{eq:adaptive-variance-recursion}
+\end{align}
+A singleton has deterministic pooled contrast. At an unsplittable
+nonsingleton, the split contrast is deterministic with value
+$\sum_{i\in I_v\cap R_H}a_i^\Delta\mu_i^0$.
+These recursions follow from total expectation and total variance.
+The outer independent branch is mixed in using the same identities,
+with independent contrast $\sum_{i\in R_H}a_i^\Delta\mu_i^0$ and
+weight $\alpha(H)$. This produces $m_{X_A}$ and $V_{X_A}$.
+
+\paragraph{Acquisition contrast}
+Fix an unqueried candidate $j$, and define column vectors
+$\boldsymbol b_i=(b_{ji}(1;H),\ldots,b_{ji}(C;H))^\top$ for
+$i\in R_H\setminus\{j\}$. At any subtree $w$ not containing $j$,
+let
+\[
+ \boldsymbol B_w=\sum_{i\in I_w\cap R_H}
+ \boldsymbol b_i\mu_{s,i},
+\]
+where $s$ is sampled from the structural posterior within $w$.
+The pooled vector is deterministic, with $\mu_{s,i}=\mu_{wi}$.
+Under a split, the vector is an independent sum of two child
+vectors. Writing $\boldsymbol m_w=\E[\boldsymbol B_w]$ and
+$M_w=\E[\boldsymbol B_w\boldsymbol B_w^\top]$, the split moments are
+\begin{align}
+ \boldsymbol m_w^{\rm split}
+ &=\boldsymbol m_{w_L}+\boldsymbol m_{w_R},\\
+ M_w^{\rm split}
+ &=M_{w_L}+M_{w_R}\nonumber\\
+ &\quad+\boldsymbol m_{w_L}\boldsymbol m_{w_R}^\top
+ +\boldsymbol m_{w_R}\boldsymbol m_{w_L}^\top.
+\end{align}
+Mix the split and deterministic pooled raw moments with their
+posterior masses. At an unsplittable nonsingleton, its independent
+alternative uses $\mu_i^0$ in the vector definition; a singleton
+uses its deterministic pooled vector.
+
+At a node $v$ containing $j$, maintain the raw moments of the local
+acquisition contrast $G_v$ (excluding the constant $r_j-c_j$) and
+the structure-specific query probability vector $\boldsymbol p_v$:
+\begin{equation*}
+ \E[G_v],\ \E[G_v^2],\ \E[\boldsymbol p_v],\
+ \E[\boldsymbol p_v\boldsymbol p_v^\top],\
+ \E[G_v\boldsymbol p_v].
+\end{equation*}
+Under pooling, these are moments of deterministic quantities,
+where $\boldsymbol p_v=(p_{vj}(y))_{y=1}^C$ and
+\begin{align}
+ g_v^{\rm pool}={}&-d_j\mu_{vj}\nonumber\\
+ &+\sum_{i\in(I_v\cap R_H)\setminus\{j\}}
+ \sum_y b_{ji}(y;H)J_{v,ji}(y).
+\end{align}
+Under a split, let $u$ contain $j$ and $w$ be its sibling.
+Conditional independence of the child structural components gives
+\[
+ G_v=G_u+\boldsymbol p_u^\top\boldsymbol B_w,
+ \qquad \boldsymbol p_v=\boldsymbol p_u.
+\]
+Writing $b=\E[\boldsymbol B_w]$,
+$M=\E[\boldsymbol B_w\boldsymbol B_w^\top]$, and
+$P_u=\E[\boldsymbol p_u\boldsymbol p_u^\top]$, the split moments
+follow by expanding this identity:
+\begin{align}
+ \E[G_v]&=\E[G_u]+\E[\boldsymbol p_u]^\top b,\\
+ \E[G_v^2]&=\E[G_u^2]
+ +2\E[G_u\boldsymbol p_u]^\top b
+ +\operatorname{tr}(P_uM),\\
+ \E[G_v\boldsymbol p_v]&=\E[G_u\boldsymbol p_u]+P_ub.
+\end{align}
+The first and second query-vector moments are inherited from $u$.
+A singleton containing $j$ has contrast $-d_j\mu_{vj}$ and
+deterministic query probabilities. At an unsplittable node, the
+independent alternative is deterministic with contrast
+\[
+ -d_j\mu_j^0+
+ \sum_{i\in(I_v\cap R_H)\setminus\{j\}}
+ \sum_y b_{ji}(y;H)p_j^0(y)\mu_i^0.
+\]
+Its query probability vector is $\boldsymbol p_j^0$.
+The same formula over all remaining tasks defines the outer
+independent contrast. Mix the raw moments at each node and at the
+outer root branch using the corresponding posterior masses.
+Finally, $m_{X_j}=r_j-c_j+\E[G]$ and
+$V_{X_j}=\E[G^2]-\E[G]^2$, with $G$ denoting the resulting outer
+mixture contrast. These are exactly the desired structural moments.
+
+\paragraph{Complexity}
+Let $N$ be the number of tree nodes, $h$ its maximum depth, and
+$L_{\mathcal T}=\sum_v|I_v|\le n(h+1)$; the binary tree has
+$N=O(n)$. With the pooled predictive moments, current decision
+indicators, and relevant task membership lists already available,
+constructing all pooled adaptive contrasts takes
+$O(L_{\mathcal T})$ time, and the scalar recursion takes $O(N)$
+time and $O(N+n)$ additional storage.
+
+For a fixed query candidate, constructing its pooled local vectors
+and contrasts takes at most $O(CL_{\mathcal T})$ time, including
+aggregation over tasks at each node. The raw matrix moment updates
+cost $O(C^2N)$. The additional time and storage requirements are
+therefore
+\begin{equation}
+ \begin{aligned}
+ \text{Time:}&\quad O(CL_{\mathcal T}+C^2N),\\
+ \text{Space:}&\quad O(Cn+C^2N).
+ \end{aligned}
+ \label{eq:certificate-complexity}
+\end{equation}
+The storage bound covers revision coefficients and recursive
+moment states, but excludes the already stored nominal moments,
+context-tree membership lists, and input arrays. If pooled moments
+are evaluated directly from the $K$ hypotheses as needed, the
+fixed-candidate time bound is $O(KCL_{\mathcal T}+C^2N)$.
+For a balanced tree and cached pooled moments, this is
+$O(Cn\log n+C^2n)$ per candidate. Evaluating all remaining
+candidates separately multiplies the time by their number.
+These are analytical complexity bounds for the certificate, not
+measured runtime of an additional implemented backend. The moment-based
+certificate is therefore computable in polynomial time without explicit
+enumeration of tree prunings, and it is not required by the nominal
+acquisition algorithm used in the main evaluation.
+
+\subsection{Supporting Predictive Bound for Structural Averaging}
+\label{app:structural-regret}
+
+For a fixed structure $s$ with prior mass $\pi_s>0$, define its
+cumulative predictive log loss on the same realized acquisition
+sequence as MAGIC by
+\[
+ \mathcal L_s(\tau)=-\sum_{t<\tau}
+ \log P_s(Y_{j_t}\mid H_t).
+\]
+Define $\mathcal L_P$ analogously using the mixture posterior.
+For any finite nonanticipating acquisition trajectory, the mixture
+likelihood is $\sum_{s'}\pi_{s'}P_{s'}(H_\tau)$ and is at least
+$\pi_sP_s(H_\tau)$. Taking negative logarithms gives the standard
+Bayesian mixture inequality
+\begin{equation}
+ \mathcal L_P(\tau)-\mathcal L_s(\tau)
+ \le\log(1/\pi_s).
+\end{equation}
+The query-selection factors cancel on the common trajectory as in
+Section~\ref{app:model}. Under a possibly misspecified true law
+with finite expected log losses, conditional expectation of each
+log-loss difference is the difference of the corresponding
+predictive KL divergences. Thus the same bound holds for the
+expected cumulative excess KL divergence on the selected queries.
+This supporting result does not bound economic utility regret
+or compare different acquisition trajectories.
+
+\subsection{Controlled Misspecification: Sensitivity Protocol}
+\label{app:misspecification-protocol}
+
+To clarify the interpretation of the ambiguity radii, consider a
+controlled synthetic generating law. Let $Q$ reweight the nominal
+structural prior while retaining its components, with true structural
+odds-distortion ratio
+\[
+ \Gamma_{\rm true}=
+ \frac{\max_s(\pi_s^\star/\pi_s)}
+ {\min_s(\pi_s^\star/\pi_s)}.
+\]
+A separate generating law $R$ may represent residual calibration or
+structural misspecification outside the component family. For a
+contamination fraction $\eta_{\rm mis}\in[0,1)$, consider
+$P^\star=(1-\eta_{\rm mis})Q+\eta_{\rm mis}R$.
+Bayesian conditioning gives
+\begin{align}
+ P^\star(\cdot\mid H)
+ &=(1-\omega_H)Q(\cdot\mid H)+\omega_H R(\cdot\mid H),\\
+ \omega_H&=\frac{\eta_{\rm mis}R(H)}
+ {(1-\eta_{\rm mis})Q(H)+\eta_{\rm mis}R(H)}.
+\end{align}
+When $R(H)=0$ the residual term has zero mass. Hence every
+conditional marginal or pairwise total variation distance between
+$P^\star$ and $Q$ is at most $\omega_H$. The residual bound may
+increase or decrease after observations; it is not in general
+bounded by the unconditional contamination fraction.
+
+A controlled validation can vary the structural distortion and the
+residual generating law separately and jointly. At each reached
+history, the known generator permits evaluation of the true
+conditional utility contrast, the nominal contrast, and the
+certificate using actual local total variation errors or their
+valid upper bounds. For a complete trajectory, predicted gains and
+certified lower bounds must be averaged over independent generated
+pools before comparison with the realized mean net gain, because
+the guarantee concerns expectation rather than every realization.
+One may additionally report the fraction of positive nominal
+purchases that are certified and the distribution of the tolerable
+misspecification frontier. Any repeated-trajectory experiment must
+keep the upstream inputs and economic settings matched across
+compared policies.
+
+Section~\ref{main-sec:rq6} of the main text and
+Section~\ref{app:controlled} report this validation, both on synthetic pools and on the real pools with labels drawn from known laws. The radii are known by construction in such a study. On real crowdsourcing pools, however, membership of the unknown true conditional law in the ambiguity class is not established by the certificate. Neither ECE nor the
+Brier score alone supplies the required marginal and pairwise
+conditional total variation bounds.
+
+
+\end{document}
