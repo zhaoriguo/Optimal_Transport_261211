@@ -1,6 +1,6 @@
 \section{Experimental details}\label{app:experiments}
 
-All experiments use planted instances with known answers and exact solvers, and report measured/predicted ratios. Scripts \texttt{x1\_ceiling.py}, \texttt{x2\_rate.py}, \texttt{x3\_identifiability.py}, \texttt{x4\_barycentre.py}, \texttt{x10\_tracking.py}, \texttt{x11\_winf\_recursion.py} write every table to \texttt{results/} and every figure to \texttt{figures/}; each runs single-threaded (\texttt{OMP\_NUM\_THREADS=1}). \todo{Restyle all figures for the paper (one panel per claim, shared palette, vector output).}
+All experiments use planted instances with known answers and exact solvers, and report measured/predicted ratios. Scripts \texttt{x1\_ceiling.py}, \texttt{x2\_rate.py}, \texttt{x3\_identifiability.py}, \texttt{x4\_barycentre.py}, \texttt{x10\_tracking.py}, \texttt{x11\_winf\_recursion.py}, \texttt{x12\_specprog.py}, \texttt{x13\_gap\_diagnosis.py} write every table to \texttt{results/} and every figure to \texttt{figures/}; each runs single-threaded (\texttt{OMP\_NUM\_THREADS=1}). \todo{Restyle all figures for the paper (one panel per claim, shared palette, vector output).}
 
 \paragraph{X1 (\cref{thm:ceiling}).} Quadratic and log-cosh objectives; error fields with Lipschitz constant exactly $\delta$: linear adversarial, random smooth (random Fourier features) and oscillating; 414 runs. Linear adversarial error on a quadratic objective attains the potential ceiling ($1.000$), so its constant cannot be improved; on log-cosh the ratio is $0.667$ because the curvature at the optimum is $1.5\lambda$; random fields use $1$--$35\%$ of the ceiling. For the lower bound, gradient descent, proximal point, a (1+1)-ES and a 64-agent barycentre each pay exactly $\delta/\lambda$ on one instance of the indistinguishable pair.
 
@@ -15,6 +15,8 @@ All experiments use planted instances with known answers and exact solvers, and 
 \paragraph{X10 (\cref{thm:drift}).} $d=5$, $\kappa\in\{1,10,100\}$, quadratic and log-cosh objectives, $|v|/r\in[0.1,1.5]$, including $\kappa=100$ with $|v|/r\in\{0.9,0.99\}$ and drift and initial error aligned with the softest or stiffest eigendirection. When both align with the softest direction and the agent lags, the lag decreases by exactly $\Delta$ per round and $N_0=\lceil|z_0|/\Delta\rceil$, one less than the upper bound.
 
 \paragraph{X11 (\cref{thm:winf}).} $d=5$, $\kappa\in[1,1000]$ (7 values), log-cosh verification error; fixed, recursive and exact $W_\infty$ steps. The per-round migration and contraction inequalities hold with zero violations; migration rounds are of the same order for all three improvers; the recursive improver has $\kt\le2.04$.
+
+\input{app/exp_budget}
 
 \begin{figure}[!t]
 \centering
