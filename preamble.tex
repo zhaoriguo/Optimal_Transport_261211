@@ -1,8 +1,12 @@
-% Preamble of main.tex (Elsevier elsarticle, for Artificial Intelligence).
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{graphicx,booktabs,multirow,array}
+% Preamble of main.tex (JMLR, jmlr2e.sty).
+% amsthm is loaded before jmlr2e; jmlr2e loads amssymb, natbib (plainnat), graphicx and hyperref.
+\usepackage{amsmath,amsthm,mathtools}
+\let\amsproof\proof \let\endamsproof\endproof
+\usepackage[preprint]{jmlr2e}
+\let\proof\amsproof \let\endproof\endamsproof
+\usepackage{booktabs,multirow,array}
 \usepackage{xcolor,microtype}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
 \usepackage[capitalise]{cleveref}
 \crefname{figure}{Fig.}{Figs.}
 \Crefname{figure}{Fig.}{Figs.}
@@ -10,7 +14,14 @@
 \crefname{appendix}{Appendix}{Appendices}
 \crefname{assumption}{Assumption}{Assumptions}
 
-\newtheorem{theorem}{Theorem}
+% Replace the jmlr2e theorem environments (one shared counter) by separate counters,
+% defined after cleveref so that \cref prints the right names.
+\makeatletter
+\@for\@env:={theorem,proposition,lemma,corollary,definition,remark}\do{%
+  \expandafter\let\csname\@env\endcsname\undefined
+  \expandafter\let\csname end\@env\endcsname\undefined}
+\makeatother
+\newtheorem{theorem}[theorem]{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}

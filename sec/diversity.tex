@@ -27,7 +27,7 @@ with probability at least $1-\eta-e^{-u^2/2}$.
 \end{enumerate}
 \end{theorem}
 
-Parts (a) and (b) say that the population covariance's smallest eigenvalue, not its trace, is the right measure of diversity for self-modelling (\cref{fig:x3} confirms this on anisotropic designs). Part (c) links model collapse~\cite{shumailov2024collapse,bertrand2024stability} to the loss of recursive ability: a self-improving population that stops exploring loses the ability to improve its own improver. Composing \cref{thm:rate,thm:diversity} gives a recursive improver that works from a single seed.
+Parts (a) and (b) say that the population covariance's smallest eigenvalue, not its trace, is the right measure of diversity for self-modelling (\cref{fig:x3} confirms this on anisotropic designs). Part (c) links model collapse~\citep{shumailov2024collapse,bertrand2024stability} to the loss of recursive ability: a self-improving population that stops exploring loses the ability to improve its own improver. Composing \cref{thm:rate,thm:diversity} gives a recursive improver that works from a single seed.
 
 \begin{corollary}[Explore, model, exploit]\label{cor:explore}
 Let all agents start at a seed $x_s$, let $\nabla e$ be affine and $\beta\le\lambda/8$. Round 1 explores ($x_1^i=P_{I,\tau_I}(x_s)+s\zeta^i$), the self-model $A=\hH$ is fitted once, and later rounds use $P_{A,\tau_A}$ without noise. If $n\ge3000(d+u^2)$ and $s^2\ge92160\,\sxi^2(9d+2\ln(2/\eta))/(n\lambda^2)$, then with probability at least $1-2\eta-e^{-u^2/2}$ every agent satisfies $|x_t^i-\xh|\le\varepsilon$ for all

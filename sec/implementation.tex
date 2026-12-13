@@ -42,7 +42,7 @@ If the agent forms Gibbs weights $p_j\propto e^{-\Psi_x(y_j)/\varepsilon}$ on it
 \]
 \end{proposition}
 
-The Gibbs weights are the row of an entropic OT plan whose target marginal is free, and $\bar y$ is its barycentric projection. When agents share candidates under capacity constraints, selection is a capacitated OT problem; its entropic solution is within $\varepsilon\log(nB)$ of the optimal cost (\cref{lem:entropic-capacity}), and adding a zero-cost dummy source that absorbs spare capacity turns it into a balanced problem that Sinkhorn iteration solves in near-linear time~\cite{cuturi2013sinkhorn,altschuler2017nearlinear}.
+The Gibbs weights are the row of an entropic OT plan whose target marginal is free, and $\bar y$ is its barycentric projection. When agents share candidates under capacity constraints, selection is a capacitated OT problem; its entropic solution is within $\varepsilon\log(nB)$ of the optimal cost (\cref{lem:entropic-capacity}), and adding a zero-cost dummy source that absorbs spare capacity turns it into a balanced problem that Sinkhorn iteration solves in near-linear time~\citep{cuturi2013sinkhorn,altschuler2017nearlinear}.
 
 \begin{proposition}[Finite populations and entropy]\label{prop:finite-agents}
 \begin{enumerate}
@@ -56,7 +56,7 @@ $\E\,\Wtwo(\mu_t,\mus_\sigma)\le\frac34\sigma\tau\sqrt{\tr H}+C\,r_n(d)$, where 
 \end{enumerate}
 \end{proposition}
 
-In convex problems diversity does not arise by itself: without entropy the optimal population is a single point, at which $\Sh=0$ and the self-model of \cref{thm:diversity} is undefined. Entropy implemented as noise has an explicit price, a discretisation bias $O(\sigma\tau)$ plus the finite-population error of Fournier and Guillin~\cite{fournier2015rate}.
+In convex problems diversity does not arise by itself: without entropy the optimal population is a single point, at which $\Sh=0$ and the self-model of \cref{thm:diversity} is undefined. Entropy implemented as noise has an explicit price, a discretisation bias $O(\sigma\tau)$ plus the finite-population error of Fournier and Guillin~\citep{fournier2015rate}.
 
 \begin{theorem}[Ceiling plus implementation floor]\label{thm:implementation}
 In the setting above, let every agent in every round implement $P$ with a pool of size $B$ whose resolution at the exact step is $h^i_t$, using the pool minimiser ($\varepsilon=0$) or the Gibbs barycentre at temperature $\varepsilon>0$, and let $\bar h:=\limsup_t\max_ih^i_t$. Then

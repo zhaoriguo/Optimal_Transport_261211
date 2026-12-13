@@ -1,11 +1,9 @@
-# Depth Buys Rate, Not the Ceiling
+# Minimax Limits of Self-Improvement under Imperfect Verification and Bounded Exploration
 
-An optimal-transport theory of recursive self-improvement under imperfect verification.
-Prepared for *Artificial Intelligence* (Elsevier), `elsarticle` class, numbered references.
+Prepared for the *Journal of Machine Learning Research*: `jmlr2e.sty` (included), author-year references (natbib, plainnat).
 
 - `main.tex`: the paper; sections in `sec/`, appendices (notation, proofs, experiment details) in `app/`
 - `preamble.tex`, `macros.tex`: packages, theorem environments and notation
 - `references.bib`, `figures/`
-- `highlights.txt`: AIJ highlights (uploaded as a separate file)
 
 Build: `latexmk -pdf main.tex`.
