@@ -4,9 +4,9 @@
 \[
 \tr\Sh_T\le\frac1n\sum_i|x^i_T-x_s|^2\le T^2r^2
 \]
-whatever the agents do. Diversity thereby becomes a hard identifiability constraint. By \cref{prop:exact-rate} below, a self-model built from the queries of round $T$ has error at least of order $\sxi\sqrt{\tr\Sh_T^{-1}/n}\ge\sxi d/(\sqrt n\,Tr)$, so it cannot meet the premise $\nrm{A-H}\le\lambda/4$ of \cref{thm:winf}(iv) before $nT^2\gtrsim d^2\sxi^2/(\lambda^2r^2)$, however the agents explore; pooling all rounds only replaces $T^2$ by $Q_T\approx T^3/3$. This section makes the constraint exact: it gives the minimal population for one round of exploration (\cref{thm:budget}) and the minimal number of rounds when the self-model pools its whole history (\cref{thm:min-rounds}).
+whatever the agents do. Diversity thereby becomes a hard identifiability constraint. By \cref{prop:exact-rate,prop:adaptive} below, a self-model built from the queries of round $T$ has error at least of order $\sxi d/(\sqrt n\,Tr)$, so it cannot meet the premise $\nrm{A-H}\le\lambda/4$ of \cref{thm:winf}(iv) before $nT^2\gtrsim d^2\sxi^2/(\lambda^2r^2)$; pooling all rounds only replaces $T^2$ by $Q_T\approx T^3/3$. This section makes the constraint exact: it gives the minimal population for one round of exploration (\cref{thm:budget}) and the minimal number of rounds when the self-model pools its whole history (\cref{thm:min-rounds}).
 
-Throughout, \cref{ass:quad} holds and the self-model uses the gradient queries of \cref{sec:diversity}. Lower bounds take Gaussian noise $\xi_i\sim\N(0,\sxi^2I)$ and are proved on instances with $e\equiv0$, which belong to every class considered. We write
+Throughout, \cref{ass:quad} holds and the self-model uses the gradient queries of \cref{sec:diversity}. Lower bounds, \cref{prop:exact-rate}, \cref{thm:min-rounds} and \cref{cor:explore-winf}(b) take Gaussian noise $\xi_i\sim\N(0,\sxi^2I)$; \cref{lem:explore-winf} and \cref{thm:budget}(b)(c) allow sub-Gaussian noise. Lower bounds are proved on instances with $e\equiv0$, which belong to every class considered. We write
 \[
 \Upsilon:=\frac{d\,\sxi}{\lambda r\sqrt n},\qquad Q_T:=\sum_{j=1}^Tj^2=\frac{T(T+1)(2T+1)}6 .
 \]
@@ -25,7 +25,7 @@ Let \cref{ass:quad} hold with $\lA>0$ and $\tau\le1/\LA$, and inject no explorat
 \end{enumerate}
 \end{lemma}
 
-The budget accelerates collapse. Exact budgeted steps merge the whole population into one point in finite time, and model steps shrink its spread at the rate $(1-1/\kt)^2$, which is \emph{faster} the better the learned metric ($\kt\to1$). The late-failure statement of \cref{thm:diversity}(c) therefore holds with $q$ replaced by $1-1/\kt$ and $t$ by $t-t_1$, and a population grown from one seed by deterministic steps never identifies $H$.
+The budget accelerates collapse. Exact budgeted steps merge the whole population into one point in finite time, and model steps shrink its spread at the rate $(1-1/\kt)^2$, which is \emph{faster} the better the learned metric ($\kt\to1$). The dynamics part of \cref{thm:diversity}(c) therefore holds with $q$ replaced by $1-1/\kt$ and $t$ by $t-t_1$, and a population grown from one seed by deterministic steps has $\Sh_t=0$, so no single round of its queries identifies $H$.
 
 Gaussian exploration violates the budget. We therefore explore with bounded noise: each agent makes a model step of radius $r-s$ and then a uniform random move in the ball of radius $s\le r$,
 \begin{equation}\label{eq:explore-winf}
@@ -88,7 +88,7 @@ For one round of exploration from the seed, the energy is at most $nr^2$, so \cr
 \begin{theorem}[Minimal population under a budget]\label{thm:budget}
 Let all agents start at a seed $x_s$ and move at most $r$ per round, and let $d\ge2$ and $L\ge9\lambda$.
 \begin{enumerate}
-\item[\textup{(a)}] \textup{Necessary.} Every query-only strategy whose self-model is built after $T$ rounds from any of the queries made so far has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance whenever $nQ_T<d^2\sxi^2/(\lambda^2r^2)$. If the self-model uses only the queries of round $T$ and the design of that round is fixed in advance, the same holds whenever $nT^2<d^2\sxi^2/(\lambda^2r^2)$. For a round whose design is fixed in advance, $n\le d$ fails even without noise: every self-model built from that round has $\P_H(\nrm{\hH-H}\ge\lambda/2)\ge1/2$ on some instance. In particular, one round of exploration requires $n\ge\max\{d+1,\ d^2\sxi^2/(\lambda^2r^2)\}$: the first term is a rank limit, the second a noise limit.
+\item[\textup{(a)}] \textup{Necessary.} Every query-only strategy whose self-model is built after $T$ rounds from any of the queries made so far has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance whenever $nQ_T<d^2\sxi^2/(\lambda^2r^2)$. If the self-model uses only the queries of round $T$ and the design of that round is fixed in advance, the same holds whenever $nT^2<d^2\sxi^2/(\lambda^2r^2)$. For a round whose design is fixed in advance, $n\le d$ fails even without noise: every self-model built from that round has $\P_H(\nrm{\hH-H}\ge\lambda/2)\ge1/2$ on some instance. In particular, one round of exploration requires $n\ge d^2\sxi^2/(\lambda^2r^2)$ for every query-only strategy (a noise limit), and $n\ge d+1$ in addition if its design is fixed in advance (a rank limit).
 \item[\textup{(b)}] \textup{Bounded exploration.} Under \eqref{eq:explore-winf} and the conditions of \cref{lem:explore-winf}, with probability at least $1-\eta-e^{-u^2/2}$,
 \[
 \nrm{\hH_t-H}\le\beta\sqrt{\frac{\tr\Sh_t}{\lmin(\Sh_t)}}+\frac{192\,\sxi\sqrt{(d+2)(9d+2\ln(2/\eta))}}{s\sqrt n},
@@ -102,13 +102,13 @@ then one round of \eqref{eq:explore-winf} from $x_s$ with $s:=1536\,\sxi\sqrt{(d
 \end{enumerate}
 \end{theorem}
 
-Self-modelling after one round of exploration thus needs and suffices with $n=\Theta(d^2\sxi^2/(\lambda^2r^2))$ agents; the necessary and sufficient constants are $1$ and about $2\times10^7$ for large $d$, and X11 measures a transition at $n^\star\approx40\,d(d+2)\sxi^2/(\lambda^2r^2)$. In \cref{thm:diversity}(e) more agents meant less exploration per agent. Here exploration per agent is capped by $r$, and only the population can supply the missing information.
+Self-modelling after one round of exploration with a fixed design thus needs $n\ge\max\{d+1,\,d^2\sxi^2/(\lambda^2r^2)\}$ agents and succeeds with $n=O(\max\{d,\,d^2\sxi^2/(\lambda^2r^2)\})$; in the noise-dominated regime the necessary and sufficient constants are $1$ and about $2\times10^7$ for large $d$, and X11 measures a transition at $n^\star\approx40\,d(d+2)\sxi^2/(\lambda^2r^2)$. In \cref{thm:diversity}(e) more agents meant less exploration per agent. Here exploration per agent is capped by $r$, and only the population can supply the missing information.
 
 \paragraph{Minimal number of rounds.}
 A self-model that pools rounds $1,\dots,T$ sees $nT$ queries with energy at most $nr^2Q_T\approx nr^2T^3/3$. Two regimes appear. If $n\gtrsim d$, agents moving straight out along fixed, balanced directions spread this energy isotropically, and $T\asymp\Upsilon^{2/3}$ rounds suffice: pooling lowers the necessary number of rounds from $\Theta(\Upsilon)$ (single-round self-model, \cref{thm:budget}(a)) to $\Theta(\Upsilon^{2/3})$, but does not remove it. If $n\lesssim d$, the energy bound cannot be attained. A path whose steps have length at most $r$ concentrates its second moment $\sum_jy_jy_j^\top$ in a few directions: its $p$-th eigenvalue is at most about $3T^3r^2/(\pi^2p^3)$, a discrete Wirtinger inequality (\cref{lem:path-kyfan}). To cover $d/n$ directions at radius of order $Tr$ each agent must therefore keep \emph{turning}, and the turning, not the energy, sets the number of rounds.
 
 \begin{theorem}[Minimal number of rounds with pooled history]\label{thm:min-rounds}
-Let all $n$ agents start at $x_s$, move at most $r$ per round and query once per round, and let the self-model use all $nT$ queries of rounds $1,\dots,T$. Let $d\ge2$ and $0\le\beta\le\lambda/8$. Let $T^\star=T^\star(n,\eta)$ be the least $T$ for which some query-only strategy attains $\nrm{\hH-H}\le\lambda/4$ with probability at least $1-\eta$ on every instance with affine $\nabla e$ and $\nrm{\nabla^2e}\le\beta$.
+Let all $n$ agents start at $x_s$, move at most $r$ per round and query once per round with noise $\N(0,\sxi^2I)$, and let the self-model use all $nT$ queries of rounds $1,\dots,T$. Let $d\ge2$ and $0\le\beta\le\lambda/8$. Let $T^\star=T^\star(n,\eta)$ be the least $T$ for which some query-only strategy attains $\nrm{\hH-H}\le\lambda/4$ with probability at least $1-\eta$ on every instance with affine $\nabla e$ and $\nrm{\nabla^2e}\le\beta$.
 \begin{enumerate}
 \item[\textup{(a)}] \textup{Energy.} If $L\ge9\lambda$ and $nQ_T<d^2\sxi^2/(\lambda^2r^2)$, every query-only strategy has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance. Hence $T^\star\ge(3\Upsilon^2)^{1/3}-1$ for $\eta<1/8$.
 \item[\textup{(b)}] \textup{Turning.} Let $n\le d$ and $L\ge\lambda+\lambda\max\{4\sqrt d,16\Upsilon\}$. If $T<d/n$ or $T^3\le\Upsilon^2(d/n)^2/36$, every query-only strategy has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance. Hence $T^\star\ge\max\{d/n,(\Upsilon^2(d/n)^2/36)^{1/3}\}$ for $\eta<1/8$.
@@ -143,7 +143,7 @@ Let all agents start at $x_s$, let $\nabla e$ be affine, $\beta\le\lambda/8$, an
 1+\Big\lceil2\sqrt{\kE}\,\frac{D_s+r}r\Big\rceil+\Big\lceil\frac{90}{19}\ln\frac{45\sqrt{\kE}\,r}{19\,\varepsilon}\Big\rceil
 \]
 rounds.
-\item[\textup{(b)}] \textup{$T$ rounds.} Let $e^{-d}\le\eta<1$, and let $T\ge(4608\,\Upsilon^2)^{1/3}$ (frame rays, $n\ge d+1$) or $T\ge\max\{\lceil d/n\rceil+2,(15360\,\pi^2\Upsilon^2(d/n)^2)^{1/3}\}$ (rings, $n\le d$). Exploring with that design for $T$ rounds, fitting $\hH$ from all $nT$ queries and exploiting with $M_{\hH,2/3,r}$ reaches $\varepsilon$ with probability at least $1-\eta$ within $T+\lceil2\sqrt{\kE}(D_s+Tr)/r\rceil+\lceil\frac{90}{19}\ln\frac{45\sqrt{\kE}\,r}{19\,\varepsilon}\rceil$ rounds; for the ring $D_s+Tr$ can be replaced by $D_s$.
+\item[\textup{(b)}] \textup{$T$ rounds.} Let the noise be $\N(0,\sxi^2I)$, $e^{-d}\le\eta<1$, and let $T\ge(4608\,\Upsilon^2)^{1/3}$ (frame rays, $n\ge d+1$) or $T\ge\max\{\lceil d/n\rceil+2,(15360\,\pi^2\Upsilon^2(d/n)^2)^{1/3}\}$ (rings, $n\le d$). Exploring with that design for $T$ rounds, fitting $\hH$ from all $nT$ queries and exploiting with $M_{\hH,2/3,r}$ reaches $\varepsilon$ with probability at least $1-\eta$ within $T+\lceil2\sqrt{\kE}(D_s+Tr)/r\rceil+\lceil\frac{90}{19}\ln\frac{45\sqrt{\kE}\,r}{19\,\varepsilon}\rceil$ rounds; for the ring $D_s+Tr$ can be replaced by $D_s$.
 \end{enumerate}
 In both cases every agent moves at most $r$ in every round.
 \end{corollary}

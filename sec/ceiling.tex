@@ -12,13 +12,16 @@ Let $\Cls(\lambda,\delta)$ be the class of pairs $(F,e)$ with $F$ lower semicont
 \]
 Consequently $\Wtwo^2(\mu_T,\mus)\le(1+\lambda\tau)^{-T}\Wtwo^2(\mu_0,\mus)+\frac{\delta^2}{\lambda^2}\big[1-(1+\lambda\tau)^{-T}\big]$ and $\limsup_T\Wtwo(\mu_T,\mus)\le\delta/\lambda$.
 
-\textup{(b) Lower bound.} For every process in the oracle model and every $T$,
+\textup{(b) Lower bound.} Let $\mathcal X$ contain a segment of length $2\delta/\lambda$ with midpoint $c$ (e.g.\ $\mathcal X=\R^d$) and let $\mu_0=\delta_c$. For every process in the oracle model and every $T$,
 \[
-\sup_{(F,e)\in\Cls(\lambda,\delta)}\ \E\,\Wtwo(\mu_T,\mus_F)\ \ge\ \frac{\delta}{\lambda}.
+\sup_{(F,e)\in\Cls(\lambda,\delta)}\ \E\,\Wtwo(\mu_T,\mus_F)\ \ge\ \frac{\delta}{\lambda},
 \]
+and the supremum is approached on a pair of instances with $\Wtwo(\mu_0,\mus_F)=\delta/\lambda$.
+
+\textup{(c) Minimax risk.} Under the conditions of (b), let $R\ge\delta/\lambda$ and restrict $\Cls(\lambda,\delta)$ to instances with $\Wtwo(\mu_0,\mus_F)\le R$. For every $T$ the minimax risk $\inf_{\rm process}\sup_{(F,e)}\E\,\Wtwo(\mu_T,\mus_F)$ lies between $\delta/\lambda$ and $\big((1+\lambda\tau)^{-T}R^2+\delta^2/\lambda^2\big)^{1/2}$, and it converges to $\delta/\lambda$ as $T\to\infty$.
 \end{theorem}
 
-The minimax ceiling is therefore exactly $\delta/\lambda$, and JKO self-improvement attains it. The lower bound uses a symmetric pair that no oracle can separate: for a unit vector $u$, $F_\pm(\mu)=\int\frac\lambda2|x\mp\frac\delta\lambda u|^2d\mu$ with $e_\pm(x)=\pm\delta\ip{u}{x}$. Both evaluators equal $\int(\frac\lambda2|x|^2+\frac{\delta^2}{2\lambda})\,d\mu$, so values and gradients coincide and every process produces the same law of $\mu_T$, while the minimisers are $2\delta/\lambda$ apart. For potential objectives the bound holds agent by agent, at the faster linear rate $(1+\tau\lambda)^{-t}$.
+The minimax ceiling is therefore exactly $\delta/\lambda$, and JKO self-improvement attains it. The lower bound uses a symmetric pair that no oracle can separate: for the unit vector $u$ along the segment, $F_\pm(\mu)=\int\frac\lambda2|x-c\mp\frac\delta\lambda u|^2d\mu$ with $e_\pm(x)=\pm\delta\ip{u}{x-c}$. Both evaluators equal $\int(\frac\lambda2|x-c|^2+\frac{\delta^2}{2\lambda})\,d\mu$, so values and gradients coincide and every process produces the same law of $\mu_T$, while the minimisers $\delta_{c\pm\delta u/\lambda}$ are $2\delta/\lambda$ apart. The segment condition is needed: on $\mathcal X=[0,1]$ with $\lambda=\delta=1$ the constant output $\delta_{1/2}$ has error at most $1/2$. For potential objectives the bound holds agent by agent, at the faster linear rate $(1+\tau\lambda)^{-t}$.
 
 \begin{corollary}[Potential objectives; tight ceiling]\label{cor:potential}
 Let $F=\int V\,d\mu$ with $V\in C^1$ $\lambda$-strongly convex with minimiser $\xs$, and $e\in C^1$ with $\sup|\nabla e|\le\delta$ and $V+e$ strictly convex. Then every agent of \eqref{eq:jko} satisfies
@@ -29,5 +32,5 @@ The constant is attained on both instances $(F_\pm,e_\pm)$, so the ceiling $\del
 \end{corollary}
 
 \begin{remark}[Related phenomena]\label{rem:ceiling-special}
-Three known effects have the same structure. In verifier-guided retraining for linear regression, the iterates converge to the verifier's ``knowledge centre''~\citep{yi2026knowledge}, which plays the role of $\argmin\hF$. The solver--verifier dynamics of \citet{sun2026solververifier} approach their plateau exponentially, as in (a). Mixing real data into self-training stabilises it~\citep{bertrand2024stability}; here an anchor $\alpha\Wtwo^2(\cdot,\mu_{\rm data})$ added to $F$ raises $\lambda$ to $\lambda+2\alpha$ and lowers the ceiling accordingly.
+Three known effects have the same structure. In verifier-guided retraining for linear regression, the iterates converge to the verifier's ``knowledge centre''~\citep{yi2026knowledge}, which plays the role of $\argmin\hF$. The solver--verifier dynamics of \citet{sun2026solververifier} approach their plateau exponentially, as in (a). Mixing real data into self-training stabilises it~\citep{bertrand2024stability}; here an anchor $\alpha\int|x-x_{\rm data}|^2d\mu$ added to $F$ raises $\lambda$ to $\lambda+2\alpha$ and lowers the ceiling to $\delta/(\lambda+2\alpha)$. (An anchor $\alpha\Wtwo^2(\cdot,\mu_{\rm data})$ to a non-Dirac $\mu_{\rm data}$ is in general not convex along generalised geodesics~\citep[Ex.~9.1.5]{ambrosio2008gradient}.)
 \end{remark}

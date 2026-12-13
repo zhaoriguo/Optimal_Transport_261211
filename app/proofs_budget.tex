@@ -32,7 +32,7 @@ using $|\nabla\hf(x)-\nabla\hf(\xh)|\le\LE|x-\xh|$ and $\varphi(x)\ge\frac{\lE}2
 \]
 for $\tau\le2/(\lA+\LA)$, in particular for $\tau\le1/\LA$, because then the coefficient of $|g|^2$ is non-positive and $|g|\ge\lA|\Delta|$. Hence $|z^i_t-z^k_t|\le(1-1/\kt)^{t-t_1}|z^i_{t_1}-z^k_{t_1}|$. Finally $\tr\Sh=\frac1{2n^2}\sum_{i,k}|x^i-x^k|^2$ and $\lmin(A)|x|^2\le|A^{1/2}x|^2\le\lmax(A)|x|^2$ give the factor $\kappa(A)$.
 
-The late-failure statement follows from the proof of \cref{thm:diversity}(c), with $\tr\Sh_t\le\kappa(A)q^{2t}\tr\Sh_0$ replaced by the bound of (b). From a single seed, deterministic steps keep all agents at the same point, so $\Sh_t=0$ for all $t$. \qed
+The dynamics statement of \cref{thm:diversity}(c) follows as there, with $\tr\Sh_t\le\kappa(A)q^{2t}\tr\Sh_0$ replaced by the bound of (b). From a single seed, deterministic steps keep all agents at the same point, so $\Sh_t=0$ for all $t$. \qed
 
 \subsection{Proof of \texorpdfstring{\cref{lem:explore-winf}}{the bounded-exploration lemma}}
 
@@ -182,7 +182,7 @@ and agents of the same block alternate between $\pm y$. The angles and chord len
 \begin{enumerate}
 \item[\textup{(a)}] Every agent moves exactly $r$ per round (at most $r$ for blocks with a leftover coordinate). Rings return to $x_s$ at round $T$.
 \item[\textup{(b)}] $\mathcal G_c\succeq gI$ with $g=\frac{n'r^2Q_T}d$ (frame rays, with equality), $g=\frac{r^2T(T^2-1)}{12}$ (one-sided rays), and $g=\frac{mr^2T}{8\sum_{l\le h}\sin^2(\pi l/T)}\ge\frac{3mr^2T^3}{4\pi^2h(h+1)(2h+1)}$ (rings).
-\item[\textup{(c)}] \textup{Exact law.} If $\nabla e$ is affine and $\tilde H=\nabla^2\hf$, then in an eigenbasis of $\mathcal G_c$, $\hH-\tilde H\stackrel d=\Omega[\gamma(\mathcal G_c)]$. Hence $\P(\nrm{\hH-\tilde H}\le a)\ge\P(\nrm{\Omega_d}\le a\sqrt g/\sigma)$. In particular, if $\beta\le\lambda/8$ and $g\ge64\sigma^2(2\sqrt d+\sqrt{2\ln(1/\eta)})^2/\lambda^2$, then $\nrm{\hH-H}\le\lambda/4$ with probability at least $1-\eta$.
+\item[\textup{(c)}] \textup{Exact law.} If the noise is $\N(0,\sigma^2I)$, $\nabla e$ is affine and $\tilde H=\nabla^2\hf$, then in an eigenbasis of $\mathcal G_c$, $\hH-\tilde H\stackrel d=\Omega[\gamma(\mathcal G_c)]$. Hence $\P(\nrm{\hH-\tilde H}\le a)\ge\P(\nrm{\Omega_d}\le a\sqrt g/\sigma)$. In particular, if $\beta\le\lambda/8$ and $g\ge64\sigma^2(2\sqrt d+\sqrt{2\ln(1/\eta)})^2/\lambda^2$, then $\nrm{\hH-H}\le\lambda/4$ with probability at least $1-\eta$.
 \item[\textup{(d)}] \textup{Frame rays.} $\hH-\tilde H\stackrel d=\frac{\sigma\sqrt d}{r\sqrt{n'Q_T}}\Omega_d$; $(\E\nrm{\hH-\tilde H}^2)^{1/2}\le\frac{\sigma\sqrt{d(4d+1)}}{r\sqrt{n'Q_T}}$, which is within the factor $\sqrt{2(4d+1)/(d+1)}<2\sqrt2$ of the van Trees bound of \cref{prop:adaptive}(b) for energy $n'r^2Q_T$, up to $1+\varepsilon_{\rm vT}$.
 \item[\textup{(e)}] \textup{Open arcs versus rings.} Let $2n\mid d$ (one agent per block). With $\mathcal G^{(1)}:=\sum_jy_jy_j^\top$ and mean $\bar y$ of one block, the spectrum of $\mathcal G_c$ is that of $\mathcal G^{(1)}$ repeated $n-1$ times together with that of $\mathcal G^{(1)}-T\bar y\bar y^\top$. If $h=1$ and $T\to\infty$, $\mathcal G^{(1)}/(T^3r^2)$ has eigenvalues $0.0222$, $0.0870$, and $0.0137$, $0.0273$ after centring; for rings they are $0.0127$, $0.0380$ and $0.0127$, $0.0127$. Hence for $n=d/2$ and all large $T$ the increasingly ordered pooled spectrum of the open arcs strictly dominates that of the rings coordinatewise, so the open arcs fail with probability at most that of the rings.
 \end{enumerate}

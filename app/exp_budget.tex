@@ -14,13 +14,13 @@
 
 \begin{table}[!t]
 \centering
-\caption{X12: rounds needed for $\nrm{\hH-H}\le\lambda/4$ with probability $0.9$ ($\sxi=r=0.1$, $\lambda=1$). Envelope, MC-bound and relaxation values are Monte Carlo estimates of lower bounds (\cref{prop:specprog}, \cref{app:budget-cert}), not proven bounds. Design columns: least $T$ at which the error law, estimated from $20{,}000$ common Gaussian samples (standard error $0.002$ at $0.9$), gives success probability $\ge0.9$; counts whose success probability lies within this margin of $0.9$ can shift by one round. At $n=d$ the arc column is the one-sided ray.}\label{tab:x12}
+\caption{X12: rounds needed for $\nrm{\hH-H}\le\lambda/4$ with probability $0.9$ ($\sxi=r=0.1$, $\lambda=1$). Envelope, MC-bound and relaxation values are Monte Carlo estimates of lower bounds (\cref{prop:specprog}, \cref{app:budget-cert}), not proven bounds. Design columns: least $T$ at which the error law, estimated from $20{,}000$ common Gaussian samples (standard error $0.002$ at $0.9$), gives success probability $\ge0.9$; the two rows nearest the threshold were rechecked with $2\times10^6$ fresh samples: for $d=8$, $n=1$ the arc succeeds at $T=85$ ($90.07\pm0.04\%$, $88.04\%$ at $T=84$), and for $d=16$, $n=1$ at $T=204$ ($90.07\pm0.04\%$, $88.83\%$ at $T=203$). At $n=d$ the arc column is the one-sided ray.}\label{tab:x12}
 \small
 \begin{tabular}{@{}rrrrrrrrrr@{}}
 \toprule
 $d$ & $n$ & $N_{\rm grp}$ & envelope & MC bound & relaxation & open arc & ring & opt.\ path & arc/MC\\
 \midrule
-8 & 1 & 8 & 55 & 76 & 81 & 86 & 90 & 82 & 1.13\\
+8 & 1 & 8 & 55 & 76 & 81 & 85 & 90 & 82 & 1.12\\
 8 & 2 & 8 & 27 & 38 & 40 & 43 & 48 & 42 & 1.13\\
 8 & 4 & 8 & 14 & 19 & 20 & 22 & 27 & 22 & 1.16\\
 8 & 8 & 8 & 8 & 10 & 10 & 11 & -- & -- & 1.10\\
