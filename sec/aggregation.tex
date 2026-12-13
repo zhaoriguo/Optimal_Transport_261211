@@ -14,7 +14,7 @@ For potential $F$ with $\lambda$-convex $V$ the same holds for empirical $\mu_t$
 |x_t-\xs|\le(1+\tau\lambda)^{-t}|x_0-\xs|+\frac{\deff}{\lambda},
 \]
 and $\deff=\dbar$ exactly when $V$ is quadratic and the $e_j$ are linear. The common error $e_c$ cancels from the proposal spread $s$.
-\item[\textup{(c)}] \textup{Correlation floor.} Over the class of (b), every protocol (any aggregation rule, any recursion depth, any randomisation) has $\sup\E\,\Wtwo(\mu_T,\delta_{\xs})\ge\delta_c/(2\lambda)$ for every $T$.
+\item[\textup{(c)}] \textup{Correlation floor.} Over the class of (b), every protocol (any aggregation rule, any recursion depth, any randomisation) has $\sup\E\,\Wtwo(\mu_T,\delta_{\xs})\ge\delta_c/\lambda$ for every $T$.
 \item[\textup{(d)}] \textup{Random individual biases.} If $\nabla e'_j\equiv u_j$ with $u_j$ i.i.d., $\E u_j=0$, $|u_j|\le\delta'$, and $w_j=1/m$, then with probability at least $1-\eta$, $\dbar\le\delta_c+\delta'(1+\sqrt{2\ln(1/\eta)})/\sqrt m$. With $\delta_c=\sqrt\rho\,\delta$ and $\delta'=\sqrt{1-\rho}\,\delta$ this is at most $\sqrt2(1+\sqrt{2\ln(1/\eta)})\,\delta\sqrt{\rho+(1-\rho)/m}$.
 \end{enumerate}
 \end{theorem}

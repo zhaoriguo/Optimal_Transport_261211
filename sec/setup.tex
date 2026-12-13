@@ -26,3 +26,9 @@ For potential objectives the proposal step acts agent by agent: if $y\mapsto\Phi
 \begin{definition}[Oracle model]\label{def:oracle}
 A \emph{process} is any (possibly randomised, possibly multi-level) procedure that outputs $\mu_T$ after $T$ rounds and accesses the objective only through values or Wasserstein gradients of $\hF_t$. All lower bounds below hold uniformly over processes; in particular they hold for every recursion depth and for any number of agents that share the evaluator.
 \end{definition}
+
+\begin{definition}[Self-models are query-only]\label{def:query-only}
+A \emph{self-model} is an estimate $\hH$ of the curvature of $\hF$ built from noisy gradient queries $q_i=\nabla\hf(x_i)+\xi_i$. In a \emph{query-only} strategy the query point $x_i$ is a measurable function of earlier query outcomes and of randomisation independent of the noise, and $\hH$ is a function of the record $\{(x_i,q_i)\}$. Results that restrict $\hH$ to the queries of one round allow the positions and outcomes of that round only.
+\end{definition}
+
+The improvement steps themselves may use exact evaluator gradients; the restriction concerns what the self-model reads. Exact trajectories would otherwise reveal the curvature for free: two agents making exact Euclidean proximal steps on $\frac12x^\top Hx$ satisfy $x^1_t-x^2_t=(I+\tau H)^{-t}(x^1_0-x^2_0)$.

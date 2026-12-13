@@ -6,29 +6,28 @@ Let $\Cls(\lambda,\delta)$ be the class of pairs $(F,e)$ with $F$ lower semicont
 \end{equation}
 
 \begin{theorem}[Verification ceiling]\label{thm:ceiling}
-\textup{(a) Upper bound.} For $(F,e_t)\in\Cls(\lambda,\delta)$, every $\nu\in\Pc$ and every $t$,
-\begin{multline*}
-\Big(1+\frac{\lambda\tau}{2}\Big)\Wtwo^2(\mu_{t+1},\nu)\le\Wtwo^2(\mu_t,\nu)\\
-+2\tau\big[F(\nu)-F(\mu_{t+1})\big]-\Wtwo^2(\mu_{t+1},\mu_t)+\frac{2\tau\delta^2}{\lambda}.
-\end{multline*}
-Consequently $\Wtwo^2(\mu_T,\mus)\le(1+\frac{\lambda\tau}2)^{-T}\Wtwo^2(\mu_0,\mus)+\frac{4\delta^2}{\lambda^2}$ and $\limsup_T\Wtwo(\mu_T,\mus)\le2\delta/\lambda$.
+\textup{(a) Upper bound.} For $(F,e_t)\in\Cls(\lambda,\delta)$ and every $t$, the iterates of \eqref{eq:jko} satisfy
+\[
+(1+\lambda\tau)\Wtwo^2(\mu_{t+1},\mus)\le\Wtwo^2(\mu_t,\mus)-\Wtwo^2(\mu_{t+1},\mu_t)+\frac{\tau\delta^2}{\lambda}.
+\]
+Consequently $\Wtwo^2(\mu_T,\mus)\le(1+\lambda\tau)^{-T}\Wtwo^2(\mu_0,\mus)+\frac{\delta^2}{\lambda^2}\big[1-(1+\lambda\tau)^{-T}\big]$ and $\limsup_T\Wtwo(\mu_T,\mus)\le\delta/\lambda$.
 
 \textup{(b) Lower bound.} For every process in the oracle model and every $T$,
 \[
-\sup_{(F,e)\in\Cls(\lambda,\delta)}\ \E\,\Wtwo(\mu_T,\mus_F)\ \ge\ \frac{\delta}{2\lambda}.
+\sup_{(F,e)\in\Cls(\lambda,\delta)}\ \E\,\Wtwo(\mu_T,\mus_F)\ \ge\ \frac{\delta}{\lambda}.
 \]
 \end{theorem}
 
-The lower bound uses an indistinguishable pair: $F_1(\mu)=\int\frac\lambda2|x|^2d\mu$ with $e_1(x)=-\delta\ip{u}{x}$, and $F_2(\mu)=\int\frac\lambda2|x-\frac\delta\lambda u|^2d\mu$ with $e_2$ constant. The two evaluators differ by a constant, so every process produces the same law of $\mu_T$ on both instances, while the minimisers are $\delta/\lambda$ apart. For potential objectives the constant in (a) improves to the tight value.
+The minimax ceiling is therefore exactly $\delta/\lambda$, and JKO self-improvement attains it. The lower bound uses a symmetric pair that no oracle can separate: for a unit vector $u$, $F_\pm(\mu)=\int\frac\lambda2|x\mp\frac\delta\lambda u|^2d\mu$ with $e_\pm(x)=\pm\delta\ip{u}{x}$. Both evaluators equal $\int(\frac\lambda2|x|^2+\frac{\delta^2}{2\lambda})\,d\mu$, so values and gradients coincide and every process produces the same law of $\mu_T$, while the minimisers are $2\delta/\lambda$ apart. For potential objectives the bound holds agent by agent, at the faster linear rate $(1+\tau\lambda)^{-t}$.
 
 \begin{corollary}[Potential objectives; tight ceiling]\label{cor:potential}
 Let $F=\int V\,d\mu$ with $V\in C^1$ $\lambda$-strongly convex with minimiser $\xs$, and $e\in C^1$ with $\sup|\nabla e|\le\delta$ and $V+e$ strictly convex. Then every agent of \eqref{eq:jko} satisfies
 \[
 |x_t-\xs|\le(1+\tau\lambda)^{-t}|x_0-\xs|+\frac\delta\lambda .
 \]
-The constant is attained by the instance $(F_1,e_1)$ above, so for potential objectives the minimax ceiling lies in $[\frac{\delta}{2\lambda},\frac{\delta}{\lambda}]$.
+The constant is attained on both instances $(F_\pm,e_\pm)$, so the ceiling $\delta/\lambda$ binds every agent individually.
 \end{corollary}
 
-\begin{remark}[Special cases]\label{rem:ceiling-special}
-In the Gaussian/linear-regression case the iteration converges to $\argmin\hF$, the verifier's ``knowledge centre'' of Yi et al.~\cite{yi2026knowledge}, at distance exactly the ceiling. The factor $(1+\lambda\tau/2)^{-t}$ gives the exponential law of Sun et al.~\cite{sun2026solververifier} and identifies its plateau as $F^\star+O(\delta^2/\lambda)$. Adding an anchor $\alpha\Wtwo^2(\cdot,\mu_{\rm data})$ to $F$ replaces $\lambda$ by $\lambda+2\alpha$, which recovers the stabilising effect of real data reported by Bertrand et al.~\cite{bertrand2024stability}. \todo{Write these reductions out in the appendix (proposal Cor.~1.1 is marked partial).}
+\begin{remark}[Related phenomena]\label{rem:ceiling-special}
+Three known effects have the same structure. In verifier-guided retraining for linear regression, the iterates converge to the verifier's ``knowledge centre''~\cite{yi2026knowledge}, which plays the role of $\argmin\hF$. The solver--verifier dynamics of Sun et al.~\cite{sun2026solververifier} approach their plateau exponentially, as in (a). Mixing real data into self-training stabilises it~\cite{bertrand2024stability}; here an anchor $\alpha\Wtwo^2(\cdot,\mu_{\rm data})$ added to $F$ raises $\lambda$ to $\lambda+2\alpha$ and lowers the ceiling accordingly.
 \end{remark}
