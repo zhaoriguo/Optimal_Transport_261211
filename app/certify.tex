@@ -1,0 +1,164 @@
+\section{Checking a revision without knowing the true Hessian}\label{app:certify}
+
+The quantity $\rho_G(D)$ measures the quality of an improver but
+uses the unknown evaluator curvature. This appendix gives a condition
+for accepting an update on the basis of the data. It also quantifies
+the effect of local model error when the true evaluator is smooth
+but not exactly quadratic.
+
+\subsection{A simultaneous certificate for data-dependent rules}
+
+For $D\succ0$ define the observable score
+\[
+ h_j(D)=\|I-D^{1/2}\widehat G_jD^{1/2}\| .
+\]
+Suppose an event of probability at least $1-\eta$ gives
+$\|\widehat G_j-G\|\le a_j$ simultaneously for $1\le j\le J$.
+For the isotropic blocks in \cref{prop:blocks}, one choice is
+\[
+ a_j=2\sigma\sqrt{\frac{2(d\log9+\log(2/\eta_j))}
+                               {\sum_{i=1}^j s_i}},\qquad
+ \sum_j\eta_j\le\eta .
+\]
+The numbers can also be obtained from the Gaussian law of the
+spectral norm using a valid upper quantile. A sample quantile alone
+is not a coverage guarantee.
+
+\begin{proposition}[Observable improvement test]\label{prop:certify}
+On the simultaneous event, for all $j$ and all positive definite
+$D$, including rules chosen after inspecting the observations,
+\begin{equation}\label{eq:certify}
+ [h_j(D)-a_j\|D\|]_+\le\rho_G(D)\le h_j(D)+a_j\|D\| .
+\end{equation}
+Consequently one may deploy the first candidate whose upper bound
+is at most $q<1$, or accept a change from $D$ to $D'$ only when
+the upper bound for $D'$ is less than the lower bound for $D$.
+With probability at least $1-\eta$ every accepted comparison then
+improves the uniform one-step factor.
+\end{proposition}
+\begin{proof}
+The matrices $G^{1/2}DG^{1/2}$ and $D^{1/2}GD^{1/2}$ have the same
+eigenvalues, since they are the two Gram matrices of $G^{1/2}D^{1/2}$.
+The reverse triangle inequality compares $h_j$ with $\rho_G$ to
+within $\|D^{1/2}(\widehat G_j-G)D^{1/2}\|\le a_j\|D\|$.
+This deterministic implication holds simultaneously in $D$. No
+independent validation block is required for this particular uniform
+matrix bound.
+\end{proof}
+
+This test may reject every revision. In that case the learner can
+fall back to a scalar response whose bound follows from the known
+spectral interval. A failure to certify an improvement should not
+be counted as a successful reduction in the training horizon. In
+particular the guard against loss of positive definiteness used in
+the experiments is weaker than this test. A positive definite inverse
+proposal can still overshoot.
+
+\paragraph{An alternative to a fixed horizon.}
+For an unbounded sequence of preplanned epochs one may take
+$\eta_j=\eta/(j(j+1))$. The union bound covers the first certified
+epoch even when its index depends on previous scores. This controls
+the probability of a false certificate. It supplies no optional
+stopping lower bound and does not remove the preselection condition
+of \cref{cor:menu}.
+
+\subsection{Calibration by an independent Gaussian order statistic}\label{app:pivot}
+
+Write $s_{1:j}=\sum_{i=1}^j s_i$. Under \cref{prop:blocks} each
+$Z_j=\sqrt{s_{1:j}}\|\widehat G_j-G\|/\sigma$ has the law of
+$\|(N+N^\top)/2\|$ for a matrix $N$ of independent standard normals.
+The same law holds at every deterministic prefix, even though the
+$Z_j$ are dependent. Generate $B$ independent copies of the latter
+norm independently of training and let $z_{(k)}$ be the $k$th
+smallest. For $k=\lceil(1-\eta/J)(B+1)\rceil\le B$ use
+\[
+ a_j=\sigma z_{(k)}/\sqrt{s_{1:j}} .
+\]
+The pivot has a continuous law. By the uniform rank of $Z_j$ among
+the $B+1$ draws, $\P(Z_j>z_{(k)})=(B+1-k)/(B+1)\le\eta/J$.
+A union bound covers all $J$ checkpoints with the same calibration
+sample. The guarantee is joint over training and calibration for
+one trajectory. It does not condition on a realised cutoff or claim
+simultaneous coverage across all experimental replicates.
+In \cref{sec:stopexp} we use $B=9999$, $J=8$ and $k=9875$,
+obtaining $z_{(k)}=5.84987$ to five decimal places. The calculation
+uses only the noise scale, dimension and design scatters. An unknown
+noise scale would require a separate bound.
+
+\subsection{A local bias bound for symmetric regression}
+
+Let $g$ now have a Hessian that is $M_g$-Lipschitz in operator norm
+on a ball about a centre $c$. Fix positions $c+z_i$ with
+$\sum_i z_i=0$, $\|z_i\|\le R_p$ and $S=\sum_i z_iz_i^\top\succ0$.
+Put $G_c=\nabla^2g(c)$. Suppose initially that gradient observations
+have additive independent Gaussian noise. Taylor's formula gives
+\[
+ \nabla g(c+z_i)=\nabla g(c)+G_cz_i+b_i,\qquad
+ \|b_i\|\le M_g\|z_i\|^2/2 .
+\]
+The symmetric normal equation is linear in the responses. Thus
+$\widehat G-G_c=E+Z$ where $E$ has \eqref{eq:law} and the bias
+matrix $Z$ obeys
+\begin{equation}\label{eq:localbias}
+ \|Z\|\le
+ \frac{M_g}{2}\sqrt{\frac{\sum_i\|z_i\|^4}{\lambda_{\min}(S)}}
+ \le\frac{M_gR_p}{2}\sqrt{\frac{\tr S}{\lambda_{\min}(S)}} .
+\end{equation}
+Indeed the vector of fitted changes $(Zz_i)_i$ is the orthogonal
+projection of the residual vector onto the image of symmetric
+matrices under $K\mapsto(Kz_i)_i$. This image is orthogonal to
+constant responses, so the free intercept has no effect. Hence
+$\lambda_{\min}(S)\|Z\|_F^2\le\sum_i\|Zz_i\|^2\le\sum_i\|b_i\|^2$.
+This proves the first inequality. The second uses the maximum radius.
+
+For an isotropic design the last factor is $\sqrt d$. For example,
+take $n=2d$ paired rays of length $T$ with step size $s\le r$.
+Then $R_p=sT$ and $S=2s^2\sum_{t=1}^T t^2 I$. At fixed confidence
+the resulting operator error bound, up to universal constants, is
+\begin{equation}\label{eq:localtrade}
+ \sqrt d\left(\frac{\sigma}{R_p\sqrt T}+M_g R_p\right).
+\end{equation}
+Within this family and for $M_g>0$, one can balance the terms at
+$R_p=\sqrt{\sigma/(M_g\sqrt T)}$, subject to the radius of validity
+and $R_p\le Tr$. This calculation minimises a bound, without a
+matching nonparametric lower bound. In particular using the entire
+movement allowance can eventually increase local bias. If minibatch
+noise itself grows with position, the first term must be recalculated,
+as in the digits experiment.
+
+\subsection{Ordinary steps between rule revisions}
+
+The local estimate can also control a nonlinear descent step.
+Suppose the Hessian is $M_g$-Lipschitz in a Euclidean ball about a
+minimiser $\xh$ and $G_\star=\nabla^2g(\xh)\succeq\ell I$.
+Let $V=\|x-\xh\|_{G_\star}$. For an unrestricted update $x^+=
+x-D\nabla g(x)$ with $\rho_{G_\star}(D)\le q<1$,
+\begin{equation}\label{eq:nonlinear}
+ \|x^+-\xh\|_{G_\star}
+ \le qV+\frac{(1+q)M_g}{2\ell^{3/2}}V^2 .
+\end{equation}
+To prove this, expand the gradient at $\xh$, bound the remainder
+by $M_g\|x-\xh\|^2/2$, and use
+$\|G_\star^{1/2}D\|\le(1+q)/\sqrt\ell$.
+Choose $q<q'<1$ and a radius $R$ satisfying
+\[
+ \frac{(1+q)M_gR}{2\ell^{3/2}}\le q'-q,\qquad
+ \frac{(1+q')R}{\sqrt\ell}\le r .
+\]
+Provided the energy ball of radius $R$ is within the smooth region,
+every update starting there contracts by $q'$ and is feasible without
+shortening. This follows by induction, bounding each step by the sum
+of the two distances to the minimiser.
+
+If the fit is made at $c$ with a known bound
+$\|c-\xh\|\le b$, one can inflate the noise radius in
+\eqref{eq:certify} by the right side of \eqref{eq:localbias} plus
+$M_g b$. The resulting comparison measures performance relative to
+$G_\star$. With several local revisions satisfying the same
+certificate and closed probes about each current point, the ordinary
+updates multiply their contraction factors in the common
+$G_\star$ norm. The probes themselves need only stay in the region
+where their regression bounds hold. Exact gradients between blocks
+must be included in the observation budget. This is a sufficient
+local argument. It gives no justification for applying the Gaussian
+minimax lower bound to the empirical logistic experiment.

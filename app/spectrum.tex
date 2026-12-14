@@ -1,0 +1,253 @@
+\section{Sharp finite-horizon information under quadratic transport}\label{app:spectrum}
+
+The block approximation in \cref{lem:transport} works for random
+occupation measures and is sufficient for the rate. This appendix
+asks how much information is attainable at a \emph{particular}
+horizon. We characterise the entire spectrum for the shared action
+budget, including the loss of one direction caused by an unknown
+intercept. The same constraints give necessary conditions for
+individual movement limits. The distinction is useful when numerical
+constants matter.
+
+\subsection{Removing the intercept also changes the movement operator}
+
+Let $N=nT$ and stack the $N$ positions as rows of an $N$-by-$d$
+matrix $Y$, one worker at a time. If a design is given only as
+empirical measures, choose an optimal matching between each pair
+of successive measures. Concatenation yields labels realising
+\eqref{eq:action}. Relabelling within rounds preserves both the grand
+mean and the scatter. For one worker let $D_T$ take first differences
+with initial value zero, and put
+\[
+ L_T=D_T^\top D_T,\qquad
+ \mathcal L=I_n\otimes L_T,\qquad
+ P=I_N-\mathbf1\mathbf1^\top/N .
+\]
+The total squared movement of the labelled positions is
+$\tr(Y^\top\mathcal L Y)$. For the matching just constructed this
+equals $n\mathcal A_T$. The centred scatter is $S=Y^\top P Y$.
+For any centred matrix $Z=PY$ the possible choices of $Y$ are
+$Z+\mathbf1 b^\top$. Completing the square gives
+\begin{align}
+ \min_b\tr\{(Z+\mathbf1 b^\top)^\top\mathcal L
+                  (Z+\mathbf1 b^\top)\}
+  &=\tr(Z^\top\mathcal L_c Z),\label{eq:center-action}\\
+ \mathcal L_c&=\mathcal L-
+ \frac{\mathcal L\mathbf1\mathbf1^\top\mathcal L}
+      {\mathbf1^\top\mathcal L\mathbf1}.\nonumber
+\end{align}
+The minimising translation is
+$b^\top=-\mathbf1^\top\mathcal L Z/(\mathbf1^\top\mathcal L\mathbf1)$.
+It changes the first move of each worker, so centring the data before
+computing movement would in general give a different answer.
+
+\begin{lemma}[Positive frequencies]\label{lem:laplacian}
+The eigenvalues of $\mathcal L_c$ on $\mathbf1^\perp$ are the
+following multiset in increasing order, denoted by
+$\alpha_1\le\cdots\le\alpha_{N-1}$.
+\begin{align*}
+ 4\sin^2\!\frac{(2j-1)\pi}{2(2T+1)}
+   &\quad (j=1,\ldots,T),\quad\text{each repeated } n-1
+          \text{ times},\\
+ 4\sin^2\!\frac{\pi j}{2T}
+   &\quad (j=1,\ldots,T-1),\quad\text{each once}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Use an orthogonal basis in worker space whose first vector is
+$\mathbf1_n/\sqrt n$. Since $L_T\mathbf1_T=e_1$, the subtraction
+in \eqref{eq:center-action} affects only the common worker mode.
+Its operator becomes $L_T-e_1e_1^\top$ and the remaining $n-1$
+operators are $L_T$. For $L_T$, substitute
+$u_t=\sin(t\theta)$ in the difference equation
+$2u_t-u_{t-1}-u_{t+1}=\alpha u_t$ with $u_0=0$ and
+$u_{T+1}=u_T$. This gives $\alpha=4\sin^2(\theta/2)$ and
+$\theta=(2j-1)\pi/(2T+1)$. For the common mode the first boundary
+is $u_0=u_1$. Substitution of $u_t=\cos((t-1/2)\theta)$ gives
+$\theta=\pi j/T$ for $0\le j<T$. The single constant mode is
+removed on $\mathbf1^\perp$. These formulas also hold for $T=1$
+by direct evaluation.
+\end{proof}
+
+\subsection{Exact spectral feasibility}
+
+\begin{theorem}[Spectra of centred queries]\label{thm:spectrum}
+Let $s_1^\downarrow\ge\cdots\ge s_d^\downarrow\ge0$ be proposed
+scatter eigenvalues, in the reverse order from \cref{sec:fixed}.
+They are attainable under \eqref{eq:action} if and only if
+\begin{equation}\label{eq:spectrum}
+ s_i^\downarrow=0\quad(i>N-1),\qquad
+ \sum_{i=1}^{\min\{d,N-1\}}\alpha_i s_i^\downarrow\le nTr^2 .
+\end{equation}
+The design can be fixed in advance. With a known zero intercept and
+scatter about the seed, replace the frequencies by $n$ copies of the
+first list in \cref{lem:laplacian} and the rank limit by $N$.
+\end{theorem}
+\begin{proof}
+Necessity of the rank condition is immediate. For necessity of the
+weighted inequality choose labels realising the action and take a
+singular value decomposition of $Z=PY$. If the positive eigenvalues
+are indexed by $1,\ldots,h$, let $u_i$ be the corresponding left
+singular vectors. They are orthonormal in $\mathbf1^\perp$. For
+$k\le h$, the sum of the first $k$ Rayleigh quotients of these
+vectors is at least $\sum_{i=1}^k\alpha_i$. Indeed the squared
+projection lengths of an eigenbasis onto their span lie in $[0,1]$
+and sum to $k$. The smallest weighted sum places unit weight on
+the $k$ lowest frequencies. Summation by parts, with
+$s_{h+1}^\downarrow=0$, yields
+\[
+ \tr(Z^\top\mathcal L_c Z)
+ =\sum_{k=1}^h(s_k^\downarrow-s_{k+1}^\downarrow)
+             \sum_{i=1}^k u_i^\top\mathcal L_c u_i
+ \ge\sum_{i=1}^h\alpha_i s_i^\downarrow .
+\]
+Use \eqref{eq:center-action} to conclude.
+
+For sufficiency take the first $h$ eigenvectors on $\mathbf1^\perp$
+as left singular vectors, the desired square roots as singular
+values and any orthonormal right singular vectors. Translate $Z$ by
+the minimiser in \eqref{eq:center-action}. These labelled positions
+have the desired centred spectrum and squared movement at most
+$nTr^2$. The induced empirical measures admit these couplings, so
+optimal couplings can only decrease the action. For the known
+intercept omit centring and use $\mathcal L$ throughout.
+\end{proof}
+
+For the individual limit one must check every step. For instance
+with $n=1$, $T=3$ and $d=1$, the centred path with entries
+$(-a,0,a)$ can be translated to $(0,a,2a)$ at minimum movement
+$2a^2$. Taking $a=\sqrt{3/2}\,r$ attains scatter $3r^2$ within the
+shared action. Every path with individual limit $r$ has centred
+scatter at most $2r^2$, by the pairwise variance identity and
+the three distance bounds $r,r,2r$. The same example embeds on one
+axis in any dimension. Thus equality of minimax orders leaves room
+for a strict difference in feasible spectra.
+
+\subsection{Two optimal allocations}
+
+Assume $N\ge d+1$ and set $B_T=nTr^2$. Among all designs with this
+action budget, \cref{thm:spectrum} implies
+\begin{align}
+ \max\lambda_{\min}(S)&=\frac{B_T}{\sum_{i=1}^d\alpha_i},
+ \label{eq:Eopt}\\
+ \min\tr(S^{-1})&=\frac{(\sum_{i=1}^d\sqrt{\alpha_i})^2}{B_T}.
+ \label{eq:Aopt}
+\end{align}
+For the first criterion all $d$ eigenvalues must be at least the
+proposed minimum, so equality uses a flat spectrum. For the second,
+Cauchy--Schwarz gives
+\[
+ \left(\sum_i\sqrt{\alpha_i}\right)^2
+ \le\left(\sum_i\alpha_i s_i^\downarrow\right)
+       \left(\sum_i 1/s_i^\downarrow\right).
+\]
+Set $s_i^\downarrow=B_T/(\sqrt{\alpha_i}\sum_j\sqrt{\alpha_j})$.
+These eigenvalues are correctly ordered. The corresponding design
+optimises the scale in \cref{thm:fixed}. The exact expectation of
+the Gaussian operator norm need not be minimised by this particular
+allocation.
+
+\paragraph{The transition in the number of workers.}
+From $2x/\pi\le\sin x\le x$ on $[0,\pi/2]$ and the two frequency
+lists, $\sqrt{\alpha_i}\asymp\lceil i/n\rceil/T$ uniformly for
+$1\le i<N$. To see this, group the $n-1$ entries at index $j$ of
+the first list with entry $j$ of the second list when present.
+Their angles interlace between consecutive indices of the first
+list. The groups have $n$ elements except the last, of size $n-1$.
+For one worker only the second list occurs. Consequently
+\[
+ \sum_{i=1}^d\sqrt{\alpha_i}\asymp\frac{dm}{T},\qquad
+ \sum_{i=1}^d\alpha_i\asymp\frac{dm^2}{T^2}.
+\]
+Both criteria recover the scale $d\sigma m/(r\sqrt{nT^3})$ for
+operator error. The flat spectrum uses the net estimate. The other
+allocation uses the inverse trace in \cref{thm:fixed}. This gives
+another derivation of the transition for fixed designs. The
+posterior proof in \cref{sec:lower} is needed for a bounded
+positive definite class with adaptive actions.
+
+\paragraph{How does returning to the seed change the spectrum?}
+If all workers must return, their last positions are zero. For
+$T\ge2$ write $Y_-$ for the stack of the first $T-1$ positions of
+each worker. The total labelled movement is
+$\tr(Y_-^\top L_{\rm ret}Y_-)$, where $L_{\rm ret}$ is block
+diagonal with diagonal entries $2$ and adjacent entries $-1$ in
+each block of size $T-1$. The centred scatter including the final
+zeros is $Y_-^\top C_{\rm ret}Y_-$ with
+$C_{\rm ret}=I_{n(T-1)}-\mathbf1\mathbf1^\top/(nT)$.
+This matrix is positive definite with smallest eigenvalue $1/T$.
+Use $Z=C_{\rm ret}^{1/2}Y_-$ in the preceding argument. Equations
+\eqref{eq:spectrum}--\eqref{eq:Aopt} hold with rank limit $n(T-1)$
+and frequencies given by the eigenvalues of
+$C_{\rm ret}^{-1/2}L_{\rm ret}C_{\rm ret}^{-1/2}$.
+The calculation gives a finite-horizon price of closure in the
+relaxed model without identifying individual optimal paths.
+
+\subsection{An exact adaptive benchmark without spectral bounds}
+\label{app:unrestricted}
+
+The following result separates an exact statement about Gaussian
+regression from the bounded-Hessian lower bounds in the paper.
+Allow the slope to be any symmetric matrix and the intercept any
+vector. This auxiliary experiment includes indefinite matrices and
+has no optimisation interpretation for such instances. Keep the
+same response noise. Let $\mathcal X$ be the compact set of feasible
+ordered position arrays for a fixed horizon, under either movement
+budget, optionally with closure. Compactness follows since the
+constraints are closed and the common seed and finite action bound
+all feasible positions.
+
+For $X\in\mathcal X$ let $p_a(X)$ denote
+$\P(\|E\|>a)$ for the Gaussian matrix in \cref{lem:law}, taking
+$p_a(X)=1$ for a singular centred design. For every $a>0$,
+\begin{equation}\label{eq:unrestricted}
+ \inf_{\text{adaptive policies}}\sup_{G=G^\top,b}
+          \P_{G,b}(\|A-G\|>a)
+   =\inf_{X\in\mathcal X}p_a(X).
+\end{equation}
+For the shared budget the right side depends only on the feasible
+spectra in \cref{thm:spectrum}. Under individual limits the latter
+spectra give a relaxation.
+
+\begin{proof}
+The fixed-design upper bound follows from symmetric least squares.
+For the lower bound place an isotropic Gaussian prior of variance
+$v$ on the joint Euclidean coordinates of the symmetric slope
+and the intercept. As in \cref{lem:posterior}, conditional on a
+full transcript the posterior covariance for the joint parameter is
+\[
+ \left[v^{-1}I+\sigma^{-2}\mathcal A_X^*\mathcal A_X\right]^{-1},
+ \qquad \mathcal A_X(K,c)=(Kx_i+c)_{i=1}^{N}.
+\]
+The marginal for the slope is Gaussian. A translate of a centred
+symmetric convex set has no greater Gaussian probability than at
+zero \citep{anderson1955integral}. Hence the conditional failure
+probability for any estimate is at least that of the centred slope
+posterior, denoted by $p_{a,v}(X)$. The supremum risk is therefore
+at least $\inf_X p_{a,v}(X)$.
+
+For each fixed finite $v$, $p_{a,v}$ is continuous in $X$, since
+the covariance is positive definite and the boundary of the norm
+ball has zero Gaussian mass. It increases with $v$ by covariance
+ordering and the same translation inequality applied to the added
+independent noise. For full rank the limiting slope covariance
+follows from the Schur complement in the intercept. Eliminating
+the intercept centres the positions, giving exactly
+\eqref{eq:law}. For singular centred scatter there is a unit vector
+$u$ with $u^\top(x_i-\bar x)=0$ for all $i$. The joint null vector
+$(uu^\top,-uu^\top\bar x)$ has a nonzero slope component. Its
+variance diverges, so the probability of a bounded slope error tends
+to zero.
+
+Finally take $v_j\uparrow\infty$ and corresponding minimisers $X_j$
+with a convergent subsequence, say to $X_\star$. For each fixed $v$,
+monotonicity gives $\liminf_j p_{a,v_j}(X_j)\ge p_{a,v}(X_\star)$
+along this subsequence. Let $v$ grow. This proves that the limit
+of the minima is at least $\inf_X p_a(X)$, as required.
+\end{proof}
+
+A numerical integral for $p_a$ introduces an additional estimation
+problem. Pointwise Monte Carlo error bars at a chosen spectrum do
+not constitute a rigorous lower bound on the minimum over spectra.
+All minimax statements in the main text are independent of such a
+numerical minimisation.

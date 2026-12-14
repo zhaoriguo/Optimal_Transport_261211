@@ -1,75 +1,173 @@
 \section{Introduction}\label{sec:intro}
 
-Suppose several workers start at the same parameter vector. Each can
-make one small change per round and report a noisy gradient at its new
-position. How should they move to learn a shared preconditioner?
-Two queries far apart along one coordinate give a precise estimate of
-the corresponding column of the Hessian. Turning
-towards another direction spends part of the movement budget before the
-new column can be measured accurately. If a worker will subsequently
-optimise from its last query, the endpoint also matters.
+An optimiser can finish a task and still be a poor optimiser for
+the next task. For example, a scalar gradient step can solve a
+quadratic in one round when the initial error lies along a single
+eigenvector of known curvature. The same step may increase the error
+along a different eigenvector. A claim that the \emph{improver} has
+improved therefore needs a test that goes beyond the trajectory on
+which it was trained. A second difficulty is that the feedback used
+to update the improver may itself favour the wrong solution.
 
-Consider estimating a symmetric matrix $H$ from observations of
-$Hx+b$ in Gaussian noise. The intercept $b$ is unknown. Each of $n$
-workers starts at the same point and can travel at most $r$ before the
-next observation. With $T$ rounds, the sum of squared distances from the
-start is at most $nr^2\sum_{t=1}^T t^2$. If this quantity could be spread
-evenly over all $d$ directions, the natural scale for operator error
-would be $d\sigma/(r\sqrt{nT^3})$. For $n\ge d$ this prediction is
-correct up to constants. For $n<d$ it can be arbitrarily optimistic.
+We ask the following question.
+\begin{quote}
+\emph{How much exploration does a system need to acquire an update
+rule that works in every local direction, and how much of that
+improvement can reach a target that the system cannot observe?}
+\end{quote}
+The two parts interact. Training a rule more precisely can be
+valuable when many tasks share the same local geometry. Yet even a
+perfect inverse of the evaluator Hessian may send every task to a
+biased solution. Distinguishing these effects requires keeping track
+of which object changes, what evidence changes it and what the
+system pays to obtain that evidence.
 
-\paragraph{What the movement budget costs.}
-At a fixed target accuracy $a$, the noise-limited number of rounds is
-of order
+\paragraph{A concrete feedback loop.}
+We use the name RSI-OT for a model of recursive self-improvement in
+which optimal transport describes feasible exploration and the
+accuracy of population comparisons. A population of workers shares
+a matrix $D$. Given a gradient $v$, its current rule proposes a
+correction $Dv$. The same rule can act on its own error. For example,
+if a local fit $\widehat G$ predicts how gradients respond to a
+displacement, the error in correcting a unit gradient $e_i$ is
+$\widehat GDe_i-e_i$. Applying the rule to each such residual gives
 \[
- \left(\frac{d^2\sigma^2}{a^2r^2}\right)^{1/3}
- \begin{cases}
- d^{2/3}/n, & n\le d,\\
- n^{-1/3}, & n\ge d .
- \end{cases}
+ \underbrace{x^+=x-Dv}_{\text{update a solution}},
+ \qquad
+ \underbrace{D^+=D-D(\widehat GD-I)}_{\text{update the rule}} .
 \]
-Below dimension, doubling the population can halve the number of rounds.
-Above dimension the same change buys a factor of only $2^{1/3}$.
-The transition reflects how many distinct directions each path must
-cover. We call the additional factor $(d/n)^{2/3}$ relative to the
-energy calculation the \emph{cost of turning}. The model places no
-explicit constraint on angles or acceleration.
+The next version can orient the population's next experiment and
+use the resulting gradients to revise itself again. For a fixed fit
+this is the classical Newton--Schulz iteration \citep{schulz1933}.
+The mathematics of matrix inversion alone cannot say whether a
+revision has learned anything new. Our analysis assigns a cost to
+the observations, separates numerical error from information error,
+and tests the output on tasks chosen after training.
 
-\paragraph{Why transport enters.}
-Represent the workers by their empirical distribution. Individual
-movement limits impose a bound on the infinity-Wasserstein distance
-between successive populations. We prove the lower bound in a larger
-class that can redistribute squared movement among workers and across
-time. Even under this relaxation, the distribution of all query points
-is close in quadratic Wasserstein distance to a measure supported on a
-low-dimensional subspace. This leaves many directions with low
-information. The argument applies to every realised sequence, so an
-adaptive policy cannot evade it by choosing different weak directions on
-different histories.
+\paragraph{A simple obstruction.}
+Suppose the evaluator in one dimension is $g(x)=\lambda x^2/2$.
+Either $g(x)+\delta x$ or $g(x)-\delta x$ could be the true loss.
+Every gradient observed at every recursively chosen position has
+the same law in the two worlds. A rule that reaches zero in one step
+has solved the evaluator exactly, yet the two true minimisers are
+$2\delta/\lambda$ apart. Giving the next version the full history of
+all earlier versions leaves this ambiguity intact. In contrast, once
+we fix the evaluator, moving to previously untested positions can
+resolve uncertainty about its curvature. These two sources of error
+call for different interventions.
 
-\paragraph{Contributions.}
-We give a finite-sample characterisation of the identification problem
-and analyse one use of the resulting estimate.
-\begin{enumerate}
-\item \Cref{thm:rounds} sandwiches adaptive designs with a shared
-transport budget and fixed, closed paths with individual step limits
-between the same two bounds up to constants. The construction works for
-all worker counts, including one. \Cref{cor:horizon} gives the
-corresponding minimax risk at a prescribed horizon.
-\item \Cref{thm:fixed} identifies the operator-norm risk for an arbitrary
-fixed design, including anisotropic designs and a bounded discrepancy
-between the observed and target Hessians. The proof explains why
-symmetry changes the relevant measure of coverage. We give two explicit
-closed designs and compare their spectra.
-\item \Cref{thm:deploy} connects curvature accuracy to the rounds spent
-after exploration. It charges for the deployment point and separates
-error in the metric from error in the location of the minimiser.
-A paired experiment changes only the deployment point and the time paid
-to reach it. Its effect reverses between two starting points.
-\end{enumerate}
+\subsection{What we prove}
 
-The minimax statement concerns recovery of a full matrix. A method
-seeking only a good objective value can ignore poorly identified
-directions or update a metric while optimising. Our deployment analysis
-bounds a specified two-stage procedure. It does not assume that other
-optimisers must first solve the identification problem.
+\Cref{tab:map} summarises the guarantees. We first isolate what
+can be inferred from verification alone, then charge for learning
+and using an improvement rule.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}@{}}
+\toprule
+Question & What is allowed? & Main conclusion\\
+\midrule
+Can a better rule resolve a biased target? &
+Arbitrary revisions from the same evaluator. &
+The worst-case radius is $\delta/\lambda$ (\cref{thm:verify}).\\[3pt]
+What does a revision cost? &
+Noisy gradients along feasible population paths. &
+Fresh evidence sets the accuracy of successive revisions
+(\cref{thm:rounds,thm:feedback}).\\[3pt]
+When has the rule itself improved? &
+A frozen response tested on all nearby tasks. &
+The required training time is sharp up to constants
+(\cref{thm:rule}).\\[3pt]
+What reaches the true task? &
+Shared curvature and hidden linear tilts. &
+The same rate controls excess above the uncertainty radius
+(\cref{cor:latent}).\\
+\bottomrule
+\end{tabular}
+\caption{The four comparisons in RSI-OT. The information available
+to the learner and the performance requirement jointly determine
+which lower bound applies.}
+\label{tab:map}
+\end{table}
+
+\paragraph{A sharp limit on target accuracy.}
+For a population objective that is $\lambda$-convex along generalised
+geodesics, suppose the error of each evaluator is $\delta$-Lipschitz
+in $W_1$. The one-dimensional obstruction gives a worst-case expected
+$W_2$ error of at least $\delta/\lambda$ for any protocol that sees
+the target only through the evaluator. A proximal population update
+attains this radius in the limit, even for changing evaluators
+(\cref{thm:verify}). The lower bound permits any architecture for
+the improver. The attaining dynamics assume access to an ideal
+proximal step. We then study a more restrictive information model
+to quantify the cost of learning a rule from local observations.
+
+\paragraph{The cost of an improvement that transfers.}
+Consider quadratics with a common evaluator Hessian
+$\lambda I\preceq G\preceq LI$ and different centres. After training,
+a single response to the current exact gradient must reduce the
+distance in the $G$-norm by a factor $\epsilon$ in $K$ steps,
+simultaneously for every sufficiently close centre. Let $q=\epsilon^{1/K}$.
+The response is fixed during use, differentiable at zero and has a
+symmetric derivative $D$. Differentiating the task guarantee forces
+$\|I-G^{1/2}DG^{1/2}\|\le q$. Conversely, such a matrix gives a
+successful local response. This equivalence makes it possible to
+ask when the information needed for preconditioning is necessary
+for improvement itself (\cref{lem:derivative}).
+
+During training, $n$ workers in dimension $d$ move at most $r$ each
+per round and each receive a gradient in independent Gaussian noise
+of standard deviation $\sigma$ per coordinate. At fixed confidence,
+for $q\le1/10$ and $L\ge9\lambda$, the minimax number of training
+rounds is, up to universal factors,
+\[
+ \max\left\{m,\left(\frac{m d\sigma}{\lambda r q\sqrt n}\right)^{2/3}
+     \right\},\qquad m=\max\{1,d/n\}.
+\]
+The guarantee concerns a rule reusable across directions. It does
+not impose this cost on solving a single quadratic, or on a solver
+that continues to learn during deployment (\cref{thm:rule}). For an explicit family of unobserved
+linear tilts, the same cost is necessary and sufficient to control
+the excess error above the verification radius (\cref{cor:latent}).
+
+\paragraph{Where transport enters the rate.}
+A worker can be $tr$ from the seed at time $t$. Consequently the
+total squared distance across all observations can grow as $nr^2T^3$.
+For few workers this accounting is optimistic. Reaching a large
+distance in one direction leaves little time to do so in many
+others. We show that a bounded-action occupation measure must
+concentrate near a low-dimensional space. Conditional Gaussian
+uncertainty on the poorly excited directions survives even if every
+move depends on previous gradients. This proves the lower bound
+under a shared quadratic transport budget. Deterministic excursions
+that return to the seed attain the rate under the stronger individual
+step bound (\cref{thm:rounds}). \Cref{app:spectrum} gives an exact
+finite-horizon spectral characterisation under shared action.
+
+\paragraph{When to revise and when to use the rule.}
+We bound the residual after a noisy self-update and give a schedule
+that prices all its learning blocks (\cref{thm:feedback,cor:paid}).
+We then compare the cost of training with the saving across repeated
+tasks and charge for any required return from an exploration endpoint
+(\cref{cor:menu,thm:deploy}). A data-dependent certificate in
+\cref{app:certify} describes when a revision can be trusted, including
+a local smoothness correction. The final-rule lower bound applies to
+both direct fitting and recursive training. Recursion is one way to
+deliver successive versions under this constraint.
+
+\subsection{How we test the distinction}
+
+We compare self-application with reusing an old fit, recomputing from
+scratch and directly inverting the same current fit. This identifies
+which gains require fresh feedback. We also interleave exploration
+and deployment on regularised logistic regression, varying the size of
+a fixed verifier. Against freezing the first revision, subsequent
+revisions move closer to the verifier at both sizes. Their effect on
+distance to the full-data solution reverses. The remaining experiments
+measure the separate contributions of path geometry, gradient noise
+and the final position. These tests use finite-dimensional
+optimisation tasks. The model covers a prescribed family of rules
+that act on their own parameters. Extending it to agents that rewrite
+their own programs would require an account of the feedback and the
+feasible changes in that setting.

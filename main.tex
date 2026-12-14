@@ -1,12 +1,12 @@
 \documentclass[twoside,11pt]{article}
 \input{preamble}
 
-\ShortHeadings{Hessian Estimation under Transport Constraints}{Guo and Auricchio}
+\ShortHeadings{RSI-OT under Imperfect Verification and Transport Constraints}{Guo and Auricchio}
 \firstpageno{1}
 
 \begin{document}
 
-\title{Minimax Hessian Estimation under Transport Constraints}
+\title{Recursive Self-Improvement under Imperfect Verification and Transport Constraints}
 
 \author{\name Zhaori Guo \email zhaoriguo@xmut.edu.cn \\
        \addr Department of Artificial Intelligence\\
@@ -27,20 +27,30 @@
 \end{abstract}
 
 \begin{keywords}
-Hessian estimation, optimal transport, experimental design, minimax rates, preconditioning
+recursive self-improvement, optimal transport, verification, minimax rates, learning to optimise
 \end{keywords}
 
 \input{sec/intro}
 \input{sec/related}
+\input{sec/population}
+\input{sec/verification}
+\input{sec/geometry}
 \input{sec/setup}
 \input{sec/fixed}
 \input{sec/design}
 \input{sec/lower}
+\input{sec/recursive}
+\input{sec/transfer}
 \input{sec/deploy}
+\input{sec/feedback_experiments}
 \input{sec/experiments}
 \input{sec/discussion}
 
 % Before submission, use \acks{...} here for author-confirmed funding and competing interests.
+\appendix
+\input{app/spectrum}
+\input{app/certify}
+
 \vskip 0.2in
 \bibliography{references}
 \end{document}

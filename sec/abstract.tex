@@ -1,17 +1,18 @@
-How many rounds are needed to estimate a Hessian when gradient queries
-must follow feasible paths? Consider $n$ workers starting together in
-$d$ dimensions. Each moves at most $r$ per round and observes a
-quadratic gradient with independent Gaussian noise of standard deviation
-$\sigma$ per coordinate. Write $m=\max\{1,d/n\}$. At fixed confidence,
-the minimax round complexity for operator error $a$ is of order
-$\max\{m,(d^2\sigma^2m^2/(na^2r^2))^{1/3}\}$ on a sufficiently wide
-spectral class. The lower bound allows adaptive queries and a shared
-budget on total squared Wasserstein movement. A deterministic design
-attains the rate under individual step limits and returns all workers
-to the seed. The proof relates the dimension covered by the paths to
-posterior uncertainty. For fixed designs, the trace of the inverse
-centred scatter controls the risk of symmetric least squares.
-We bound the cost of deploying the estimate in a constrained quadratic
-update. In a logistic regression experiment, returning with the same
-fit saves 13.59 rounds on average from a warm start and costs 4.75
-from a cold start.
+What can a system learn by repeatedly revising its own update rule
+when it sees only an imperfect evaluator? We study this question in
+RSI-OT, a model of recursive self-improvement with transport constraints.
+A population moves to collect noisy gradients. Its current linear
+rule updates both candidate solutions and the rule itself. A comparison error that is $\delta$-Lipschitz in $W_1$
+leaves a sharp worst-case $W_2$ radius $\delta/\lambda$ under
+$\lambda$-convexity, even with unrestricted revisions. For local quadratic tasks we characterise the minimax
+training time for a fixed, differentiable, memoryless response with
+symmetric derivative to contract every direction. A differential
+argument reduces this requirement to estimating inverse curvature.
+A transport bound on the spectrum of visited locations yields a matching
+lower bound against adaptive training. When workers are scarce,
+the cost of covering different directions changes the rate. For
+hidden linear tilts the same rate governs excess error above the
+verification radius. We quantify the cost of successive self-updates
+and compare them with direct fitting. On Covertype, continued revision
+moves closer to the verifier optimum than freezing the first revision
+at both verifier sizes. Its effect on the full-data target changes sign.

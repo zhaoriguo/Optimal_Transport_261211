@@ -1,0 +1,151 @@
+\section{The RSI-OT model of recursive self-improvement}\label{sec:system}
+
+\subsection{Two objects that can change}
+
+Let $x\in\R^d$ describe the parameters of a candidate solution. A
+population is a probability measure $\mu$ with finite second moment.
+The empirical measure of $n$ workers assigns mass $1/n$ to each
+parameter vector, counting repeated positions. The latent loss $F(\mu)$
+is the criterion by which an external observer judges the system.
+The system itself has access to an evaluator $\widehat F_t$. Smaller
+values are preferable for both. The distinction matters even if the
+system can optimise the evaluator exactly.
+
+An improver is a rule that turns feedback into a displacement. Denote
+its current parameters by $\theta_j$. The index $j$ counts changes to
+the rule. The index $t$ counts physical rounds, including movement
+during the collection of feedback. An ordinary improvement step and a
+change to the improver have the respective forms
+\begin{equation}\label{eq:twolevel}
+ x^+=x-\mathcal U_{\theta_j}(v),\qquad
+ \theta_{j+1}=\mathcal M(\theta_j,\mathcal H_{t_j}).
+\end{equation}
+Here $v$ is feedback at the current solution and $\mathcal H_{t_j}$
+contains the information available at the end of a block of rounds.
+The rule used to collect the next block may depend on $\theta_{j+1}$.
+A fixed improver keeps $\theta$ unchanged. A fitted improver estimates
+it once, then deploys the same rule on subsequent tasks.
+
+We study a specific, stronger form of feedback in \cref{sec:recursive}.
+The same operator used to update a solution also updates the
+parameters of the operator itself. Each new version can change the
+probes used to train its successor. We call this \emph{recursive
+self-improvement} (RSI) within the specified family of operators.
+The functional form of $\mathcal M$ is supplied by the designer.
+The model does not describe open-ended modification of source code,
+the invention of new objectives or unrestricted changes to the
+meta-update. We distinguish the number of applications of the rule to
+itself from the number of statistically new observations. Either
+quantity can grow while the other stays fixed.
+
+\paragraph{A running example.}
+A learner optimises the population loss of a regularised classifier.
+It can measure gradients only on a fixed validation set or minibatches
+drawn from that set. At an ordinary step it changes the classifier
+parameters. At a rule update it changes the matrix used to turn a
+gradient into a proposal. It can make the next set of probes along
+the eigenvectors of that matrix. The learner may eventually find
+the validation minimiser with high precision, while the population
+minimiser remains uncertain. In \cref{sec:interleaved} both minimisers
+are computed for evaluation on nested finite data sets. Only the
+smaller set supplies labels to the update rule.
+
+\subsection{What each level can observe}
+
+\begin{definition}[Evaluator-only information]\label{def:information}
+A protocol starts from a common state and an independent random seed.
+Its observations are drawn from kernels depending on the latent
+instance only through the evaluator sequence. Conditional on the seed,
+the locations, internal updates, stopping decisions and final output
+are measurable functions of the transcript. The output may be a
+distribution of solutions or an update rule. The protocol may pass
+the entire transcript to every worker and every level of recursion.
+\end{definition}
+
+Thus two instances with identical evaluators and identical observation
+kernels have identical transcript laws. By induction, the conditional
+law of the next action agrees whenever the history agrees, and the
+observation kernels then preserve equality in law. This argument
+also applies to a random stopping time that is almost surely finite
+on both instances. It fails if a higher level can query an independent
+ground-truth label, or if the error distribution encodes information
+about the hidden instance beyond the evaluator.
+
+We make three choices of access under this definition, as summarised
+in \cref{tab:protocol}.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.205\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Stage & Information available & Quantity measured\\
+\midrule
+Verification & The entire evaluator may be known. An ideal proximal
+step is allowed. & Worst-case distance to the latent optimum.\\[3pt]
+Rule learning & One noisy vector per worker after each move. No exact
+gradients or Hessian products. & Rounds to learn curvature or a rule
+that works in every local direction.\\[3pt]
+Deployment & One exact evaluator gradient per update. The previously
+learned rule is frozen in the uniform comparison. & Rounds for a
+prescribed reduction, including any paid return.\\
+\bottomrule
+\end{tabular}
+\caption{Access to information in the three comparisons. The
+interleaved experiment also studies a regime in which exact evaluator
+gradients are available between learning blocks.}
+\label{tab:protocol}
+\end{table}
+
+An impossibility result for the first row survives restrictions on
+access. A lower bound for the second row need not hold when exact
+gradients are available during learning. For instance, the gradient of
+a quadratic at zero and at the $d$ coordinate vectors identifies the
+matrix exactly in the absence of noise. Reaching those locations may
+still take time. We will explicitly count movements and separate exact
+from noisy calls.
+
+\subsection{Three roles of transport}
+
+For measures $\mu,\nu$ write $\Pi(\mu,\nu)$ for the set of couplings
+and use the Euclidean ground distance. For $p=1,2$ put
+\[
+ W_p^p(\mu,\nu)=\inf_{\pi\in\Pi(\mu,\nu)}
+                   \int\|x-y\|^p\,d\pi(x,y),\qquad
+ W_\infty(\mu,\nu)=\inf_{\pi\in\Pi(\mu,\nu)}
+                 \mathop{\rm ess\,sup}_{(x,y)\sim\pi}\|x-y\|.
+\]
+The three distances answer different questions.
+
+\paragraph{Reliability of comparisons.}
+Write $\widehat F_t=F+E_t$. We assume in \cref{sec:verification}
+that $|E_t(\mu)-E_t(\nu)|\le\delta W_1(\mu,\nu)$. This holds if
+$E_t(\mu)=\int e_t(x)\,d\mu(x)$ with $\operatorname{Lip}(e_t)\le\delta$,
+by integrating $e_t(x)-e_t(y)$ against a coupling. Constant offsets do
+not affect this condition. In particular, an observed improvement
+larger than $\delta W_1(\mu,\nu)$ at the same time $t$ must also be a
+true improvement. Smaller observed differences can have the wrong sign.
+
+\paragraph{Distance to the target.}
+For a minimising population $\mu^\star$ we measure
+$W_2(\mu,\mu^\star)$. For $F(\mu)=\int f(x)\,d\mu(x)$ with a unique
+point minimiser $\xs$, $\mu^\star=\delta_{\xs}$ and
+$W_2^2(\mu,\mu^\star)=\int\|x-\xs\|^2\,d\mu(x)$. In particular, an
+empirical population is judged by its root mean squared distance.
+A guarantee for a designated worker is a separate statement unless a
+bound holds for every worker.
+
+\paragraph{Feasibility of probes.}
+When each worker can move by at most $r$, the coupling induced by
+worker identities has essential supremum at most $r$. We compare this
+requirement with a relaxation that only charges total squared $W_2$
+movement. A relaxation can permit one worker to make a long jump
+while others stay still. In \cref{sec:lower} we use the closeness of
+the resulting occupation measure to a low-dimensional measure to
+control the information available for learning an update rule.
+
+\paragraph{Scope of the representation.}
+The measure describes a population whose members have a common
+Euclidean parameterisation. No optimal matching of linguistic
+meanings is assumed. Applying the same model to programs or prompts
+would require specifying a representation, feasible transitions and
+a feedback law in that representation. The gradient experiments here
+use actual parameter vectors.

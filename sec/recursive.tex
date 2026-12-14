@@ -1,0 +1,251 @@
+\section{Applying the improver to itself}\label{sec:recursive}
+
+Identification yields a matrix. It leaves open how a learner can
+revise its current proposal rule, what repeated revision buys and
+when the revisions should stop. We study a self-application of a
+linear rule in a quadratic environment. The update has a classical
+matrix interpretation. Our interest is the interaction between
+that update, the trajectories that supply it with data and the error
+of the evaluator.
+
+\subsection{A rule that acts on both solutions and rules}
+
+For $v\in\R^d$, let $\mathcal U_D(v)=Dv$ with $D=D^\top\succ0$.
+Its action on a matrix means application to each column. On a
+solution it produces the displacement $-D\nabla g(x)$, shortened if
+necessary to respect $r$. To define what it means to improve $D$,
+consider the auxiliary loss on all $d$-by-$d$ matrices
+\begin{equation}\label{eq:meta}
+ \mathcal L_G(Z)=\tfrac12\tr(Z^\top GZ)-\tr Z,\qquad
+ \nabla\mathcal L_G(Z)=GZ-I .
+\end{equation}
+This is the sum of $d$ quadratic tasks with right sides $e_i$.
+Its unique minimiser is $G^{-1}$. At epoch $j$ let $\widehat G_j$
+be the symmetric fit available from the learner's probes. Apply the
+current rule once to its own residual on these tasks.
+\begin{align}
+ D_{j+1}
+ &=D_j-\mathcal U_{D_j}(\widehat G_jD_j-I)
+   =2D_j-D_j\widehat G_jD_j . \label{eq:self}
+\end{align}
+The equality preserves symmetry. The response used to construct
+version $j+1$ is version $j$ itself. The matrix products require no
+fresh access to a Hessian-vector product oracle. The residual is
+computed on the fitted model, so the learner pays for acquiring the
+fit. We count the matrix operations separately from physical rounds.
+
+For fixed $\widehat G_j$, \eqref{eq:self} is the Newton--Schulz
+inverse iteration \citep{schulz1933}. This identity prevents us from
+attributing a statistical gain to matrix arithmetic. With a direct
+linear solver, the fitted inverse is already available. Repeating
+\eqref{eq:self} on the same observations can reduce numerical
+inversion error but cannot resolve an unobserved direction. The
+case in which each version influences the next experiment is the
+one of interest here.
+
+\paragraph{An executable sequence of revisions.}
+The following protocol uses only the noisy oracle during training.
+Choose a positive definite $D_0$, slot lengths $h_j$ and a number of
+epochs $J$. At each epoch do the following.
+\begin{enumerate}
+ \item Choose an orthonormal basis $Q_j$ from the history, for example
+ an eigenbasis of $D_j$ with deterministic tie breaking. Use the
+ closed excursions of \cref{prop:triangle} in that basis. The epoch
+ costs $4kh_j$ rounds with $k=\lceil d/n\rceil$.
+ \item Compute the centred sufficient statistics for the new block.
+ Use either that block alone or the pooled fit specified below.
+ No movement is needed for this computation.
+ \item Form \eqref{eq:self}. If it is not positive definite one
+ may keep $D_j$ and flag a rejected revision. Return the selected
+ rule to the next epoch. After the last revision deploy from the
+ seed using the frozen response.
+\end{enumerate}
+For a single fixed task, one can instead alternate these blocks with
+ordinary solution updates. If all workers accompany the new centre,
+each ordinary move is charged once in parallel time. The next
+excursions start there and return to that centre. We analyse this
+extension separately, since exact interleaved gradients would enlarge
+the information set of the query-only learner.
+
+\subsection{A recursion for the quality of the rule}
+
+Use the evaluator norm throughout this section. Put
+$R_j=I-G^{1/2}D_jG^{1/2}$, $\rho_j=\|R_j\|$, and
+$E_j=G^{-1/2}(\widehat G_j-G)G^{-1/2}$. These are analysis quantities.
+The true $G$ is not needed to compute the update.
+
+\begin{theorem}[Self-application with imperfect feedback]\label{thm:feedback}
+For the proposed update before any rejection,
+\begin{align}
+ R_{j+1}&=R_j^2+(I-R_j)E_j(I-R_j),\label{eq:residual}\\
+ \rho_{j+1}&\le\rho_j^2+(1+\rho_j)^2\|E_j\| .\label{eq:rhorate}
+\end{align}
+If $\rho_0\le b_0<1$ and $b_j^2+(1+b_j)^2 e_j\le b_{j+1}<1$
+for deterministic bounds $\|E_j\|\le e_j$, every proposed matrix is
+positive definite and $\rho_j\le b_j$. Three cases illustrate the bound.
+\begin{enumerate}
+\item With exact curvature, $\rho_J=\rho_0^{2^J}$.
+\item If $b_0\le1/4$ and $e_j\le e\le1/16$, then
+\[
+ \rho_J\le4^{-J}\rho_0+
+        \frac{25}{12}(1-4^{-J})e .
+\]
+\item For $b_0\le1/4$, define $b_{j+1}=2b_j^2$.
+The accuracy schedule $e_j\le b_j^2/(1+b_j)^2$ gives
+$\rho_J\le(2b_0)^{2^J}/2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Conjugating \eqref{eq:self} by $G^{1/2}$ gives
+$2(I-R_j)-(I-R_j)(I+E_j)(I-R_j)$. Subtract this from $I$ to obtain
+\eqref{eq:residual}. The norm bound uses submultiplicativity and
+requires no common eigenbasis. If the bound is below one, all
+eigenvalues of $G^{1/2}D_{j+1}G^{1/2}$ are positive. Induct on the
+envelope. With $E_j=0$, symmetry gives equality in
+$\|R_j^2\|=\rho_j^2$. For the second assertion the interval
+$[0,1/4]$ is invariant since $1/16+25/256<1/4$. On this interval
+$\rho_{j+1}\le\rho_j/4+25e/16$. Sum the geometric recursion.
+The last assertion follows from $2b_{j+1}=(2b_j)^2$.
+\end{proof}
+
+The bound certifies an envelope. It does not imply that each sampled
+revision improves the actual rule. At $D_j=G^{-1}$, any nonzero
+$E_j$ immediately increases $\rho$ from zero. Conversely a large
+error in the fit can have little effect if it lies in directions on
+which $I-R_j$ is small. These two cases motivate reporting both the
+fit error and the response of the updated rule.
+
+\paragraph{Repeated computation on a stale estimate.}
+Let all epochs use one matrix $\widetilde G\succ0$ and start with
+$\|I-\widetilde G^{1/2}D_0\widetilde G^{1/2}\|<1$. With no extra
+guard, the exact recursion for $\widetilde G$ implies
+$D_j\to\widetilde G^{-1}$. The limiting residual for the actual
+evaluator is
+\[
+ \|I-(I+E)^{-1}\|,\qquad
+ E=G^{-1/2}(\widetilde G-G)G^{-1/2}.
+\]
+For $E=-eI$, $0<e<1$, this equals $e/(1-e)$, which can exceed one.
+Thus numerical convergence of the rule revision is compatible with
+divergence of subsequent solution updates. This effect concerns an
+error in learning the evaluator. The location ambiguity in
+\cref{thm:verify} remains even if $\widetilde G=G$.
+
+\subsection{Which observations can be pooled?}\label{sec:blocks}
+
+The exact law in \cref{lem:law} applies to fixed locations. In a
+feedback loop, conditioning on the entire final design can reveal
+past noise. There is nevertheless an exact Gaussian calculation for
+a useful family of adaptive experiments.
+
+\begin{proposition}[Predictable blocks with isotropic scatter]\label{prop:blocks}
+Let the centre and rotation of each block be chosen from earlier
+observations. Within block $j$, take all positions before observing
+any of its responses, in the sense of fixing the path in advance.
+Use block-centred displacements $z_{ij}$ satisfying
+$\sum_i z_{ij}=0$ and $\sum_i z_{ij}z_{ij}^\top=s_jI$ for deterministic
+$s_j>0$. The index $i$ here ranges over all queries in the block.
+Let the gradient be affine with the same $G$ in every block and a
+possibly different constant intercept per block. With fresh noise
+as in \eqref{eq:obs}, the symmetric fit using block-specific intercepts
+has the law in \cref{lem:law} with $S=(\sum_j s_j)I$ at each
+deterministic prefix.
+\end{proposition}
+\begin{proof}
+The noise matrix $N_j=\sum_i\xi_{ij}z_{ij}^\top$ has independent
+$\N(0,\sigma^2s_j)$ entries conditional on the past, since the
+conditional design has the stated scatter. This conditional law is
+deterministic, so $N_j$ is independent of the past. The normal
+equation with separate intercepts sums the within-block cross
+products. Its error equals
+$\sum_j(N_j+N_j^\top)/(2\sum_j s_j)$. Compute its entry variances.
+\end{proof}
+
+For the balanced excursions, isotropy holds if $nk$ is a multiple
+of $d$. A block-specific intercept deliberately discards information
+in differences of block centres. In return, ordinary solution
+movement and changes in the intercept do not affect the error law.
+The statement is unconditional at a prescribed prefix. A prefix
+chosen for its observed fit requires a simultaneous bound. For
+example, applying \eqref{eq:net} with failure allocations
+$\eta_j$ summing to at most $\eta$ covers all prescribed prefixes by
+a union bound. The same argument works for separate fresh fits with
+the conditional smallest eigenvalue in \eqref{eq:net}, including
+uneven coordinate allocations.
+
+\paragraph{The price of frequent revisions.}
+For $J$ balanced blocks of length $4kh$ with $d$ dividing $nk$,
+the scalar information
+is proportional to $J(4h^3+2h)$. A single excursion schedule of
+the same total duration has scalar information proportional to
+$4J^3h^3+2Jh$. Consequently the ratio of root mean squared
+estimation errors of the two symmetric fits, in any fixed matrix
+norm, is exactly
+\begin{equation}\label{eq:fragment}
+ \left(\frac{4J^3h^3+2Jh}{J(4h^3+2h)}\right)^{1/2}.
+\end{equation}
+For large $h$ it is close to $J$. This is a cost of restarting
+these paths in order to revise early. It is not a general lower
+bound on the number of revisions possible along a path. A learner
+is free to process intermediate observations without returning.
+
+\subsection{Charging the feedback needed for each revision}
+
+Write $\ell=\lambda-\beta$ so that $G\succeq\ell I$ and put
+$U_\ell=d\sigma/(\ell r\sqrt n)$. Applying \cref{prop:triangle} and
+\eqref{eq:net} to a fresh block shows that
+$\|E_j\|\le e_j$ with conditional probability $1-\eta_j$ or greater
+using at most
+\begin{equation}\label{eq:blockprice}
+ C\left[m+
+ \left(\frac{mU_\ell}{e_j}\right)^{2/3}
+ \left(1+\frac{\log(2/\eta_j)}{d}\right)^{1/3}\right]
+\end{equation}
+rounds, for a universal $C$. Indeed
+$\|E_j\|\le\|\widehat G_j-G\|/\ell$.
+This calculation fits the evaluator, so no additive curvature
+discrepancy is charged to this target. Accuracy relative to $H$
+would incur the additional $\beta$ in \cref{thm:fixed}.
+
+\begin{corollary}[A charged recursion]\label{cor:paid}
+Suppose $\rho_0\le1/4$ and $0<q<1/4$. There is a schedule of
+$J=O(1+\log\log(1/q))$ self-applications with independent fresh
+blocks such that $\rho_J\le q$ with probability at least $1-\eta$,
+$0<\eta<1/2$. A sufficient total number of training rounds is
+\[
+ C'\left[Jm+\left(\frac{mU_\ell}{q}\right)^{2/3}
+    \left(1+\frac{\log(2/\eta)}{d}\right)^{1/3}\right].
+\]
+A preliminary closed block costing \eqref{eq:blockprice} at constant
+accuracy provides the initial condition from scratch.
+\end{corollary}
+\begin{proof}
+Start the deterministic envelope at $b_0=1/4$.
+While $2b_j^2>q$ set $b_{j+1}=2b_j^2$. Set the last envelope
+to $q$. For all steps take $e_j=b_{j+1}/(2(1+b_j)^2)$.
+Then $b_j^2\le b_{j+1}/2$ and \cref{thm:feedback} applies.
+The untruncated sequence is doubly exponential. Allocate
+$\eta_j=\eta 2^{-(J-j)}$ for $0\le j<J$.
+Except for the final truncation, successive envelopes at least
+halve. Moving backwards from the last step therefore reduces
+$b_{j+1}^{-2/3}$ geometrically after at most one exceptional term.
+The growing confidence factor in \eqref{eq:blockprice} is summable
+against that geometric sequence. Rounding each block contributes
+$O(m)$ rounds. For initialisation estimate $G$ to operator error
+$\ell/5$ and take its inverse on the positive definite event.
+The relative error of the inverse in \eqref{eq:rho} is at most
+$(1/5)/(1-1/5)=1/4$. Split the failure budget equally between
+initialisation and the subsequent recursion if both are required.
+\end{proof}
+
+The initial inverse can also be approximated by applying
+\eqref{eq:self} repeatedly on a fixed positive definite preliminary
+fit, using a smaller fitting error to allow numerical slack.
+The displayed cost counts observations and movements. Each dense
+revision takes $O(d^3)$ arithmetic operations, as does a direct
+inverse. A policy that trains only for its final version can use
+one sufficiently accurate fit. The merit of successive revisions
+must then come from early use, changes of environment, or a separate
+computational constraint. The next section specifies a task for
+which learning a uniformly good final version has a matching
+statistical lower bound.

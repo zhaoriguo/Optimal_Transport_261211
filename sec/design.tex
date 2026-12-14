@@ -1,11 +1,11 @@
-\section{Closed designs that attain the rate}\label{sec:design}
+\subsection{Closed designs that attain the rate}\label{sec:design}
 
 A useful exploration policy must spread information over all coordinates
 without taking large individual steps. We give a construction using only
 signed coordinate moves. A second construction improves the scatter in
 the short-horizon example below.
 
-\subsection{Balanced excursions}
+\subsubsection{Balanced excursions}
 
 Put $k=\lceil d/n\rceil$ and choose an integer $h\ge1$. Give each worker
 $k$ consecutive slots of $4h$ rounds. Number the $nk$ slots in
@@ -49,7 +49,7 @@ Summing across slots leaves a factor $k^{-2}$ relative to straight
 motion. The next section proves that redistributing movement cannot
 eliminate this loss in order.
 
-\subsection{A smoother alternative when coordinates pair up}\label{sec:ring}
+\subsubsection{A smoother alternative when coordinates pair up}\label{sec:ring}
 
 For $d=2pn$ with integer $p\ge1$ and $T>2p$, give each worker a
 disjoint block of $p$ coordinate pairs. In pair $\ell$ of that block

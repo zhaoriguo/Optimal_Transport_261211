@@ -1,22 +1,51 @@
 \section{Discussion}\label{sec:discussion}
 
-The cost of learning a full quadratic model depends on the dimension
-that feasible paths can cover. A shared quadratic transport budget
-permits occasional long jumps, yet the occupation measure remains
-close to a low-dimensional subspace when workers are scarce. A fixed
-design satisfying the individual movement limit matches the resulting
-adaptive lower bound and can finish at the seed. The endpoint thus has
-limited effect on the order of identification time, while its effect
-on the cost of a subsequent optimisation can be substantial.
+A recursive system can change both the solution it proposes and the
+procedure by which it generates proposals. The distinction is
+testable. On a quadratic, a successful trajectory tests how the
+procedure acts on directions visited by that trajectory. A guarantee
+over all nearby tasks tests the whole derivative of the procedure.
+In our model the latter test forces learning inverse curvature, and the
+transport budget determines how quickly the observations can reveal it.
 
-Three boundaries of the result suggest further work. First, the theory
-uses independent additive Gaussian noise. The digits calculation
-exhibits a slower rate for the same estimator with random slopes.
-A minimax analysis in that model would need to specify whether
-different positions may share the same random sample. Second, the
-Hessian is constant on the entire exploration region. A local model
-would trade the gain in scatter from long excursions against a growing
-linearisation error. Third, full operator accuracy is a stringent
-objective. A joint policy could learn only the directions needed for
-descent and reuse its optimisation gradients. Characterising the
-optimal total cost for such a policy remains open.
+\paragraph{What to spend the next round on.}
+If the residual of the current rule on a reliable fit is large, further
+matrix iterations can help. If the fit is uncertain in a direction that
+matters, another calculation on the same fit does not supply the
+missing observation. The allocation of workers and the distance of
+their probes then matter. Finally, if the evaluator is already being
+solved accurately and the target remains uncertain, a new source of
+verification can be more valuable than either intervention. These
+diagnoses require different evidence. The certificate in
+\cref{app:certify} concerns the evaluator, so it cannot establish the
+last condition on its own.
+
+\paragraph{What the experiments establish.}
+With the same observations a direct inverse can match or outperform
+successive revisions. A previously learned rule can also retain a
+large error after an early noisy update. On the classification task,
+moving closer to the fixed verifier helps relative to freezing the
+rule only at the larger of the two verifier sizes when judged against
+the full-data optimum. Neither the rate theorem nor the experiment
+asserts that recursion is always preferable. The minimax rate prices
+a property of the resulting rule, independently of which training
+algorithm supplies it.
+
+\paragraph{Boundaries and open questions.}
+The sharp verification result permits ideal population steps. The
+training theorem uses a quadratic evaluator and independent additive
+Gaussian noise. The two results share an information restriction but
+make different assumptions about computation and access. For random
+slopes the digits experiment gives a slower error decay for the same
+estimator. The minimax question there depends on whether probes can
+share samples. For nonlinear objectives, \cref{app:certify} quantifies
+a local tradeoff between curvature drift and observation noise. A
+sharp adaptive lower bound for that tradeoff remains open.
+
+The main unresolved issue for RSI is a rule with memory that can
+learn during use. It could test directions as tasks arrive, retain
+only the measurements relevant to those tasks, and avoid much of the
+cost of uniform transfer. A suitable comparison would charge every
+probe, deployment gradient and independent audit, then evaluate
+performance over a sequence of related tasks. Our separation of
+training and deployment gives one benchmark for such a comparison.

@@ -1,0 +1,136 @@
+\section{How the update rule changes the rate}\label{sec:geometry}
+
+Fix a differentiable $g$ with unique minimiser $\xh$. Suppose $g$ is
+twice differentiable with
+$\ell I\preceq\nabla^2g\preceq uI$, $0<\ell\le u$.
+This section compares steps with different geometries assuming the
+rule is already available. The cost of acquiring it is included later.
+
+\subsection{Matching the work in an implicit step}
+
+Let $0<m_A\le M_A$ bound the extreme eigenvalues of
+$A^{-1/2}\nabla^2g(x)A^{-1/2}$ uniformly. At $\tau=1/M_A$ the proximal
+subproblem in coordinates $A^{1/2}x$ has condition number at most
+$2M_A/(M_A+m_A)\le2$. Choosing a much larger $\tau$ could reduce the
+number of outer steps by shifting work into the inner minimisation.
+Our comparison fixes this local convention. Solving with $A$ can
+still be expensive. No equality of wall-clock costs is presumed.
+
+\begin{proposition}[Rate at an unchanged fixed point]\label{prop:proxrate}
+Every $P_{A,\tau}$ has the unique fixed point $\xh$. At the local
+step above it contracts distances in $\|\cdot\|_A$ by at most
+$(1+m_A/M_A)^{-1}$. Suppose now that
+\[
+ f(x)=\tfrac12\|x-\xs\|_H^2,\quad
+ \lambda I\preceq H\preceq LI,\quad
+ \|\nabla^2g(x)-H\|\le\lambda/8 .
+\]
+If $\|A-H\|\le\lambda/4$, then from Euclidean distance $D_0>\varepsilon$
+to $\xh$ it suffices to take
+\begin{equation}\label{eq:proxrate}
+ \left\lceil
+ \frac{\log(\sqrt{2L/\lambda}\,D_0/\varepsilon)}
+      {\log(1+7/15)}
+ \right\rceil
+\end{equation}
+outer steps to reach distance $\varepsilon$, using $m_A=7/10$ and
+$M_A=3/2$. With $A=I$, $g=f$ and $\tau=1/L$, some instances need at
+least $(L/\lambda)\log(D_0/\varepsilon)$ steps.
+\end{proposition}
+\begin{proof}
+At a fixed point the optimality condition gives $\nabla g(x)=0$.
+In the transformed coordinates the update is the resolvent of a
+strongly monotone gradient with constant $m_A$. Subtracting two
+optimality conditions and taking the inner product with the output
+difference gives the contraction. Since
+$3H/4\preceq A\preceq5H/4$ and
+$7H/8\preceq\nabla^2g\preceq9H/8$, the stated $m_A,M_A$ are valid.
+Converting back to Euclidean distance costs a factor at most
+$\sqrt{5L/(3\lambda)}$. For the lower bound initialise in a
+$\lambda$-eigendirection of a quadratic attaining both endpoints.
+The distance after $k$ steps is $D_0(1+\lambda/L)^{-k}$ and
+$\log(1+\lambda/L)\le\lambda/L$.
+\end{proof}
+
+The advantage here is conditional on obtaining $A$ and on the choice
+of comparator. A fixed method allowed momentum or conjugate directions
+can behave differently. The point of the example is that geometry can
+change convergence time substantially without changing the point that
+is approached. If $\|\nabla(g-f)(\xh)\|\le\delta$, this point is
+within $\delta/\lambda$ of $\xs$ since
+$\|H(\xh-\xs)\|=\|\nabla(g-f)(\xh)\|$.
+
+\subsection{Changing metrics across rounds}
+
+When the improver changes repeatedly, a contraction in each metric
+cannot simply be multiplied as if all the norms were equal. For
+example, let $A_t$ be positive definite, $x_{t+1}=P_{A_t,\tau_t}(x_t)$
+and $q_t=(1+\tau_t m_{A_t})^{-1}$. A direct bound is
+\[
+ \|x_T-\xh\|_{A_T}\le
+ \|x_0-\xh\|_{A_0}
+ \prod_{t=0}^{T-1}q_t
+ \sqrt{\lambda_{\max}(A_t^{-1/2}A_{t+1}A_t^{-1/2})}.
+\]
+Metric variation can overwhelm this bound. A quadratic evaluator
+provides a common norm that avoids this cost. Write
+$g(x)=\tfrac12\|x-\xh\|_G^2+\mathrm{const}$, $G\succ0$.
+The scaled error of the implicit step obeys
+\[
+ G^{1/2}(x_{t+1}-\xh)=
+ (I+\tau_tG^{1/2}A_t^{-1}G^{1/2})^{-1}G^{1/2}(x_t-\xh).
+\]
+Consequently each factor is bounded by
+$(1+\tau_t\lambda_{\min}(G^{1/2}A_t^{-1}G^{1/2}))^{-1}$ in this
+single norm, without assuming commutation. A uniform bound strictly
+below one ensures convergence under arbitrary switching. Merely
+sharing a fixed point is insufficient. For $g(x)=x^2/2$, $A_t=1$
+and $\sum_t\tau_t<\infty$, the product of $(1+\tau_t)^{-1}$ stays
+positive.
+
+For the explicit gradient rule $x^+=x-D\nabla g(x)$ the corresponding
+factor is exactly
+\begin{equation}\label{eq:rho}
+ \rho_G(D)=\|I-G^{1/2}DG^{1/2}\| .
+\end{equation}
+The norm is attained on an eigenvector if $D$ is symmetric.
+This quantity will be our measure of the quality of an improver.
+It is invariant under orthogonal changes of coordinates. A reduction
+of $\rho_G$ is a statement about all local tasks with this curvature.
+It may be irrelevant to a particular trajectory confined to a few
+directions.
+
+\subsection{Why improving solutions can make future updates harder}
+
+Given positions $x_1,\ldots,x_n$, let
+$\Sigma=n^{-1}\sum_i(x_i-\bar x)(x_i-\bar x)^\top$.
+For the implicit step with fixed $A,\tau$ set $q=(1+\tau m_A)^{-1}$.
+Using the pairwise expression for the variance,
+\begin{equation}\label{eq:collapse}
+ \tr\Sigma_t=\frac1{2n^2}\sum_{i,j}\|x^i_t-x^j_t\|^2
+ \le \kappa(A)\,q^{2t}\tr\Sigma_0,\qquad
+ \kappa(A)=\frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}.
+\end{equation}
+Indeed apply the contraction to each pair in the fixed $A$ norm
+before converting both endpoints. For changing linear rules with no step shortening on a
+common quadratic, replace the factor on the right by
+$\kappa(G)\prod_{s<t}\rho_G(D_s)^2$. Both statements concern a
+population following the same maps, without injected probes.
+
+To see the statistical consequence, suppose the only retained data
+are independent noisy gradients at these positions, regarded as a
+fixed design. In the affine-gradient model with an unknown intercept,
+one point repeated arbitrarily many times cannot distinguish changes
+in slope offset by a change in intercept. More generally, if the
+positions lie in an affine hyperplane, a curvature perturbation
+normal to that hyperplane is invisible. A nearly collapsed population
+has a quantitative version of this obstruction, proved in
+\cref{thm:fixed}. The argument concerns the information in the
+current batch. Earlier positions may already span the entire space.
+Retaining their sufficient statistics is therefore an alternative to
+continually injecting diversity when the curvature is stable.
+
+This tension motivates a separate design stage. A path that minimises
+current loss need not preserve the directions required for improving
+the rule. We next quantify the cost of generating those directions
+from a common seed.

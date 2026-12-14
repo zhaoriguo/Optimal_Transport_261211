@@ -1,8 +1,8 @@
-\section{Using the estimate after exploration}\label{sec:deploy}
+\section{Deploying the rule from the last query}\label{sec:deploy}
 
-The previous sections stop when a matrix is returned. To use it, we
-must also specify where optimisation starts and which gradients become
-available. We analyse a two-stage procedure with a fixed metric.
+The uniform transfer test starts each new task at the seed. A worker
+continuing on its original task starts at the last query. This distinction
+matters even if the two workers have learned the same matrix. We analyse a two-stage procedure with a fixed metric.
 During exploration it uses only \eqref{eq:obs}. After the fit is frozen,
 a designated worker can evaluate one exact gradient of $g$ per update.
 The latter access models a switch from inexpensive probes to full

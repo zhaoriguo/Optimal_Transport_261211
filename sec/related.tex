@@ -1,5 +1,44 @@
 \section{Related work}\label{sec:related}
 
+\paragraph{What changes in self-improvement?}
+In self-training a learner may use its own scores to select better
+responses \citep{huang2024}. The object being revised can also be the
+procedure that generates improvements. In STOP a program uses a
+language model to improve a program, including the improver itself
+\citep{zelikman2024stop}. The Darwin G\"odel Machine modifies coding
+agents and evaluates the resulting descendants \citep{zhang2025dgm}.
+Hyperagents allow changes to the mechanism of improvement
+\citep{zhang2026hyperagents}. Our model fixes a functional form for
+that mechanism. This restriction lets us vary the number of times
+a rule acts on itself while holding fixed the evidence available to it.
+Our transfer test quantifies the performance of the resulting rule
+on tasks not specified at training time.
+
+\paragraph{Verification and optimisation pressure.}
+\citet{gao2023scaling} study the divergence between proxy and gold
+reward as optimisation pressure increases. \citet{sun2025} model the
+effect of the solver--verifier gap on self-improvement dynamics.
+We impose a bound on the error in pairwise comparisons, without
+specifying a law for how verifier quality changes with solver quality.
+The lower bound uses pairs of instances that no evaluator transcript
+can distinguish. The converse uses the variational time step of
+\citet{jordan1998variational} and generalised geodesics from the
+theory of metric gradient flows \citep{ambrosio2008gradient}. This
+approach determines a worst-case radius and identifies the information
+an independent audit must supply to change it.
+
+\paragraph{Learning to optimise.}
+\citet{andrychowicz2016} train recurrent optimisers across tasks.
+Online scaling methods learn how to transform gradients from the
+observed progress of the solver \citep{gao2025}. Block quasi-Newton
+methods incorporate several curvature directions in one update
+\citep{gower2016}. Here training and deployment are separated in
+the minimax comparison. We ask for a single response to work
+uniformly over a neighbourhood. That condition exposes its derivative
+and permits a reduction to estimation. BFGS, for instance, can use
+new information during deployment \citep{nocedal}. We compare
+against it empirically in the interleaved regime.
+
 \paragraph{Learning curvature from gradients.}
 Secant equations relate differences of gradients to displacements.
 \citet{scieur2021generalization} fit multiple secant equations with
@@ -28,7 +67,7 @@ direct finite-horizon comparison of adaptive and deterministic designs.
 \paragraph{Optimisation and transport.}
 In quadratic bandits, \citet{yu2023} study Hessian-dependent optimisation
 complexity with noisy function values. We observe vector gradients and
-target the Hessian itself. In Wasserstein optimisation,
+use Hessian estimation to price a transferable response. In Wasserstein optimisation,
 \citet{bonet2024mirror} develop mirror and preconditioned methods on
 probability measures. We use transport distances
 \citep{villani2009optimal,champion2008infinity} to describe how a

@@ -1,6 +1,6 @@
-# Bounded exploration experiments
+# RSI-OT experiments
 
-This directory accompanies the [paper](../preprint/MinimaxHessianEstimation.pdf) and [Online Appendix 1](../preprint/OnlineAppendix1.pdf). The three figure PDFs are regenerated from the corresponding Python scripts below.
+This directory accompanies the [paper](../preprint/RSI_OT_JMLR.pdf) and [Online Appendix 1](../preprint/RSI_OT_Online_Appendix.pdf). The five figure PDFs are bundled. All numerical inputs for inspecting the main results are included.
 
 ## Reproduction
 
@@ -8,6 +8,12 @@ Run the following commands from the repository root with Python 3.10. The refere
 
 ```sh
 python -m pip install -r experiments/requirements.txt
+python experiments/recursive.py --out replay/rules
+python experiments/interleave.py --out replay/interleaved
+python experiments/resolution.py --out replay/resolution
+python experiments/rsi_figures.py --out replay/figures
+python experiments/check_rsi.py
+
 python experiments/gaussian.py --out replay/gaussian
 python experiments/quadratic.py --out replay/quadratic
 python experiments/excursions.py --out replay/excursions
@@ -26,6 +32,14 @@ python experiments/r6/test_protocol.py -v
 ```
 
 For a small Covertype check run `python experiments/r6/run.py --workers 2 --smoke --out replay/smoke`. The report needs both complete R6 runs. To regenerate the R6 figure and tables directly from the stored trials, run `python experiments/r6/report.py --out replay/from_archive`. The digits figure reads the archived `digits/reference` and `digits/checks` CSVs. The audit recomputes all 66 original minibatch design cells and compares them with the archived reference. Numerical libraries may change the last few digits.
+
+## RSI-OT results
+
+- [Rule updates](recursive.py) simulate the sequential probe blocks and six policies. [Trial arrays](rsi/trials.npz) can be read with NumPy using allow_pickle=False. [Summary](rsi/summary.csv) has 384 rows including paired contrasts, rejection counts, exact worst-direction scores and two observable certificates. The independent order-statistic cutoff is generated once with a separate seed.
+- [Interleaved updates](interleave.py) use the R6 loader and fit on fixed, nested verifiers. The loader checks the row-index hash in r6/results/settings.json. [Raw records](rsi/interleaved.csv) and [paired summaries](rsi/interleaved_summary.csv) cover six cycles, two sizes, five policies and 60 permutations. The random indices are drawn from the actual verifier size. All original R6 inputs still use the full sample.
+- [Verifier resolution](resolution.py) repeats the earlier R1 fit comparison with the same sampling stream, including the intermediate draws between populations. [All 280 fits](rsi/resolution.csv) are included. This script also uses the California housing data fetched through scikit-learn.
+- [Figure generation](rsi_figures.py) reads the bundled RSI summaries by default. [Checks](check_rsi.py) use the bundled results and require no dataset download. To inspect a fresh replay, collect the files generated in replay/rules, replay/interleaved and replay/resolution under a new common folder, then pass that folder via --data to the checks and figure script. The separate output paths keep runs from overwriting each other.
+- The spectral tests check the action frequencies against direct diagonalisation, the update residual identity and the symmetric matrix power formula. Trial checks recompute means, paired intervals, coverage counts, costs and verifier-size slopes. These checks do not establish correctness of the full mathematical proofs.
 
 ## Theory and deployment checks
 

@@ -1,0 +1,366 @@
+\section{When learning the rule is necessary}\label{sec:transfer}
+
+A single task may reveal only one column of a matrix and still be
+solved exactly. To ask about the quality of an improver itself, we
+evaluate the rule on all local directions after its training data
+have been collected. The distinction between these two objectives
+determines which lower bound is relevant.
+
+\subsection{A reusable local rule}
+
+In this section the task family consists of evaluator quadratics
+\[
+ g_y(x)=\tfrac12\|x-y\|_G^2,\qquad
+ \lambda I\preceq G\preceq LI,\qquad L\ge9\lambda .
+\]
+The spectral bounds here apply directly to $G$. This is the $B=0$
+submodel for identification. Training uses noisy affine gradients
+with this $G$ and an arbitrary intercept. After training a new
+centre $y$ is chosen. Its exact gradients become available during
+deployment. Every task starts at zero, and
+$\|y\|_G\le R_0:=\sqrt\lambda\,r/2$. The case of an imperfect
+target with a different centre is addressed below.
+
+A learner returns a time-independent response $\mathcal U$ of the
+current gradient, with $\mathcal U(0)=0$. It may encode the entire
+training history. We require differentiability at zero and a
+symmetric derivative $D=\mathcal U'(0)$. We incorporate any radial
+shortening into $\mathcal U$, so $\|\mathcal U(v)\|\le r$. Deployment
+uses $x^+=x-\mathcal U(\nabla g_y(x))$. The response cannot use
+the step index, store earlier deployment gradients or read the new
+task centre. This class includes a fixed learned inverse with
+shortening and the constrained update of \cref{sec:deploy} for a
+positive definite fixed metric. It excludes an online quasi-Newton
+solver that learns from successive deployment gradients.
+
+\begin{definition}[Uniform local reduction]\label{def:uniform}
+For integer $K\ge1$ and $0<\epsilon<1$, a trained response succeeds
+on $G$ if
+\begin{equation}\label{eq:uniform}
+ \sup_{0<\|y\|_G\le R_0}\frac{\|x_K(y)-y\|_G}{\|y\|_G}\le\epsilon .
+\end{equation}
+The probability of this single simultaneous event, over training,
+must be at least $0.9$ for each $G$ and each training intercept.
+\end{definition}
+
+We consider measurable response families for which this event is
+measurable. Continuous responses suffice. Let $T_{\rm rule}^{(2)}$
+be the least training horizon under \eqref{eq:action} for this task,
+allowing adaptive exploration and a free final training location.
+Here the rule is transferred to a new copy at the seed.
+Let $T_{\rm rule}^{(\rm cl)}$ require fixed closed paths under the
+individual movement limit, so the same workers are already at the
+deployment point. Interpret zero training as admissible.
+
+\begin{lemma}[Testing the differential of an improver]\label{lem:derivative}
+Set $q=\epsilon^{1/K}$. Success in \eqref{eq:uniform} implies
+$\rho_G(D)\le q$ and hence
+\begin{equation}\label{eq:inverse-sandwich}
+ (1-q)D^{-1}\preceq G\preceq(1+q)D^{-1},\qquad
+ \|D^{-1}-G\|\le\frac{q}{1-q}\|G\| .
+\end{equation}
+Conversely if $D$ is symmetric and $\rho_G(D)\le q$, the linear
+response $Dv$, shortened radially only when needed, succeeds.
+\end{lemma}
+\begin{proof}
+For the scaled error $w=G^{1/2}(x-y)$ the next error is
+$U(w)=w-G^{1/2}\mathcal U(G^{1/2}w)$. It has fixed point zero and
+derivative $I-G^{1/2}DG^{1/2}$ there. The initial errors fill the
+punctured ball of radius $R_0$. Taking directional derivatives in
+\eqref{eq:uniform} at zero shows
+$\|(I-G^{1/2}DG^{1/2})^K\|\le\epsilon$. Symmetry makes this norm
+exactly $\rho_G(D)^K$. It follows that $D$ is positive definite,
+and inversion of
+$(1-q)G^{-1}\preceq D\preceq(1+q)G^{-1}$ gives the claim.
+Conversely the unrestricted linear step reduces $\|w\|$ by at least
+the required factor in the sense $\|w^+\|\le q\|w\|$. Its movement
+is at most $(1+q)\|w\|/\sqrt\lambda\le r$ throughout the ball.
+Induction proves that shortening never changes these updates.
+\end{proof}
+
+The quantifiers are essential. If a learner needs to be accurate
+only for a chosen $y$, differentiating along that direction cannot
+bound the full operator norm. If $D$ is nonsymmetric, a power of the
+derivative can be small even when its one-step norm is large. If
+the rule has memory, the derivative of its $K$-step composition need
+not be a power of one matrix.
+
+\subsection{A minimax cost for the improver}
+
+Write $U_\lambda=d\sigma/(\lambda r\sqrt n)$ and
+\[
+ \mathcal C(q)=\max\{m,(mU_\lambda/q)^{2/3}\},\qquad
+ m=\max\{1,d/n\}.
+\]
+\begin{theorem}[Learning a reusable improvement rule]\label{thm:rule}
+Under the preceding assumptions, for $q=\epsilon^{1/K}\le1/10$,
+\begin{equation}\label{eq:rulecost}
+ c\,\mathcal C(q)\le T_{\rm rule}^{(2)}(K,\epsilon)
+ \le T_{\rm rule}^{(\rm cl)}(K,\epsilon)\le C\,\mathcal C(q)
+\end{equation}
+with universal constants. The lower bound permits arbitrary
+computation and arbitrary changes of the improver during training.
+It holds with a known zero training intercept. The upper bound
+uses one closed training experiment and a linear response near zero.
+\end{theorem}
+
+\begin{proof}
+For the upper bound apply \cref{thm:rounds} with $B=0$ and
+$a=q\lambda/(1+q)$. Its spectral width assumption holds.
+On the success event
+$\|G^{-1/2}(\widehat G-G)G^{-1/2}\|\le q/(1+q)$, so taking
+$D=\widehat G^{-1}$ gives $\rho_G(D)\le q$. Use a scalar fallback
+if the fit is singular or indefinite. \Cref{lem:derivative} proves
+the claim. For the converse restrict to
+$\lambda I\preceq G\preceq9\lambda I$. Any successful response
+supplies an estimate $D^{-1}$ of $G$ to error at most
+$a=10q\lambda\le\lambda$ by \eqref{eq:inverse-sandwich}.
+On failed transcripts use any fixed estimate if inversion is
+impossible. The bound for this narrower spectral family in
+\cref{lem:narrow} below gives the result.
+\end{proof}
+
+\begin{lemma}[Lower bound at larger tolerances]\label{lem:narrow}
+For $\lambda I\preceq G\preceq9\lambda I$, $0<a\le\lambda$, $B=0$
+and known zero intercept, success at probability $0.9$ under
+\eqref{eq:action} requires at least a universal constant times
+$\max\{m,(d\sigma m/(ar\sqrt n))^{2/3}\}$ training rounds.
+\end{lemma}
+\begin{proof}
+The argument sharpens two constants of \cref{sec:lower}. We give
+details since using the width $32a$ in \cref{thm:rounds} directly
+would restrict the range of reduction factors.
+
+Suppose first $d\ge32$. If $nT\le d/8$, at least
+$l=\lceil7d/8\rceil$ eigenvalues of $M$ vanish. Otherwise take
+$b_0=1+\lfloor d/(16n)\rfloor$ in \cref{lem:transport}.
+Then $b_0\le T$, $b_0\ge m/16$, and $n(b_0-1)\le d/16$.
+The tail sum is bounded by $1024nr^2T^3/m^2$. At most
+$\lfloor d/16\rfloor$ additional eigenvalues exceed
+$16384nr^2T^3/(dm^2)$. Thus at least $l$ eigenvalues are at most
+$d\sigma^2/(32a^2)$ whenever
+\[
+ T^3\le\frac{d^2\sigma^2m^2}{2^{19}na^2r^2}.
+\]
+
+Use the prior $G=5\lambda I+Z$ with independent symmetric
+orthonormal coordinates of variance $s^2=4a^2/d$. For unit $u,v$
+the increment variance of $u^\top Zu$ is
+$2s^2(1-(u^\top v)^2)\le2s^2\|u-v\|^2$.
+Gaussian comparison with $\sqrt2\,s\,g^\top u$, $g$ standard normal,
+bounds $\E\lambda_{\max}(Z)$ by $\sqrt{2d}\,s$.
+The largest eigenvalue is $s$-Lipschitz in the standard normal
+coordinates. Gaussian concentration \citep{vershynin2018hdp} applied
+also to $-Z$ gives
+\[
+ \P(\|Z\|>4\lambda)
+ \le2\exp[-d(2-\sqrt2)^2/2]<0.01 .
+\]
+The conditional precision calculation of \cref{lem:posterior} now
+bounds every posterior variance in the compressed block below by
+$32a^2/(9d)$. In its small-ball calculation $p=l(l+1)/2\ge406$
+and $z=9d/(16(l+1))\le9/14$. Hence conditional success probability
+is at most $\exp[-p(z-1-\log z)/2]<0.01$. Removing the mass outside
+the class still rules out success probability $0.9$ uniformly.
+
+For $2\le d<32$ compare $G_\pm=5\lambda I\pm2a e_1e_1^\top$.
+The success balls are disjoint. Relative entropy between the
+transcripts is at most $8a^2nr^2T^3/\sigma^2$ by the sequential
+chain rule and $\tr M\le nr^2T^3$. The latter follows from
+\cref{lem:transport} with one block. If the entropy is at most
+$1/2$, average testing error is at least $1/4$. This also excludes
+zero training, for which the transcript laws agree. Since $d$ and
+$m$ are bounded in this case, reducing the universal constant gives
+both required terms. Zero training in larger dimensions is excluded
+by the same pair.
+\end{proof}
+
+\subsection{Spending rounds on training or deployment}\label{sec:payoff}
+
+Let $J_{\rm task}$ be the number of sequential local tasks served by
+one trained rule, all with the same $G$. Each task is initialised at
+the seed and has its own centre. Each receives a common budget $K$.
+Initialisation refers to a fresh task instance. If the same physical
+worker must return between tasks, a successful linear rule ends at
+distance at most $(1+\epsilon)R_0/\sqrt\lambda\le r$ from the seed.
+At most one extra move per task suffices in this case.
+
+For a prescribed pair $(K,\epsilon)$ in \cref{thm:rule}, the minimax
+total number of sequential rounds under the closed protocol is,
+up to constants,
+\begin{equation}\label{eq:endcost}
+ \max\{m,(mU_\lambda)^{2/3}\epsilon^{-2/(3K)}\}
+                  +J_{\rm task}K .
+\end{equation}
+The training event is simultaneous for every possible task centre,
+so it appears once. There is no factor of $J_{\rm task}$ in its
+failure probability. The exponent $1/K$ has a direct interpretation.
+Requiring a tenfold reduction in one update calls for a different
+training experiment from requiring the same reduction after many
+updates.
+
+\begin{corollary}[A choice among deployment budgets]\label{cor:menu}
+Suppose the learner fixes its budgets before seeing the transcript.
+For a nonempty finite set of positive integers $\mathcal K$ satisfying
+$\epsilon^{1/K}\le1/10$ for each $K\in\mathcal K$, the optimal
+worst-case round budget for \eqref{eq:uniform} is of order
+\[
+ \min_{K\in\mathcal K}
+ \big\{\mathcal C(\epsilon^{1/K})+J_{\rm task}K\big\}.
+\]
+The constants do not depend on $\mathcal K$. The statement also
+holds with the relaxed training budget.
+\end{corollary}
+\begin{proof}
+Every fixed $K$ pays the lower bound of \cref{thm:rule}. Apply its
+upper bound at a minimiser of the deterministic expression.
+\end{proof}
+
+\paragraph{A no-training alternative.}
+For a scalar response $\alpha I$ the best worst-case contraction on
+$[\lambda,L]$ is
+$q_{\rm sc}=(L-\lambda)/(L+\lambda)$, attained at
+$\alpha=2/(L+\lambda)$ by equalising the endpoint errors.
+This is also optimal among deterministic, untrained stationary
+responses with a symmetric derivative. Indeed applying the
+differential argument to $\lambda I$ and $LI$ forces every
+eigenvalue of the derivative to face the same two-point problem.
+The required scalar budget per task is
+\[
+ K_{\rm sc}=\lceil\log(1/\epsilon)/\log(1/q_{\rm sc})\rceil .
+\]
+For a trained rule costing $T$ rounds, achieving the reduction in
+$K<K_{\rm sc}$ updates saves rounds precisely when
+\begin{equation}\label{eq:break}
+ J_{\rm task}>\frac{T}{K_{\rm sc}-K}
+\end{equation}
+in the comparison of these two budgets with fresh task initialisation.
+If every gradient call has the same price, replace $T$ by $nT$.
+For a noisy call costing a fraction $c_b$ of a deployment call, use
+$c_bnT$. This calculation ignores factorisation time. In particular
+a gain in parallel rounds need not be a gain in total work.
+
+\paragraph{Interpreting the range of the theorem.}
+The menu restriction is substantive. If $q\ge q_{\rm sc}$, then
+zero training suffices, while the function $\mathcal C(q)$ remains
+positive. We do not assert a matching expression for intermediate
+$q$, for a budget chosen by optional stopping, or for solvers
+carrying state across updates. For a fixed bounded condition number
+one can nevertheless determine the order over all preselected $K$.
+
+\begin{proposition}[All budgets at bounded condition number]\label{prop:bounded}
+Fix $9\le L/\lambda\le\bar\kappa<\infty$ and $0<\epsilon\le1/10$.
+In the same stationary class, allowing any fixed positive $K$, the
+optimal total budget is within factors depending only on
+$\bar\kappa$ of
+\[
+ \min\left\{J_{\rm task}K_{\rm sc},\
+ \min_{1\le K\le\lfloor\log_{10}(1/\epsilon)\rfloor}
+ \{\mathcal C(\epsilon^{1/K})+J_{\rm task}K\}\right\}.
+\]
+\end{proposition}
+\begin{proof}
+Use the scalar rule or \cref{cor:menu} for the upper bound. Within
+the inner range the menu lower bound applies. Outside that range,
+deployment alone costs more than $J_{\rm task}\log_{10}(1/\epsilon)$.
+The scalar budget is at most a constant depending only on
+$\bar\kappa$ times this quantity. This proves the remaining case.
+\end{proof}
+
+This last comparison can be coarse. At bounded condition number a
+good scalar rate is already available. The dependence on $q$ in
+\cref{thm:rule} is the informative part when each task has a strict
+latency requirement or when condition numbers are large.
+
+\subsection{Why a single successful run has a different cost}
+
+Take a family sharing a known eigenvector $v$ and eigenvalue $\lambda$.
+Let the task centre be $y=tv$ with $|t|\le r/2$. From zero the rule
+$D=I/\lambda$ solves every such task in one move without training.
+The Hessian on $v^\perp$ is unconstrained within the spectral interval
+and cannot be recovered from these gradients. The example shows why
+a lower bound on matrix estimation does not automatically give an
+optimisation lower bound. \Cref{lem:derivative} supplies the missing
+implication only for simultaneous local guarantees.
+
+\subsection{How much improvement can reach the latent task?}\label{sec:joint}
+
+We can join the verification and training questions in one local
+experiment. Keep the same training data and deployment gradients.
+For each evaluator $g_y$, let the possible true losses be
+\[
+ f_{y,h}(x)=g_y(x)-h^\top(x-y),\qquad
+ y^\star=y+G^{-1}h .
+\]
+For $\|h\|\le\delta$ the induced population losses fulfil the
+$W_1$ comparison assumption of \cref{thm:verify}. The gradients
+seen by the learner do not depend on $h$. If a rule succeeds on
+the evaluator, then for all such tilts
+\begin{equation}\label{eq:robust}
+ \|x_K-y^\star\|\le \delta/\lambda+
+                 \epsilon\|y\|_G/\sqrt\lambda .
+\end{equation}
+The first term is necessary in the worst case, even with unlimited
+training, by taking $G=\lambda I$ and opposite tilts.
+
+There is a subtlety in trying to reverse \eqref{eq:robust}.
+The error allowance $\delta/\lambda$ can be loose in directions
+of high curvature. To obtain a matching comparison we first measure
+uncertainty in the same units as task error, then give the exact
+directional statement for Euclidean tilts.
+
+\begin{corollary}[Training for a latent target]\label{cor:latent}
+Fix a known uncertainty model
+$\|h\|_{G^{-1}}\le b_G$, where $0\le b_G\le
+\delta/\sqrt{\lambda_{\max}(G)}$. Use the training and deployment
+class of \cref{thm:rule}. Require, on one training event of
+probability at least $0.9$, that every local task satisfy
+\begin{equation}\label{eq:excess}
+ \sup_{\|h\|_{G^{-1}}\le b_G}
+       \|x_K(y)-y^\star\|_G \le b_G+\epsilon\|y\|_G .
+\end{equation}
+For $q=\epsilon^{1/K}\le1/10$ the minimax training time for
+\eqref{eq:excess} is of order $\mathcal C(q)$ under either
+transport budget. No protocol can guarantee a smaller constant
+term for that $G$ uniformly as $\|y\|_G\to0$.
+\end{corollary}
+\begin{proof}
+The choice of $b_G$ ensures $\|h\|\le\delta$. The set of scaled
+offsets $G^{-1/2}h$ is exactly the ball of radius $b_G$. Conditional
+on any transcript the output is common to every tilt, so
+\[
+ \sup_{\|h\|_{G^{-1}}\le b_G}
+       \|G^{1/2}(x_K-y)-G^{-1/2}h\|
+      =\|x_K-y\|_G+b_G .
+\]
+Choose an offset opposite the observed residual for equality,
+or any boundary point if the residual vanishes. Subtraction now
+gives precisely \eqref{eq:uniform}, including the quantifier over
+task centres. Apply \cref{thm:rule}. The same identity proves the
+claim about the constant term.
+\end{proof}
+
+For the original Euclidean tilt ball, each unit direction $u$ in
+scaled coordinates has irreducible uncertainty
+$b_G(u)=\delta\|G^{-1/2}u\|$. Indeed the worst signed error in
+that direction is
+\[
+ \sup_{\|h\|\le\delta}
+  u^\top G^{1/2}(x_K-y^\star)
+    =u^\top G^{1/2}(x_K-y)+b_G(u).
+\]
+Bounding this error by $b_G(u)+\epsilon\|y\|_G$ for every $u$
+again gives the same training cost, by duality. Replacing all the
+directional radii by their maximum changes the problem. For example,
+with $G=LI$ and $\delta>0$, even the rule that does nothing meets
+\eqref{eq:robust} on a sufficiently small ball whenever $L>\lambda$.
+Its error on that ball is at most $\delta/L+\|y\|$, while its
+relative evaluator error is one.
+
+The distinction affects which resources can buy a requested
+accuracy. In \eqref{eq:excess}, reducing the permitted excess by
+a factor $s>1$ multiplies the noise term in the training budget
+by $s^{2/(3K)}$. If the requested error is below the uncertainty
+radius, arbitrarily large training budgets on the same evaluator
+are insufficient. An independent audit, as in \cref{sec:verification},
+changes which latent tasks remain compatible with the transcript.

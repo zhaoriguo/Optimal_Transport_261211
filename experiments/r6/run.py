@@ -130,7 +130,7 @@ def query(X, y, P, b, rng):
     ans = np.empty_like(P)
     for a in range(0, len(P), 64):
         positions = P[a:a+64]
-        idx = rng.integers(0, N, size=(len(positions), b))
+        idx = rng.integers(0, len(X), size=(len(positions), b))
         Z = X[idx]
         residual = expit((Z @ positions[:,:,None])[:,:,0]) - y[idx]
         ans[a:a+64] = (residual[:,None,:] @ Z)[:,0,:] / b + REG*positions

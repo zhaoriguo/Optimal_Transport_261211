@@ -1,4 +1,12 @@
-\section{Model and main result}\label{sec:model}
+\section{Learning a self-model under transport constraints}\label{sec:model}
+
+How many physical rounds does a rule update cost? We begin with the
+statistical experiment of recovering a full matrix, then use it to
+derive the training cost of a reusable update rule in
+\cref{sec:transfer}. The learner observes gradients of the evaluator.
+It has no direct access to the latent task. We call its estimate of
+local curvature a self-model because it predicts the change of its
+own feedback under a proposed displacement.
 
 \subsection{A noisy affine gradient}
 
