@@ -20,8 +20,10 @@
 \@for\@env:={theorem,proposition,lemma,corollary,definition,remark}\do{%
   \expandafter\let\csname\@env\endcsname\undefined
   \expandafter\let\csname end\@env\endcsname\undefined}
+% jmlr2e already created the counter. Do not alias the new theorem to itself.
+\let\c@theorem\undefined
 \makeatother
-\newtheorem{theorem}[theorem]{Theorem}
+\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
@@ -32,6 +34,7 @@
 \newtheorem{remark}{Remark}
 \theoremstyle{plain}
 
+\setlength{\emergencystretch}{2em}
 \input{macros}
 
 \graphicspath{{figures/}}

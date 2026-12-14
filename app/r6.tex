@@ -1,0 +1,72 @@
+\section{R6. From gradient queries to an optimisation target}
+\label{sec:r6-details}
+
+\paragraph{Objective and starting points.}
+We draw $N=16{,}384$ observations without replacement from the two most frequent classes of Covertype (Blackard and Dean, 1999) with NumPy seed 6202417. Class 2 is positive. We standardise the 54 features within this sample, retain nine principal components and append an intercept, giving $d=10$. We minimise
+\[
+ F(w)=\frac1N\sum_i\{\log(1+\exp(x_i^\top w))-y_i x_i^\top w\}
+          +\frac{\varrho}{2}\|w\|^2,\qquad \varrho=0.03.
+\]
+The intercept is regularised. The fixed objective has optimum $w_\star$, Hessian $H_\star$ there with extreme eigenvalues $0.0554$ and $0.7322$ to four decimals, and global upper curvature bound $L=\lambda_{\max}(\nabla^2F(0))=0.9349$. The cold seed is zero, at distance $1.0784$ from $w_\star$. The warm seed is $w_\star+0.01v$, with one fixed normalised Gaussian direction $v$. We compute $w_\star$ by Newton iteration for evaluation and for the warm start. The experiment measures optimisation of this empirical objective. We make no generalisation claim.
+
+\paragraph{Exploration.}
+Agents start at $w_s$. Each moves by at most $r\in\{0.05,0.10\}$ and makes one independent minibatch gradient query per round, sampling with replacement at $b\in\{128,2048\}$. We use 40 replicates at each setting, pairing the random rotations and minibatch draws across competing designs within each horizon. Each horizon defines a new design.
+\begin{itemize}
+\item For $n=1$ we use $T\in\{16,32,64,128\}$. For $n=5$ and $n=20$ we use $T\in\{4,8,16,32,64\}$.
+\item With $n=1,5$, each agent moves in a separate block of $d/n$ coordinates before a common random orthogonal rotation. We compare the open arcs and closed rings of Appendix E.7 of the paper, plus the within-budget return design of Section~1 above. Every return step in this last design yields a query.
+\item With $n=20$ we use rotated paired rays. The pooled fit uses all queries. The last-round fit retains the final 20 gradients from the same trajectories. We charge both for all $20T$ calls.
+\end{itemize}
+
+\paragraph{Fitting and deployment.}
+We fit a symmetric matrix $\widehat H$ and an intercept by least squares. The error reported for the fit is $\|\widehat H-\nabla^2 F(w_s)\|_{\mathrm{op}}$. To limit the effect of noisy small eigenvalues we set
+\[
+ A=0.9\,\operatorname{clip}_{[\varrho,L]}(\widehat H)+0.1\,L I ,
+\]
+where clipping acts on eigenvalues. Agent 1, designated in advance, continues from its own endpoint. Given the full gradient $g=\nabla F(w)$, its step minimises
+$g^\top u+u^\top A u/(2\tau)$ over $\|u\|\le r$, with $\tau=2/3$.
+We solve for the scalar trust-region multiplier by bisection. We evaluate one deployed model rather than the maximum over agents in the theoretical guarantee. The logistic Hessian varies with position and the estimator is regularised. R6 therefore tests practical consequences of the theory outside the quadratic model.
+
+\paragraph{Comparators and costs.}
+Three deterministic controls begin immediately at the same seed, with the same step budget. In the quadratic step model they use $A/\tau=LI$ (fixed), $A/\tau=\operatorname{diag}(\nabla^2 F(0))$ (diagonal), or $A/\tau=H_\star/(2/3)$ (oracle). The diagonal is available from the principal component variances and the intercept. The oracle has privileged information and serves as a reference only. The stopping condition is
+\[
+ \|w-w_\star\|_{H_\star}\le 10^{-4}\|w_s-w_\star\|_{H_\star},
+ \qquad \|u\|_{H_\star}^2=u^\top H_\star u .
+\]
+After $T$ exploration rounds and $K$ updates, cost is $T+K$ rounds, $nT+K$ gradient calls and $bnT+NK$ sample evaluations. We report sample counts divided by $N$ as passes. Parallel calls in a round contribute separately to work. Common preprocessing, diagnostics, oracle construction and linear algebra are excluded. No wall-clock speedup is inferred. Trials missing the target by round 200 are recorded as failures and contribute 200 to the mean total rounds. Their work counts include only the operations performed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.99\linewidth]{r6_budget.pdf}
+\caption{R6 grid with five agents, $r=0.10$ and $b=128$. Top, total rounds including exploration, with pointwise 95\% Monte Carlo intervals for the capped means. Bottom, fractions reaching the target. Each point uses 40 paired trials. The diagonal uses scale information already available after preprocessing.}
+\label{fig:r6-grid}
+\end{figure}
+
+\paragraph{Grid results.}
+With five agents, short trajectories often failed to produce a useful metric (\cref{fig:r6-grid}). From the warm start, rings at $T=4,16,64$ reached the target in $1,40,40$ of 40 runs, with capped means of $198.5$, $48.6$ and $96.6$ rounds. A longer fit can cost more than it saves. With 20 agents at $T=8$, $r=0.10$ and $b=128$, pooling reduced mean curvature error from $0.374$ to $0.266$ at the cold seed, yet increased mean rounds from $61.48$ to $64.95$. At the warm seed the corresponding errors fell from $0.217$ to $0.128$ and rounds fell from $69.53$ to $65.88$. All four cells reached the target in all trials.
+
+\paragraph{A paired follow-up on the deployment point.}
+After inspecting the grid we selected $n=5$, $T=16$, $b=128$, $r=0.10$ for 200 fresh paired replicates per start on the same sample. This is an exploratory comparison. Alongside the three paths, we reused the complete open-arc fit and moved the designated agent straight back to the seed before deployment. Its displacement of $0.482$ requires five additional rounds. We charge these rounds in full and make no new queries during the walk. This isolates the effect of deployment from differences in the metric estimate.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Fresh paired trials. Both columns of costs include all exploration calls. The within-budget return uses a shorter initial arc. The extra return keeps the full fit. All eight groups reached the target in 200 of 200 runs.}
+\label{tab:follow}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ &\multicolumn{3}{c}{Cold start} &\multicolumn{3}{c}{Warm start}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Design & Rounds & Calls & Passes & Rounds & Calls & Passes \\
+\midrule
+Open arc & 73.78 & 137.78 & 58.40 & 71.00 & 135.00 & 55.62\\
+Ring & 78.80 & 142.80 & 63.43 & 48.24 & 112.24 & 32.87\\
+Within-budget return & 80.38 & 144.38 & 65.00 & 49.54 & 113.54 & 34.16\\
+Extra return & 78.52 & 137.52 & 58.15 & 57.41 & 116.41 & 37.04\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The extra return cost $4.75$ rounds from the cold seed (paired 95\% interval $[3.96,5.53]$) and saved $13.59$ from the warm seed ($[12.58,14.59]$ saved). In comparison, the within-budget return and the ring differed by $1.58$ rounds from the cold seed ($[-0.74,3.89]$) and $1.30$ from the warm seed ($[-0.50,3.09]$). The diagonal control took 56 and 57 rounds, respectively. From the warm start the ring used more gradient calls than the diagonal control ($112.24$ versus 57), but fewer passes ($32.87$ versus 57). Which design is preferable depends on the resources being counted.
+
+\paragraph{Uncertainty and reproducibility.}
+R6 intervals use a Student quantile with replicate standard errors, calculated on within-pair differences for comparisons. They describe Monte Carlo uncertainty conditional on the fixed data and seeds for the two starting points. They do not account for grid selection or dataset variation. The repository contains the scripts, all 296 stochastic grid cells, the deterministic controls, individual R6 trials, paired contrasts and figure sources under \texttt{experiments/}. The digits calculations use only the scikit-learn subset of the UCI data, with preprocessing specified in Section~1.

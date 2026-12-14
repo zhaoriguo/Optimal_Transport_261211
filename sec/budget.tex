@@ -52,7 +52,7 @@ which weights the two noisy observations $R_{kl},R_{lk}$ of $(U^\top HU)_{kl}$ b
 \begin{proposition}[Exact rate for any design]\label{prop:exact-rate}
 Let the design be fixed with $\Sh\succ0$, let the noise be $\N(0,\sxi^2I)$, and let $\nabla e$ be affine with $\tilde H:=\nabla^2\hf$.
 \begin{enumerate}
-\item[\textup{(a)}] \textup{Upper bound.} $\E\nrm{\hH_{\rm GM}-\tilde H}\le4\sxi\sqrt{\tr\Sh^{-1}/n}+14.5\,\sxi\sqrt{\ln d/(n\varsigma_1)}$, and $\E\nrm{\hH_{\rm GM}-\tilde H}\le C\sxi\sqrt{\tr\Sh^{-1}/n}$ for a universal constant $C$. With probability at least $1-\eta$ the error exceeds its mean by at most $\sxi\sqrt{2\ln(1/\eta)/(n\varsigma_1)}$.
+\item[\textup{(a)}] \textup{Upper bound.} \[\E\nrm{\hH_{\rm GM}-\tilde H}\le4\sxi\sqrt{\tr\Sh^{-1}/n}+14.5\,\sxi\sqrt{\ln d/(n\varsigma_1)},\] and $\E\nrm{\hH_{\rm GM}-\tilde H}\le C\sxi\sqrt{\tr\Sh^{-1}/n}$ for a universal constant $C$. With probability at least $1-\eta$ the error exceeds its mean by at most $\sxi\sqrt{2\ln(1/\eta)/(n\varsigma_1)}$.
 \item[\textup{(b)}] \textup{Lower bound.} Let $a>0$ and $L\ge\lambda+32a$. If $n<\sxi^2\tr\Sh^{-1}/(16a^2)$, every estimator has $\P_H(\nrm{\hH-H}>a)\ge1/8$ for some $H$ in the class. Hence $\inf_{\hH}\sup_H\E\nrm{\hH-H}\ge\frac{\sxi}{32}\sqrt{\tr\Sh^{-1}/n}$ when $L\ge\lambda+8\sxi\sqrt{\tr\Sh^{-1}/n}$.
 \item[\textup{(c)}] \textup{Least squares is suboptimal.} The symmetrised least-squares estimator of \cref{sec:diversity} has $\E\nrm{\hH-\tilde H}\ge\sxi\sqrt{d/(12n\varsigma_1)}$, which exceeds the rate in (a) by the factor $\sqrt{d/(\varsigma_1\tr\Sh^{-1})}\in[1,\sqrt d]$.
 \item[\textup{(d)}] \textup{Fano bound, trace form.} Let $d\ge2$ and $L\ge\lambda+4\sqrt{\mathrm e}\,a$. If $n\tr\Sh<d(d+1)\sxi^2/(32\mathrm e\,a^2)$, every estimator has $\P_H(\nrm{\hH-H}\ge a)\ge1/4$ for some $H$ in the class. This bound also holds when $\Sh$ is singular.
@@ -74,7 +74,10 @@ Let $e\equiv0$ and $\xi_i\sim\N(0,\sxi^2I)$.
 \]
 \item[\textup{(c)}] \textup{Matrix budget.} If $\sup_H\E_H\sum_iy_iy_i^\top\preceq N_{\rm q}\Sigma_{\rm b}$, where $\Sigma_{\rm b}\succ0$ has eigenvalues $\varsigma_1\le\dots\le\varsigma_d$, then as $L\to\infty$
 \[
-\sup_H\E_H\nrm{\hH-H}_F^2\ge\frac{\sxi^2}{N_{\rm q}}\sum_{k\le l}\frac{2}{\varsigma_k+\varsigma_l}\,(1-o(1)),\qquad \sup_H\E_H\nrm{\hH-H}^2\ge\frac{\sxi^2\tr\Sigma_{\rm b}^{-1}}{2N_{\rm q}}\,(1-o(1)).
+\begin{aligned}
+\sup_H\E_H\nrm{\hH-H}_F^2&\ge\frac{\sxi^2}{N_{\rm q}}\sum_{k\le l}\frac{2}{\varsigma_k+\varsigma_l}\,(1-o(1)),\\
+\sup_H\E_H\nrm{\hH-H}^2&\ge\frac{\sxi^2\tr\Sigma_{\rm b}^{-1}}{2N_{\rm q}}\,(1-o(1)).
+\end{aligned}
 \]
 The first right-hand side is exactly the Frobenius risk of $\hH_{\rm GM}$ on the fixed design $\Sh=\Sigma_{\rm b}$ with $n=N_{\rm q}$.
 \end{enumerate}

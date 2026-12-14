@@ -5,7 +5,10 @@ We isolate recursion in the cleanest setting where the improver's geometry matte
 \begin{assumption}[Quadratic objective, smooth error]\label{ass:quad}
 $V(x)=\frac12(x-\xs)^\top H(x-\xs)$ with $\lambda I\preceq H\preceq LI$ and $\kappa:=L/\lambda$; $e\in C^1$ with $\nabla e$ $\beta$-Lipschitz on $\R^d$, $\beta<\lambda$, and $\sup_{x\in\mathcal K}|\nabla e(x)|\le\delta$ on a closed convex set $\mathcal K$ that contains $\xs$, $\xh$ and every point the process visits. (Bounding $\nabla e$ on $\mathcal K$ rather than on $\R^d$ admits affine $\nabla e$ with $\nabla^2e\ne0$, i.e.\ a curvature bias of the evaluator.) We write $\hf:=V+e$, $\xh:=\argmin\hf$, $D_0:=\max_i|x_0^i-\xh|$, and $\lE:=\lambda-\beta$, $\LE:=L+\beta$, $\kE:=\LE/\lE$ for the Euclidean constants of $\hf$. For a metric $A\succ0$ let $H_A:=A^{-1/2}HA^{-1/2}$ and
 \[
-\lA:=\lmin(H_A)-\frac{\beta}{\lmin(A)},\qquad \LA:=\lmax(H_A)+\frac{\beta}{\lmin(A)},\qquad \kA:=\LA/\lA,\qquad \kappa(A):=\frac{\lmax(A)}{\lmin(A)}.
+\begin{aligned}
+\lA&:=\lmin(H_A)-\frac{\beta}{\lmin(A)}, & \LA&:=\lmax(H_A)+\frac{\beta}{\lmin(A)},\\
+\kA&:=\LA/\lA, & \kappa(A)&:=\frac{\lmax(A)}{\lmin(A)}.
+\end{aligned}
 \]
 \end{assumption}
 

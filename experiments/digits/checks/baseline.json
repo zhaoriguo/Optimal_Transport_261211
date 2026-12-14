@@ -1,0 +1,12 @@
+{
+  "N": 1797,
+  "d": 8,
+  "batch": 32,
+  "r": 0.1,
+  "regularizer": 0.5,
+  "condition": 1.3005946953770244,
+  "isotropic_scalar": 0.625,
+  "isotropic_error": 0.09595943047402611,
+  "pass_primary": true,
+  "pass_tighter": false
+}
