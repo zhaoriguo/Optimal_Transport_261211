@@ -1,0 +1,83 @@
+\section{Closed designs that attain the rate}\label{sec:design}
+
+A useful exploration policy must spread information over all coordinates
+without taking large individual steps. We give a construction using only
+signed coordinate moves. A second construction improves the scatter in
+the short-horizon example below.
+
+\subsection{Balanced excursions}
+
+Put $k=\lceil d/n\rceil$ and choose an integer $h\ge1$. Give each worker
+$k$ consecutive slots of $4h$ rounds. Number the $nk$ slots in
+worker-major order from zero and assign slot $\ell$ to coordinate
+$j=1+(\ell\bmod d)$. For this slot, use the path
+\begin{equation}\label{eq:triangle}
+ 0\ \longrightarrow\ hr e_j\ \longrightarrow\ 0\
+ \longrightarrow\ -hr e_j\ \longrightarrow\ 0 .
+\end{equation}
+Each arrow takes $h$ steps of length $r$. Query after each step and fit
+\eqref{eq:fit} once at the end. Consecutive slots concatenate without a
+reset. All workers return to the seed and the grand mean is zero.
+
+\begin{proposition}[Scatter of balanced excursions]\label{prop:triangle}
+For $T=4kh$, $S$ is diagonal. If $c_j$ counts slots assigned to axis
+$j$, then
+\begin{equation}\label{eq:scatter}
+ S_{jj}=c_j r^2(4h^3+2h)/3,\qquad
+ s_1\ge \frac{n r^2 T^3}{96dk^2}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+One slot contributes $2r^2(h^2+2\sum_{\ell=1}^{h-1}\ell^2)$ in its
+assigned direction. Each coordinate has at least
+$\lfloor nk/d\rfloor\ge nk/(2d)$ slots. Substitute $T=4kh$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in \cref{thm:rounds}]
+By \cref{lem:law}, it suffices that
+$s_1\ge 32\sigma^2(d\log9+\log20)/a^2$. Then
+$\|\widehat G-G\|\le a/2$ with probability at least $0.9$, leaving
+$a/2$ for $\|B\|$. Choose the smallest positive $h$ for which the
+lower bound in \eqref{eq:scatter} meets this requirement. Rounding
+adds at most $4k$ rounds. Since $m\le k\le2m$, the result follows.
+\end{proof}
+
+The same design explains why the energy calculation misses a factor.
+A worker with $k$ slots has only $T/k$ rounds to spend on each axis.
+The squared displacement summed over one slot grows as $(T/k)^3$.
+Summing across slots leaves a factor $k^{-2}$ relative to straight
+motion. The next section proves that redistributing movement cannot
+eliminate this loss in order.
+
+\subsection{A smoother alternative when coordinates pair up}\label{sec:ring}
+
+For $d=2pn$ with integer $p\ge1$ and $T>2p$, give each worker a
+disjoint block of $p$ coordinate pairs. In pair $\ell$ of that block
+place it at
+\[
+ \rho\big(\cos(2\pi\ell t/T)-1,\ \sin(2\pi\ell t/T)\big),\qquad
+ \rho=\frac{r}{2\sqrt{\sum_{\ell=1}^p\sin^2(\pi\ell/T)}} .
+\]
+All other coordinates vanish. Each step has length $r$, and all
+circles close at $T$. We call this design a ring. A common orthogonal
+rotation preserves the movement budget and the spectrum.
+
+\begin{proposition}[Ring spectrum]\label{prop:ring}
+The smallest eigenvalue of the centred scatter of the ring is
+$T\rho^2/2$. In particular it is at least
+$r^2T^3/(8\pi^2p^3)$.
+\end{proposition}
+\begin{proof}
+Centre within each worker. The discrete sine and cosine columns have
+zero means, squared norms $T/2$ and zero cross products because
+$T>2p$. Thus the within-worker scatter summed over workers is
+$(T\rho^2/2)I$. Grand centring adds the positive semidefinite scatter
+of worker means with rank at most $n-1<d$. This leaves the smallest
+eigenvalue unchanged. Finally use $\sin x\le x$ for $x\ge0$ and
+$\sum_{\ell=1}^p\ell^2\le p^3$.
+\end{proof}
+
+Both constructions attain the same order for these dimensions.
+At $d=10$, $n=5$, $T=16$ and $r=0.1$, however, their smallest
+eigenvalues are $0.120$ and $0.525$, respectively. This difference
+motivates a direct comparison in \cref{sec:experiments}.

@@ -1,19 +1,12 @@
-% Journal of Machine Learning Research submission, jmlr2e.sty, author-year references (natbib, plainnat).
-% Scope: core results -- verification ceiling, recursion (rate and W-infinity), diversity, aggregation,
-% self-modelling under a budget, drift separation, inexact implementation; experiments X1-X4, X7, X10-X13;
-% Real-data studies R1-R6 and a digits diagnostic. Additional results in supplement.tex.
-% Proofs, notation and experiment details are appendices of this document.
-% Split-off blocks (composition, safety, specialisation, consensus) live in ../_work/split (see its README);
-% the full IEEE version with every block is commit bf0d28c; the AIJ (elsarticle) version is commit 9840d40.
 \documentclass[twoside,11pt]{article}
 \input{preamble}
 
-\ShortHeadings{Minimax Limits of Self-Improvement}{Guo and Auricchio}
+\ShortHeadings{Hessian Estimation under Transport Constraints}{Guo and Auricchio}
 \firstpageno{1}
 
 \begin{document}
 
-\title{Minimax Limits of Self-Improvement under Imperfect Verification and Bounded Exploration}
+\title{Minimax Hessian Estimation under Transport Constraints}
 
 \author{\name Zhaori Guo \email zhaoriguo@xmut.edu.cn \\
        \addr Department of Artificial Intelligence\\
@@ -34,38 +27,20 @@
 \end{abstract}
 
 \begin{keywords}
-self-improvement, imperfect verification, optimal transport, minimax lower bounds, bounded exploration
+Hessian estimation, optimal transport, experimental design, minimax rates, preconditioning
 \end{keywords}
 
 \input{sec/intro}
-\input{sec/setup}
-\input{sec/ceiling}
-\input{sec/recursion}
-\input{sec/diversity}
-\input{sec/budget}
-\input{sec/aggregation}
-\input{sec/drift}
-\input{sec/implementation}
-\input{sec/numerics}
-\input{sec/casestudies}
 \input{sec/related}
+\input{sec/setup}
+\input{sec/fixed}
+\input{sec/design}
+\input{sec/lower}
+\input{sec/deploy}
+\input{sec/experiments}
 \input{sec/discussion}
 
-% JMLR requires \acks{...} ("Acknowledgments and Disclosure of Funding") here: funding and competing interests.
-
-\appendix
-\input{app/notation}
-\input{app/proofs_ceiling}
-\input{app/proofs_recursion}
-\input{app/proofs_diversity}
-\input{app/proofs_budget}
-\input{app/proofs_aggregation}
-\input{app/proofs_drift}
-\input{app/proofs_implementation}
-\input{app/experiments}
-\input{app/casestudies}
-
+% Before submission, use \acks{...} here for author-confirmed funding and competing interests.
 \vskip 0.2in
 \bibliography{references}
-
 \end{document}

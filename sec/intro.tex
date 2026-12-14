@@ -1,20 +1,75 @@
 \section{Introduction}\label{sec:intro}
 
-Self-improving AI systems are now built routinely. STOP rewrites its own scaffolding program~\citep{zelikman2024stop}, the G\"odel Agent and the Darwin G\"odel Machine edit their own code~\citep{yin2025godel,zhang2025dgm}, AlphaEvolve and FunSearch evolve programs under an automatic evaluator~\citep{novikov2025alphaevolve,romeraparedes2024funsearch}, and Promptbreeder, EvoPrompt and GEPA evolve the prompts that drive them~\citep{fernando2024promptbreeder,guo2024evoprompt,agrawal2025gepa}. Each round of these systems has the same four parts: \emph{propose} a modification, \emph{evaluate} it with an imperfect evaluator (self-generated tests, an LLM judge, a small benchmark), \emph{select or aggregate}, and occasionally \emph{meta-improve}, i.e.\ improve the procedure that proposes. The systems work, but basic questions about them are open. What limits self-improvement? What does recursion---improving the improver---actually improve? Why use many agents rather than one? How can every self-modification be kept bounded, and what does an imperfect implementation of each step cost?
+Suppose several workers start at the same parameter vector. Each can
+make one small change per round and report a noisy gradient at its new
+position. How should they move to learn a shared preconditioner?
+Two queries far apart along one coordinate give a precise estimate of
+the corresponding column of the Hessian. Turning
+towards another direction spends part of the movement budget before the
+new column can be measured accurately. If a worker will subsequently
+optimise from its last query, the endpoint also matters.
 
-We answer these questions in a model where the four parts have canonical optimal-transport (OT) forms. A population of agents (or the distribution over candidate versions of one agent) is a probability measure $\mu$ on a behaviour space $\R^d$, and a round of self-improvement moves mass: proposing is a Wasserstein proximal (JKO) step~\citep{jordan1998variational}, aggregation is a barycentre based at the current population, a bounded modification is a $W_\infty$ trust region, and recursion is learning the transport geometry. The evaluator sees the true objective $F$ only through a perturbation $\hF=F+E$ whose \emph{verification gap} $\delta$ is the Lipschitz constant of $E$; equivalently, the evaluator separates two populations only up to $\delta$ times their $W_1$ distance. All lower bounds are stated in an oracle model in which every level of the system, the improver included, learns about $F$ only by querying $\hF$.
+Consider estimating a symmetric matrix $H$ from observations of
+$Hx+b$ in Gaussian noise. The intercept $b$ is unknown. Each of $n$
+workers starts at the same point and can travel at most $r$ before the
+next observation. With $T$ rounds, the sum of squared distances from the
+start is at most $nr^2\sum_{t=1}^T t^2$. If this quantity could be spread
+evenly over all $d$ directions, the natural scale for operator error
+would be $d\sigma/(r\sqrt{nT^3})$. For $n\ge d$ this prediction is
+correct up to constants. For $n<d$ it can be arbitrarily optimistic.
 
-\paragraph{Contributions.} Three results form the core.
+\paragraph{What the movement budget costs.}
+At a fixed target accuracy $a$, the noise-limited number of rounds is
+of order
+\[
+ \left(\frac{d^2\sigma^2}{a^2r^2}\right)^{1/3}
+ \begin{cases}
+ d^{2/3}/n, & n\le d,\\
+ n^{-1/3}, & n\ge d .
+ \end{cases}
+\]
+Below dimension, doubling the population can halve the number of rounds.
+Above dimension the same change buys a factor of only $2^{1/3}$.
+The transition reflects how many distinct directions each path must
+cover. We call the additional factor $(d/n)^{2/3}$ relative to the
+energy calculation the \emph{cost of turning}. The model places no
+explicit constraint on angles or acceleration.
+
+\paragraph{Why transport enters.}
+Represent the workers by their empirical distribution. Individual
+movement limits impose a bound on the infinity-Wasserstein distance
+between successive populations. We prove the lower bound in a larger
+class that can redistribute squared movement among workers and across
+time. Even under this relaxation, the distribution of all query points
+is close in quadratic Wasserstein distance to a measure supported on a
+low-dimensional subspace. This leaves many directions with low
+information. The argument applies to every realised sequence, so an
+adaptive policy cannot evade it by choosing different weak directions on
+different histories.
+
+\paragraph{Contributions.}
+We give a finite-sample characterisation of the identification problem
+and analyse one use of the resulting estimate.
 \begin{enumerate}
-\item \textbf{An exact verification ceiling} (\cref{thm:ceiling}). On $\lambda$-convex objectives the minimax error of self-improvement through the evaluator is exactly $\delta/\lambda$. JKO self-improvement converges linearly to within $\delta/\lambda$ of the optimum, and no process in the oracle model---any recursion depth, any randomisation, any number of agents sharing the evaluator---does better on the worst instance whenever the domain contains a segment of length $2\delta/\lambda$.
-\item \textbf{Depth buys rate, not the ceiling} (\cref{thm:rate,thm:winf}). An improver that learns its metric from its own queries keeps exactly the same fixed point, while the number of rounds drops from $\Theta(\kappa\log\frac{D_0}{\varepsilon})$ to $O(\log\kappa+\log\frac{D_0}\varepsilon)$ at the local step $\tau=1/L_A$, where every proximal subproblem has condition number at most $2$. Under a per-agent budget $r$, convergence has a migration phase, which no method can shorten below $(D_0-\varepsilon)/r$ rounds, and a contraction phase, the only part a learned metric shortens.
-\item \textbf{The minimax cost of self-modelling under bounded exploration} (\cref{thm:diversity,prop:exact-rate,thm:budget,thm:min-rounds}). Under Gaussian gradient noise, the fixed-design minimax error scales as $\sxi\sqrt{\tr\Sh^{-1}/n}$. Adaptive strategies face matching order constraints under the corresponding information budgets. Under a budget, one fixed round of exploration needs $n\ge\max\{d+1,\,d^2\sxi^2/(\lambda^2r^2)\}$ agents, and a self-model accurate to $\lambda/4$ needs $T^\star\asymp\max\{1,\frac dn,\Upsilon^{2/3}\max\{1,\frac dn\}^{2/3}\}$ rounds of pooled history, with matching explicit designs.
+\item \Cref{thm:rounds} sandwiches adaptive designs with a shared
+transport budget and fixed, closed paths with individual step limits
+between the same two bounds up to constants. The construction works for
+all worker counts, including one. \Cref{cor:horizon} gives the
+corresponding minimax risk at a prescribed horizon.
+\item \Cref{thm:fixed} identifies the operator-norm risk for an arbitrary
+fixed design, including anisotropic designs and a bounded discrepancy
+between the observed and target Hessians. The proof explains why
+symmetry changes the relevant measure of coverage. We give two explicit
+closed designs and compare their spectra.
+\item \Cref{thm:deploy} connects curvature accuracy to the rounds spent
+after exploration. It charges for the deployment point and separates
+error in the metric from error in the location of the minimiser.
+A paired experiment changes only the deployment point and the time paid
+to reach it. Its effect reverses between two starting points.
 \end{enumerate}
-Three further results use the same framework. Barycentric aggregation of $m$ verifiers obeys a Jensen inequality with a diversity bonus; with high probability it reduces the effective gap to order $\delta\sqrt{\rho+(1-\rho)/m}$, where $\rho$ is the shared fraction of the error, and it cannot go below the exact floor $\sqrt\rho\,\delta/\lambda$ set by the shared error (\cref{thm:aggregation}). On drifting tasks quadratic-cost JKO has a positive tracking floor that no metric removes, whereas $W_\infty$-JKO tracks exactly whenever $|v|<r$, a sharp threshold (\cref{thm:drift}). Implementing each step with a finite candidate pool or entropic selection adds a time-uniform floor, with an explicit resolution and temperature below which verification is the bottleneck (\cref{thm:implementation,cor:design-rule}).
 
-Planted instances confirm the constants (\cref{sec:numerics}): the ceiling and its lower bound are both attained, with ratio $1.000$, and the drift floor matches its closed form to $3\times10^{-12}$. In real-data studies (\cref{sec:cases}), the validation ceiling on Covertype shrinks as $n_{\rm val}^{-1/2}$ and bounded steps track geographic drift once the budget exceeds its peak speed. Two experiments probe the limits of the exploration results. On digits, position-dependent noise changes the benefit of pooling. On Covertype, the exploration path that estimates curvature more accurately can take longer to reach the optimisation target because of where it ends.
-
-Proofs, the notation table and the experimental details are given in the appendices.
-
-\paragraph{Position relative to recent theory.}
-Closest to (i) are results that self-training on a verifier converges to the verifier's ``knowledge centre''~\citep{yi2026knowledge} and that a solver--verifier gap drives exponential convergence to a plateau~\citep{sun2026solververifier}; both share the structure of \cref{thm:ceiling} (\cref{rem:ceiling-special}). Closest to (ii) is the recent observation that \emph{width} (best-of-$k$, parallel individuals) ``buys rate, not budget''~\citep{bobadilla2026audit}, with a ceiling set by model capability; \cref{thm:rate,thm:winf} are the dual statement for \emph{depth}, with a ceiling set by verification error. Together they say that neither width nor depth crosses the verification ceiling; only a better verifier or decorrelated verifiers (\cref{thm:aggregation}) can. The proofs combine classical tools---stability of the proximal-point method, preconditioning, Hessian estimation from noisy gradients and optimal experimental design; the new element is the oracle model, in which every level of the system learns only through the evaluator, and the matching minimax limits it yields for verification, recursion and exploration. \Cref{sec:related} discusses further related work.
+The minimax statement concerns recovery of a full matrix. A method
+seeking only a good objective value can ignore poorly identified
+directions or update a metric while optimising. Our deployment analysis
+bounds a specified two-stage procedure. It does not assume that other
+optimisers must first solve the identification problem.

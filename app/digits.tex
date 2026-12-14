@@ -1,6 +1,6 @@
 \section{How position-dependent noise changes the benefit of pooling}
 \label{sec:digits-diagnostic}
-We fix the 1,797 observations in the scikit-learn digits data set
+We use the 1,797 observations in the scikit-learn digits data set
 (Alpaydin and Kaynak, 1998, UCI Machine Learning Repository, doi:10.24432/C50P49).
 After centring, we retain the first $d=8$ principal components and rescale them by a common factor so that $\sum_i\|x_i\|^2/N=1$.
 With $y_i=1$ for even digits and $-1$ for odd digits, the empirical objective is
@@ -18,14 +18,14 @@ $V/(2bt^2r^2)+V_k/(2b)$. The mixed terms cancel by the opposite signs.
 With $Q_j=\sum_{t=1}^T t^j$, the isotropic pooled scatter gives weights $t^2/Q_2$.
 Independence of the raw columns implies that symmetrisation halves the total off-diagonal variance and preserves diagonal variance. Thus
 \[
- \mathbb E\|\widehat H-H\|_F^2=\frac{A}{r^2Q_2}+B\frac{Q_4}{Q_2^2},
- \qquad A=\frac{(d+1)\operatorname{tr} V}{4b},\qquad
- B=\frac{\sum_k[\operatorname{tr}V_k+(V_k)_{kk}]}{4b}.
+ \mathbb E\|\widehat G-H\|_F^2=\frac{C_1}{r^2Q_2}+C_2\frac{Q_4}{Q_2^2},
+ \qquad C_1=\frac{(d+1)\operatorname{tr} V}{4b},\qquad
+ C_2=\frac{\sum_k[\operatorname{tr}V_k+(V_k)_{kk}]}{4b}.
 \]
-The last-round risk is $A/(r^2 T^2)+B$.
-Here $A=0.063659$ and $B=0.009155$. The second pooled term first exceeds the first at $T=34$. For fixed $b$ and $B>0$, the pooled Frobenius root mean squared error eventually decays as $T^{-1/2}$.
+The last-round risk is $C_1/(r^2 T^2)+C_2$.
+Here $C_1=0.063659$ and $C_2=0.009155$. The second pooled term first exceeds the first at $T=34$. For fixed $b$ and $C_2>0$, the pooled Frobenius root mean squared error eventually decays as $T^{-1/2}$.
 
-Two controls remove the random curvature term. The first adds isotropic Gaussian noise of variance $\operatorname{tr}V/(bd)$ per coordinate to the full gradient. The second uses $Hw$ plus a sampled batch mean of $-y_i x_i$. This second control uses true curvature and serves only to isolate the noise mechanism. Both have $B=0$ in the risk calculation and hence a $T^{-3/2}$ root mean squared rate.
+Two controls remove the random curvature term. The first adds isotropic Gaussian noise of variance $\operatorname{tr}V/(bd)$ per coordinate to the full gradient. The second uses $Hw$ plus a sampled batch mean of $-y_i x_i$. This second control uses true curvature and serves only to isolate the noise mechanism. Both have $C_2=0$ in the risk calculation and hence a $T^{-3/2}$ root mean squared rate.
 From 1,000 trials per cell, the fitted slopes of log mean operator-norm error against log rounds on $\{64,96,128,192,256\}$ were $-1.490$ (Gaussian), $-1.498$ (frozen), and $-0.568$ (minibatch). The empirical minibatch mean squared Frobenius error divided by the formula ranged from $0.988$ to $1.019$ across 17 horizons. These slopes describe this estimator. They give no minimax guarantee for general stochastic gradients.
 
 \clearpage

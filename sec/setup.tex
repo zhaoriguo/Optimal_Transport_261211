@@ -1,34 +1,120 @@
-\section{Setting}\label{sec:setup}
+\section{Model and main result}\label{sec:model}
 
-\paragraph{Populations and objectives.}
-Each agent configuration (prompt, code, workflow, adapter weights) is represented by a behaviour embedding in a closed convex set $\mathcal X\subseteq\R^d$, for instance its performance on $d$ probe-task clusters. The state of the system at round $t$ is $\mu_t\in\Pc(\mathcal X)$: the empirical measure $\frac1n\sum_{i}\delta_{x_t^i}$ of a population of $n$ agents, or a distribution over candidate versions of one agent. The true objective (smaller is better) is a functional $F:\Pc\to(-\infty,\infty]$; the main example is the potential energy $F(\mu)=\int V\,d\mu$ with $V(x)=\E_{z\sim\nu}\ell(x,z)$ the expected loss under the task distribution $\nu$. Interaction and entropy terms are allowed in \cref{thm:ceiling,thm:aggregation}(a). Convexity of functionals is along generalised geodesics~\citep[Def.~9.2.4]{ambrosio2008gradient}.
+\subsection{A noisy affine gradient}
 
-\paragraph{Imperfect verification.}
-The system never observes $F$. At round $t$ it observes the self-evaluation $\hF_t=F+E_t$ with $E_t(\mu)=\int e_t\,d\mu$, and we measure the evaluator's imperfection by
-\begin{equation}\label{eq:gap}
-\delta:=\sup_t\Lip(e_t),
+Work in $\R^d$, $d\ge2$. Translate the common starting point to zero.
+We use $\|\cdot\|$ for Euclidean and induced operator norms and
+$\|\cdot\|_F$ for the Frobenius norm. The target is a quadratic
+$f(x)=\tfrac12(x-\xs)^\top H(x-\xs)$, with
+$\lambda I\preceq H\preceq LI$ and $0<\lambda<L$.
+A worker can observe gradients of a second quadratic $g$, called the
+evaluator. Write
+\begin{equation}\label{eq:oracle}
+ G=H+B,\qquad G=G^\top,\qquad \|B\|\le\beta<\lambda,\qquad
+ \nabla g(x)=Gx+b .
 \end{equation}
-so that $\abs{E_t(\mu)-E_t(\mu')}\le\delta\,W_1(\mu,\mu')$ for all $\mu,\mu'$.
-The evaluator therefore distinguishes two populations only up to resolution $\delta$ in the Kantorovich--Rubinstein dual sense; this is our geometric definition of the generation--verification gap. A deterministic $e_t$ models a persistent bias, a random field models noise. Some results also use $\beta$, the Lipschitz constant of $\nabla e_t$.
+Both $b$ and $\xs$ are unrestricted. The special case $g=f$ gives
+ordinary Hessian estimation. Allowing $B$ shows the precision at which
+error in the observed curvature matters. The difference in minimisers
+will enter only when we study optimisation.
 
-\paragraph{A round of self-improvement.}
-An improver with parameters $\theta=(c,\tau,r,w)$ (transport cost, step, budget, aggregation weights) performs
-\begin{align*}
-\text{(P) propose:}&\quad \nu_j\in\argmin_{\nu}\ \hF^{(j)}_t(\nu)+\tfrac1\tau\,\mathcal T_c(\mu_t,\nu),\qquad j=1,\dots,m,\\
-\text{(A) aggregate:}&\quad \mu_{t+1/2}=\text{barycentre of }\nu_1,\dots,\nu_m\text{ based at }\mu_t\text{ with weights }w,\\
-\text{(S) bound:}&\quad \mu_{t+1}\text{ with }\Winf(\mu_{t+1},\mu_t)\le r,\\
-\text{(M) meta-improve:}&\quad \theta\text{ is updated from the observed trajectory},
-\end{align*}
-and each agent then moves along an optimal coupling of $\mu_t$ and $\mu_{t+1}$. Here $\mathcal T_c$ is the optimal transport cost; $c(x,y)=\frac12|x-y|_A^2$ gives the $W_{2,A}$-JKO step, and the indicator cost $c=\iota_{\{|x-y|\le r\}}$ (formally $\tau=\infty$) gives the \emph{$W_\infty$-JKO step}. \emph{Recursion} means that (M) improves the improver with the same mechanism; in this paper the improved component is the metric $A$, learned as a self-model of the curvature of $\hF$.
+There are $n\ge1$ workers. At round $t$, a policy chooses all $n$
+positions $x_{it}$ using earlier rounds and independent randomisation.
+It then receives
+\begin{equation}\label{eq:obs}
+ Y_{it}=Gx_{it}+b+\xi_{it},\qquad
+ \xi_{it}\ \text{independent with law }\N(0,\sigma^2 I),\quad \sigma>0 .
+\end{equation}
+Each position yields one vector observation, including repeated visits.
+There is no initial observation. The policy can pool all past responses.
+No exact gradients, objective values or other information about the
+instance are available during identification.
 
-For potential objectives the proposal step acts agent by agent: if $y\mapsto\Phi(y)+\frac1{2\tau}|y-x|_A^2$ has a unique minimiser $P(x)$, then $P_\#\mu$ minimises $\int\Phi\,d\nu+\frac1{2\tau}W_{2,A}^2(\mu,\nu)$ and $(\id,P)_\#\mu$ is an optimal coupling (\cref{lem:agentwise}). Each agent thus makes its own proximal step, and the resulting individual modifications form an optimal transport plan.
+\subsection{Two movement budgets}
 
-\begin{definition}[Oracle model]\label{def:oracle}
-A \emph{process} is any (possibly randomised, possibly multi-level) procedure that outputs $\mu_T$ after $T$ rounds and accesses the objective only through values or Wasserstein gradients of $\hF_t$. All lower bounds below hold uniformly over processes; in particular they hold for every recursion depth and for any number of agents that share the evaluator.
-\end{definition}
+Write $\mu_t=n^{-1}\sum_i\delta_{x_{it}}$, $\mu_0=\delta_0$. For
+probability measures with finite second moment, $W_2$ is the minimum
+root mean squared distance under a coupling. For $W_\infty$ the cost
+is the essential supremum of the distance. For equal-weight empirical
+measures of the same size these minima are attained by matching atoms,
+counting multiplicities. Indeed a doubly stochastic coupling is a
+mixture of permutations. At least one has no larger mean squared cost,
+and every permutation in its support respects the largest distance
+used by the coupling.
 
-\begin{definition}[Self-models are query-only]\label{def:query-only}
-A \emph{self-model} is an estimate $\hH$ of the curvature of $\hF$ built from noisy gradient queries $q_i=\nabla\hf(x_i)+\xi_i$. In a \emph{query-only} strategy the query point $x_i$ is a measurable function of earlier query outcomes and of randomisation independent of the noise, and $\hH$ is a function of the record $\{(x_i,q_i)\}$. A design is \emph{fixed in advance} if its query points do not depend on the instance.
-\end{definition}
+The individual constraint is $\|x_{it}-x_{i,t-1}\|\le r$ for every $i,t$,
+where $r>0$. With interchangeable workers this is equivalent, up to
+relabelling at each step, to $W_\infty(\mu_t,\mu_{t-1})\le r$.
+A weaker constraint on the entire experiment is
+\begin{equation}\label{eq:action}
+ \mathcal A_T:=\sum_{t=1}^T W_2^2(\mu_t,\mu_{t-1})\le Tr^2 .
+\end{equation}
+Both requirements hold pathwise. In \eqref{eq:action} a single step or
+a single worker may consume a disproportionate share of the budget.
+All information is shared, so relabelling does not change the gradient
+experiment. A design is \emph{closed} if $\mu_T=\delta_0$.
 
-The improvement steps themselves may use exact evaluator gradients; the restriction concerns what the self-model reads. Positions produced by exact steps are not query-only, because they encode the curvature: two agents making exact Euclidean proximal steps on $\frac12x^\top Hx$ satisfy $x^1_t-x^2_t=(I+\tau H)^{-t}(x^1_0-x^2_0)$, which reveals $H$ from the positions of a single round.
+\subsection{Minimax round complexity}
+
+At horizon $T$ a policy outputs a symmetric estimate $A$.
+For a tolerance $a>0$ require
+\begin{equation}\label{eq:target}
+ \sup_{H,B,b}\P\{\|A-H\|>a\}\le 1/10 ,
+\end{equation}
+where the supremum is over \eqref{eq:oracle} and the spectral bounds
+above. Let $T_2$ and $T_\infty$ be the least positive integer horizons
+achieving \eqref{eq:target} under \eqref{eq:action} and the individual
+limit, respectively. Both allow adaptive randomised policies and free
+endpoints. Let $T_{\rm cl}$ use the individual limit and require closed
+paths fixed before any observations. Its estimator may use all the
+observations. Set
+\[
+ m=\max\{1,d/n\},\qquad
+ U=\frac{d\sigma}{a r\sqrt n},\qquad
+ \mathcal T=\max\{m,(Um)^{2/3}\}.
+\]
+
+\begin{theorem}[Rounds for curvature identification]\label{thm:rounds}
+Suppose $0\le\beta\le a/2$ and $L-\lambda\ge32a$. With universal
+constants $c,C>0$,
+\begin{equation}\label{eq:main}
+ c\,\mathcal T\ \le\ T_2\ \le\ T_\infty\ \le\ T_{\rm cl}\
+ \le\ C\,\mathcal T .
+\end{equation}
+The lower bound holds even if $B=0$ and the intercept is known to be
+zero. The upper bound uses symmetric least squares with an unknown
+intercept.
+\end{theorem}
+
+The first term in $\mathcal T$ reflects the number of positions needed
+to cover the space. For $n\le d$, the two terms cross when
+$d\sigma^2/(a^2r^2)=1$. For $n\ge d$ the one-round scale is reached
+when $n$ is at least of order $d^2\sigma^2/(a^2r^2)$ as well as $d$.
+These are order statements. For instance, a single closed round cannot
+reveal any curvature.
+
+The spectral width condition excludes cases where the target accuracy
+can be met with a constant matrix. It permits $a=\lambda/4$ whenever
+$L\ge9\lambda$, independently of $n,d$ and the noise level.
+If $a<\min\{\beta,(L-\lambda)/2\}$, no number of queries suffices.
+Indeed, fix $G=(L+\lambda)I/2$ and let the two possible $H$ differ
+from $G$ by opposite rank-one matrices of norm strictly greater than
+$a$ within both bounds. They have identical response laws and disjoint
+success sets.
+
+\paragraph{How much can closure cost?}
+If adaptive closed paths are allowed, their optimal horizon lies
+between $T_\infty$ and $2T_\infty$. To see this, run a free policy,
+store its estimate and retrace every path in reverse. Ignore the new
+observations. This gives a factor of two for any feasible tolerance,
+even outside the regime of \cref{thm:rounds}. The stronger assertion in
+\eqref{eq:main} is that a deterministic closed design attains the order
+of the adaptive optimum even under the relaxed benchmark.
+
+\paragraph{Proof strategy.}
+We first solve the regression problem conditional on a \emph{fixed}
+design (\cref{sec:fixed}). This gives the upper bound by an explicit
+construction (\cref{sec:design}). A fixed-design risk bound alone cannot
+be applied to adaptively chosen locations. Instead, we control the
+spectrum of every feasible occupation measure, then condition a Gaussian
+prior on the complete transcript (\cref{sec:lower}).

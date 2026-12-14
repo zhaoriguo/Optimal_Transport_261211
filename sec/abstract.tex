@@ -1,6 +1,17 @@
-Self-improving AI systems modify themselves, score the modifications with an imperfect evaluator, and sometimes improve the improver. We model a population of agents as a probability measure and each round as a Wasserstein proximal step on an evaluator that perturbs the true objective by a $\delta$-Lipschitz error.
-(i)~For $\lambda$-convex objectives, two indistinguishable instances force worst-case error $\delta/\lambda$ on every process that learns only through the evaluator, at any recursion depth and with any number of agents; exact proximal self-improvement attains this bound asymptotically.
-(ii)~For quadratic objectives, a learned metric keeps the evaluator's minimiser and cuts the rounds from $\Theta(\kappa\log\frac1\varepsilon)$ to $O(\log\kappa+\log\frac1\varepsilon)$; under a per-agent movement budget it shortens only the contraction phase.
-(iii)~With Gaussian gradient noise, the fixed-design minimax error scales as $\sigma_\xi\sqrt{\operatorname{tr}\hat\Sigma^{-1}/n}$. Under a movement budget $r$ and Gaussian noise, an accurate self-model needs $\Theta(\Upsilon^{2/3}\max\{1,d/n\}^{2/3})$ rounds in the noise-dominated regime, $\Upsilon=d\sigma_\xi/(\lambda r\sqrt n)$: populations smaller than the dimension pay a factor $(d/n)^{2/3}$ for turning.
-(iv)~Aggregation, drift and inexact steps have explicit floors.
-Experiments on three data sets illustrate these limits. In a Covertype experiment, open arcs estimate curvature more accurately than rings yet require more rounds from a warm start.
+How many rounds are needed to estimate a Hessian when gradient queries
+must follow feasible paths? Consider $n$ workers starting together in
+$d$ dimensions. Each moves at most $r$ per round and observes a
+quadratic gradient with independent Gaussian noise of standard deviation
+$\sigma$ per coordinate. Write $m=\max\{1,d/n\}$. At fixed confidence,
+the minimax round complexity for operator error $a$ is of order
+$\max\{m,(d^2\sigma^2m^2/(na^2r^2))^{1/3}\}$ on a sufficiently wide
+spectral class. The lower bound allows adaptive queries and a shared
+budget on total squared Wasserstein movement. A deterministic design
+attains the rate under individual step limits and returns all workers
+to the seed. The proof relates the dimension covered by the paths to
+posterior uncertainty. For fixed designs, the trace of the inverse
+centred scatter controls the risk of symmetric least squares.
+We bound the cost of deploying the estimate in a constrained quadratic
+update. In a logistic regression experiment, returning with the same
+fit saves 13.59 rounds on average from a warm start and costs 4.75
+from a cold start.

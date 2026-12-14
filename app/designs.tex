@@ -1,0 +1,66 @@
+\section{Designs and Gaussian calculations}\label{sec:paths}
+
+This appendix gives the numerical protocols for the experiments
+in the paper. Positions below are displacements from the seed. The
+spectra use the sum of centred outer products without a sample-size
+divisor. Error bars refer to random draws conditional on an objective.
+
+\paragraph{Gaussian matrices.}
+We use 1, 2, 3, 4, 6, 12, 24, 48, 96, 192 and 384 workers.
+The horizons are $T=4h\lceil24/n\rceil$ for $h=1,\ldots,32$.
+We form $S$ from the actual positions. Given its eigenvalues $s_i$,
+draw independent standard normals on and above the diagonal. Multiply
+diagonal entries by $\sigma/\sqrt{s_i}$ and strict upper triangular
+entries by $\sigma/\sqrt{s_i+s_j}$, then reflect. For each setting we
+count draws whose largest absolute eigenvalue is at most $1/4$.
+The 2,000 draws share a single random stream within each dimension
+(seed 41703 combined with dimension). The plotted horizon is the first
+grid point with empirical success at least $90\%$. This is a Monte
+Carlo threshold for the design. It is not a confidence bound for the
+minimum number of rounds. The scalar multiples of the two reference
+curves agree with the measured value at $n=24$.
+
+The second Gaussian calculation fixes $d=10$, $T=16$, $r=0.1$, $n=5$
+and reports errors divided by $\sigma$. An independent numerical check
+fits 5,000 complete regressions at the same open-arc positions, with a
+diagonal Hessian, constant intercept and unit Gaussian noise. It checks
+all entry variances in the scatter eigenbasis to within $10\%$ relative
+error. Additional checks cover odd dimensions and uneven worker counts.
+
+\paragraph{End-to-end quadratic trials.}
+We use $H=\operatorname{diag}(1,L^{1/9},\ldots,L^{8/9},L)$ and
+$\xs=-0.1e_1$. A common orthogonal rotation of the designs is fixed
+by a Gaussian QR factorisation (seed 87261). For each horizon
+$T=8,16,32,64$, the same 500 noise arrays are used across both designs
+and all spectra. After the least-squares fit, the worker starts at the
+seed with $P=3\widehat G/2$. No fit required the positive-definiteness
+fallback. At $T=64$, both designs met the matrix and deployment targets
+in every trial, with mean total cost between 72.98 and 73.01 rounds.
+At $T=8$ and $L=9,16$, the excursion's mean total rounds have standard
+errors 24.31 and 14.09 because of capped runs. For every other cell the
+standard error is below 0.15. We checked the deployment bound on every
+fit meeting the matrix tolerance.
+
+\paragraph{Paths used on both data sets.}
+When $d=2pn$, worker $i$ uses its own block of $p$ coordinate pairs.
+For pair $\ell=1,\ldots,p$ and $t=1,\ldots,T$, the coordinates are
+\[
+ \left(\epsilon\rho_\ell[\cos(t\theta_\ell/T)-1],
+                    \rho_\ell\sin(t\theta_\ell/T)\right).
+\]
+For a ring, $\epsilon=1$, $\theta_\ell=2\pi\ell$ and
+$\rho_\ell=r/(2\sqrt{\sum_{j=1}^p\sin^2(\pi j/T)})$.
+For an open arc, $\epsilon=-1$,
+$\theta_\ell=(2\ell-1/2)\pi$ and
+\[
+ \rho_\ell=\frac{r\ell}
+ {2\sin(\theta_\ell/(2T))\sqrt{\sum_{j=1}^p j^2}} .
+\]
+In either case the squared step lengths sum to $r^2$ over the pairs.
+For the short arc with return we choose the largest integer $m<T$,
+$m>2p$, for which an $m$-round arc ends within $(T-m)r$ of the
+seed, then use $T-m$ equal steps back. The arc is designed anew at
+horizon $m$. Every return position is queried. In the paid-return
+control the complete $T$-round arc is retained and the subsequent walk
+has no queries. The excursion uses signed coordinate moves as in the
+paper, with $h=2$ at the Covertype comparison horizon.

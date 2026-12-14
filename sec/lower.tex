@@ -1,0 +1,184 @@
+\section{Why adaptive paths also pay for turning}\label{sec:lower}
+
+Two facts give the lower bound. First, a population with bounded
+quadratic transport spends most of its time close to a subspace of
+controlled dimension. Second, under an isotropic Gaussian prior on
+symmetric matrices, uncertainty on the resulting weak subspace survives
+conditioning on the full transcript. The subspace can depend on that
+transcript.
+
+\subsection{From movement to a spectral tail}
+
+Define the occupation measure and the scatter about the seed by
+\[
+ \nu_T=\frac1T\sum_{t=1}^T\mu_t,\qquad
+ M=nT\int xx^\top\,d\nu_T(x)=\sum_{i,t}x_{it}x_{it}^\top .
+\]
+Unlike $S$, $M$ retains the mean. This gives the learner the benefit
+of a known intercept. Let $\gamma_1\ge\cdots\ge\gamma_d$ denote the
+eigenvalues of $M$ in decreasing order. For integer $q\ge0$, write
+$\mathcal V_q$ for measures supported on a linear subspace of dimension
+at most $q$.
+
+\begin{lemma}[Occupation near a subspace]\label{lem:transport}
+For any integer $1\le b_0\le T$ and $q=n(b_0-1)$,
+\begin{equation}\label{eq:tail}
+ \frac1{nT}\sum_{j>q}\gamma_j
+ =\inf_{\nu\in\mathcal V_q}W_2^2(\nu_T,\nu)
+ \ \le\ \frac{\lceil T/b_0\rceil^2}{T}\,\mathcal A_T .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a fixed subspace the squared distance of each point to that
+subspace lower bounds every coupling cost pointwise. Orthogonal
+projection attains the integrated bound. Maximising the captured trace
+over subspaces selects the leading eigenvectors of $M$, proving the
+identity.
+
+Partition the $T$ rounds into $b_0$ consecutive blocks of lengths at
+most $l=\lceil T/b_0\rceil$. For a block $s+1,\ldots,s+j$, replace each
+$\mu_t$ in it by $\mu_s$. The average of the replacements is supported
+on the span of at most $n(b_0-1)$ vectors since the first block uses
+the origin. Mixing the couplings for individual rounds gives a coupling
+of the averages. The contribution before dividing by $T$ is at most
+\[
+ \sum_{t=s+1}^{s+j}W_2^2(\mu_t,\mu_s)
+ \le \sum_{t=s+1}^{s+j}(t-s)
+       \sum_{u=s+1}^t W_2^2(\mu_u,\mu_{u-1})
+ \le l^2\sum_{u=s+1}^{s+j} W_2^2(\mu_u,\mu_{u-1}).
+\]
+The first inequality uses the triangle inequality and Cauchy--Schwarz.
+Sum over blocks.
+\end{proof}
+
+\begin{corollary}[Many weak directions]\label{cor:weak}
+Under \eqref{eq:action} at least $\lceil d/2\rceil$ eigenvalues of $M$
+are at most
+\begin{equation}\label{eq:weak}
+ \frac{256\,n r^2T^3}{d m^2}.
+\end{equation}
+If $nT\le d/2$, at least this many eigenvalues vanish.
+\end{corollary}
+\begin{proof}
+The second claim follows from rank. Otherwise take
+$b_0=1+\lfloor d/(4n)\rfloor\le T$. Then $q\le d/4$ and $b_0\ge m/4$.
+By \cref{lem:transport} and $\lceil T/b_0\rceil\le2T/b_0$,
+$\sum_{j>q}\gamma_j\le64nr^2T^3/m^2$.
+At most $\lfloor d/4\rfloor$ eigenvalues in the tail can exceed
+\eqref{eq:weak}. Counting the first $q$ as well proves the claim.
+\end{proof}
+
+Using just one block in \cref{lem:transport} gives a bound on total
+energy. Choosing the number of blocks proportional to $d/n$ when
+workers are scarce controls the energy \emph{outside} a low-dimensional
+subspace. This is where the two powers of $m$ in \eqref{eq:weak} arise.
+
+\subsection{From weak directions to an adaptive lower bound}
+
+\begin{lemma}[Conditional uncertainty]\label{lem:posterior}
+Suppose $L-\lambda\ge32a$. Consider a policy for which every realised
+$M$ has at least $l=\lceil d/2\rceil$ eigenvalues at most
+$d\sigma^2/(32a^2)$. Even with $b=0$ known and $B=0$, some admissible
+$H$ gives failure probability greater than $1/8$ at tolerance $a$.
+\end{lemma}
+
+\begin{proof}
+\emph{A prior with little mass outside the class.}
+Initially allow all symmetric matrices. Put $H=(L+\lambda)I/2+D$,
+where the coordinates of $D$ in a Frobenius-orthonormal basis of
+symmetric matrices are independent $\N(0,8a^2/d)$. For any unit $u$,
+$u^\top D u$ has variance $8a^2/d$ since $\|uu^\top\|_F=1$. The same
+net argument as in \cref{lem:law} gives
+\begin{equation}\label{eq:escape}
+ \P\{\|D\|>16a\}\le2\cdot9^d\exp(-4d)<0.055
+ \qquad(d\ge2).
+\end{equation}
+On the complement $H$ lies in the spectral class. We use the full
+Gaussian prior until the last step.
+
+\emph{Conditioning after adaptive sampling.}
+Include the independent policy seed in the transcript. With it fixed,
+each chosen position is a function of earlier observations. Thus the
+likelihood at a realised transcript is proportional, as a function of
+$H$, to
+\[
+ \exp\left(-\frac1{2\sigma^2}\sum_{i,t}\|Y_{it}-Hx_{it}\|^2\right).
+\]
+This is the product of the sequential conditional densities. In particular, we use the realised positions in the likelihood without
+asserting that the noise remains independent given those positions.
+The posterior is Gaussian with precision quadratic form on a symmetric
+increment $K$ given by
+\[
+ \frac{d}{8a^2}\|K\|_F^2+\frac1{\sigma^2}\tr(K^2M).
+\]
+Diagonalise the realised $M$. In its eigenbasis the diagonal directions
+and $(e_i e_j^\top+e_j e_i^\top)/\sqrt2$ are orthonormal. The second
+term adds precision $\gamma_i/\sigma^2$ on diagonal coordinates and
+$(\gamma_i+\gamma_j)/(2\sigma^2)$ on off-diagonal coordinates.
+The posterior coordinates are independent in this basis.
+
+\emph{A small-ball bound.}
+Compress the error $H-A$ to $l$ weak directions. Its
+$p=l(l+1)/2$ orthonormal coordinates are conditionally independent
+normals, each with variance at least $v=32a^2/(5d)$ and with possibly
+nonzero mean. Operator error at most $a$ requires their squared sum
+to be at most $la^2$. For a normal variable $Z$ of variance at least
+$v$ and any $t>0$, $\E\exp(-tZ^2)\le(1+2tv)^{-1/2}$ by completing the
+square. Multiplication and optimisation over $t$ give conditional
+success probability at most
+\[
+ \exp\{-p(z-1-\log z)/2\},\qquad
+ z=\frac{la^2}{pv}=\frac{5d}{16(l+1)}\le\frac{5l}{8(l+1)}.
+\]
+This is less than $0.8$. For $l=1,2$ use $z\le5/16,5/12$,
+respectively. For $l\ge3$ use $p\ge6$ and $z\le5/8$.
+The bound holds for every transcript, including estimator randomisation.
+Averaging gives failure probability at least $0.2$ under the prior.
+After removing \eqref{eq:escape}, the probability of failure on
+admissible matrices is at least $0.2-0.055>1/8$. Some such matrix must
+therefore give failure above $1/8$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of \cref{thm:rounds}]
+A horizon with $T\le d/(2n)$ is excluded by rank and
+\cref{lem:posterior}. If
+$T^3\le U^2m^2/8192$, the threshold in \eqref{eq:weak} is at most
+$d\sigma^2/(32a^2)$, so the same lemma applies. Combining these
+restrictions with $T\ge1$ gives the lower bound for $T_2$. Inclusion
+of the feasible classes gives the middle inequalities and
+\cref{prop:triangle} supplies the other end.
+\end{proof}
+
+\subsection{Risk with a prescribed horizon}
+
+The same argument describes expected error without choosing a
+confidence level or a tolerance in advance. This form helps decide how
+much additional precision a longer experiment can buy.
+
+\begin{corollary}[Fixed horizon]\label{cor:horizon}
+Let $\mathcal R_{2,T}$ and $\mathcal R_{{\rm cl},T}$ denote the
+infimum of worst-case expected operator error for the two extreme
+design classes of \cref{thm:rounds}, now at a prescribed $T$. For
+$T\ge4\lceil d/n\rceil$ and $w=(L-\lambda)/2$,
+\[
+ \mathcal R_{2,T}\ \asymp\ \mathcal R_{{\rm cl},T}\
+ \asymp\ \min\left\{w,\ \beta+\frac{d\sigma m}{r\sqrt{nT^3}}\right\}.
+\]
+For $nT\le d/2$, both risks are of order $w$.
+\end{corollary}
+
+\begin{proof}
+For the upper bound use $h=\lfloor T/(4k)\rfloor$ in
+\cref{prop:triangle}, spending any remaining rounds at the seed. The
+active horizon is at least $T/2$. Apply \cref{thm:fixed} to its
+scatter. The midpoint always gives risk at most $w$.
+
+For the lower bound set
+$a_0=\min\{w/16,d\sigma m/(r\sqrt{8192nT^3})\}$.
+The weak-direction and posterior bounds apply at $a_0$ in the
+submodel $B=0$, so the expected error on some instance is at least
+$a_0/8$. For $nT\le d/2$ use $a_0=w/16$ by rank alone. Finally the
+common-evaluator pair in \cref{thm:fixed} gives the lower bound
+$\min\{\beta,w\}$ even for adaptive observations, since the two
+transcript laws agree at each round.
+\end{proof}

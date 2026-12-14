@@ -1,0 +1,121 @@
+\section{What a fixed collection of gradients reveals}\label{sec:fixed}
+
+Index the $N=nT$ observations by $j$. Write $z_j=x_j-\bar x$ and
+$S=\sum_j z_jz_j^\top$. The scatter $S$ is unnormalised. Its
+eigenvalues are $s_1\le\cdots\le s_d$. Fitting the intercept in least
+squares amounts to centring both variables. We use
+\begin{equation}\label{eq:fit}
+ \widehat G\in\argmin_{M=M^\top}\sum_{j=1}^N
+          \|Y_j-\bar Y-Mz_j\|^2,\qquad
+ S\widehat G+\widehat G S=C+C^\top,\quad
+ C=\sum_j Y_jz_j^\top .
+\end{equation}
+The equation follows by taking the derivative in every symmetric
+direction. A full-rank design gives a unique solution. In particular,
+one need not store the entire history. Sums of positions, responses,
+position outer products and cross products suffice. Accumulation costs
+$O(Nd^2)$ arithmetic operations and $O(d^2)$ memory, followed by a
+dense eigendecomposition costing $O(d^3)$ operations.
+
+\begin{lemma}[Exact error law]\label{lem:law}
+For fixed locations with $S\succ0$, express $E=\widehat G-G$ in an
+orthonormal eigenbasis of $S$. Its upper triangular entries are
+independent centred Gaussians with
+\begin{equation}\label{eq:law}
+ \operatorname{Var}(E_{ii})=\frac{\sigma^2}{s_i},\qquad
+ \operatorname{Var}(E_{ij})=\frac{\sigma^2}{s_i+s_j}\quad(i<j).
+\end{equation}
+In particular, for $0<\eta<1$,
+\begin{equation}\label{eq:net}
+ \P\left\{\|E\|>
+ 2\sigma\sqrt{\frac{2(d\log 9+\log(2/\eta))}{s_1}}\right\}\le\eta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The noise part of $C$ is $\sum_j\xi_jz_j^\top$ since $\sum_j z_j=0$.
+In the chosen basis its entries are independent with variance
+$\sigma^2s_k$ in column $k$. Adding its transpose and dividing entry
+$(i,k)$ by $s_i+s_k$ proves \eqref{eq:law}. For a unit vector $u$,
+$u^\top E u$ has variance at most $\sigma^2/s_1$, by expanding the
+independent entries. A $1/4$-net of the unit sphere with at most $9^d$
+points exists by a volume comparison. The maximum absolute quadratic
+form on this net is at least $\|E\|/2$ by approximating a maximising
+unit vector. A Gaussian tail bound and a union bound finish the proof.
+\end{proof}
+
+The smallest eigenvalue is enough for a balanced design. In an
+anisotropic design it matters how many directions are weak.
+
+\begin{theorem}[Fixed-design risk]\label{thm:fixed}
+For the model in \eqref{eq:oracle}--\eqref{eq:obs} set
+$w=(L-\lambda)/2$ and $q(S)=\sigma\sqrt{\tr(S^{-1})}$, interpreted as
+infinite when $S$ is singular. Up to universal multiplicative constants,
+\begin{equation}\label{eq:fixed}
+ \inf_A\sup_{H,B,b}\E\|A-H\|
+ \ \asymp\ \min\{w,\ \beta+q(S)\}.
+\end{equation}
+The infimum ranges over all estimators at the given fixed locations.
+The upper bound uses either \eqref{eq:fit} or the midpoint matrix.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.}
+The midpoint $(L+\lambda)I/2$ has error at most $w$. For full rank,
+consider the Gaussian process $X_u=u^\top E u$ on the unit sphere.
+For $p=u-v$ and $q=u+v$, $X_u-X_v=p^\top E q$. By \eqref{eq:law},
+\begin{align*}
+ \frac{\E(X_u-X_v)^2}{\sigma^2}
+ &=\sum_i\frac{p_i^2q_i^2}{s_i}
+   +\sum_{i<j}\frac{(p_iq_j+p_jq_i)^2}{s_i+s_j}\\
+ &\le \sum_{i,j}\frac{p_i^2q_j^2}{s_i}
+ \le 4\sum_i\frac{(u_i-v_i)^2}{s_i}.
+\end{align*}
+The first inequality is weighted Cauchy--Schwarz. The last expression
+times $\sigma^2$ is the increment variance of
+$Z_u=2\sigma\sum_i g_i u_i/\sqrt{s_i}$ with independent standard normal
+$g_i$. The Sudakov--Fernique comparison inequality
+\citep{vershynin2018hdp} gives
+$\E\sup_u X_u\le\E\sup_u Z_u\le2q(S)$.
+The range of $X$ plus $|X_{e_1}|$ bounds $\|E\|$. Symmetry in law
+therefore gives $\E\|E\|\le5q(S)$. Add $\|B\|\le\beta$.
+
+\emph{Ambiguity and missing directions.}
+Two opposite perturbations of the midpoint of size $\min\{\beta,w\}$
+with common $G$ give that much expected error by the triangle
+inequality. If $S$ is singular, take a unit vector $v$ in its kernel.
+Even with $B=0$, perturbing the midpoint by $\pm w vv^\top$ and
+choosing $b=-H\bar x$ leaves all response means unchanged. This gives
+risk $w$.
+
+\emph{Noise in a full-rank design.}
+Take $B=0$, $b=-H\bar x$, and work in the eigenbasis of $S$. Define
+\[
+ h_j=\frac{\sigma}{8\sqrt{s_j}}\min\{1,w/q(S)\},\qquad
+ D_\omega=\omega_1 h_1 e_1e_1^\top+
+ \sum_{j=2}^d\omega_jh_j(e_1e_j^\top+e_je_1^\top),
+ \qquad \omega\in\{-1,1\}^d .
+\]
+All $H_\omega=(L+\lambda)I/2+D_\omega$ are admissible since
+$\|D_\omega\|\le2\|h\|\le w$. Flipping sign $j>1$ gives a
+Kullback--Leibler divergence of $2h_j^2(s_1+s_j)/\sigma^2\le1/16$.
+For $j=1$ it is $2h_1^2s_1/\sigma^2$. Thus each sign has average testing
+error at least $1/4$ under uniform signs, by pairing neighbours and
+applying Pinsker's inequality \citep{tsybakov2009introduction}.
+Decode the signs from the first column of $A-(L+\lambda)I/2$.
+For the set $J$ of mistakes, the operator error is at least
+$(\sum_{j\in J}h_j^2)^{1/2}\ge\sum_{j\in J}h_j^2/\|h\|$.
+Averaging yields $\|h\|/4$. Combining the noise and ambiguity bounds
+proves \eqref{eq:fixed}.
+\end{proof}
+
+\paragraph{Why fit a symmetric matrix?}
+When $s_1=1$ and $s_j=d^2$ for $j>1$, $q(S)$ is of order $\sigma$.
+Unconstrained least squares has independent noise of variance $\sigma^2$
+in every entry of its first column, hence expected operator error at
+least of order $\sigma\sqrt d$. Symmetry uses measurements in the
+well-observed directions to estimate the off-diagonal entries in this
+column. When all $s_j$ are equal, both fits have the same order.
+Likewise, a population at a single point in the last round may have
+full-rank scatter over its history. Identifiability depends on the
+locations retained in the regression.

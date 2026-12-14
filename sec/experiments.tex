@@ -1,0 +1,215 @@
+\section{Experiments}\label{sec:experiments}
+
+We examine how the two designs in \cref{sec:design} compare at finite
+horizons and whether accurate recovery predicts fast deployment. We
+then vary the noise model and isolate the cost of returning to the seed
+before deployment.
+Online Appendix~1 gives the full protocols, the second-moment
+calculation for minibatches and additional controls.
+
+\subsection{The Gaussian model and finite-horizon constants}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.99\linewidth]{paths.pdf}
+\caption{Exploration under individual step limits. Left, the first
+tested excursion horizon attaining $90\%$ empirical success. Both
+reference curves are normalised at $n=d=24$. Right, one worker in its
+two-dimensional block for the comparison in \cref{tab:geometry}.
+Dots mark queries, with repeated visits superimposed.
+The black point is the common starting point.}
+\label{fig:paths}
+\end{figure}
+
+We draw 2,000 error matrices from \cref{lem:law}, sharing the underlying
+standard normal draws across designs. This computes performance for a
+given design without simulating unknown target matrices. We also check
+the entry variances against 5,000 direct regressions. For $d=24$,
+$r=1$, $\sigma=2$, $a=1/4$, $B=0$, we vary the slot parameter $h$
+from 1 to 32. The tested worker counts divide $d$ or are multiples
+of $d$, so excursions have isotropic scatter.
+In \cref{fig:paths}, the first successful horizon falls from 1,344 to
+56 rounds as $n$ rises from 1 to 24, then to 24 rounds at $n=384$.
+The reference curves are proportional to $U^{2/3}$ and $(Um)^{2/3}$.
+The transition in this plot follows from the exact scatter of a single
+family. It illustrates the upper bound and does not test optimality
+against arbitrary policies.
+
+For a smaller experiment with $d=10$ and $n=5$, each worker can move in
+a separate plane. In addition to the two closed designs, we consider an
+open circular arc of angle $3\pi/2$ with step length $r$ and an arc
+shortened to allow a straight return within the same horizon. All
+positions along the return contribute observations.
+\Cref{tab:geometry} shows both the trace criterion and mean error. An
+excursion spends four legs on each axis, leaving little room to move
+away from the seed. A ring covers both axes at once. The open arc has
+the lowest error here, but leaves the worker almost five steps away.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Path & $s_1$ & $\sqrt{\tr(S^{-1})}$ & Mean error (SE) & Endpoint norm\\
+\midrule
+Excursion & .120 & 9.129 & 11.834 (.033) & 0\\
+Ring      & .525 & 3.736 & 4.773 (.015) & 0\\
+Short arc with return & .444 & 3.862 & 4.924 (.016) & 0\\
+Open arc  & .560 & 2.803 & 3.540 (.012) & .482\\
+\bottomrule
+\end{tabular}
+\caption{Designs at $d=10$, $n=5$, $T=16$, $r=0.1$. Errors are
+$\|\widehat G-G\|/\sigma$ under additive Gaussian noise. Parentheses
+give Monte Carlo standard errors over 2,000 draws.}
+\label{tab:geometry}
+\end{table}
+
+\subsection{Identification and deployment on the same quadratic}
+
+We next run the entire procedure with $f=g$, using the same $d,n,r$
+as in \cref{tab:geometry}. The Hessian eigenvalues are geometrically
+spaced from $\lambda=1$ to $L\in\{9,16,64,256\}$. The seed is $r$
+from the solution along the weakest direction, as in the scalar
+comparison of \cref{sec:deploy}. Each trial generates all noisy gradients
+with $\sigma=0.03$, fits \eqref{eq:fit} and deploys the unregularised
+estimate by \eqref{eq:step} to a Euclidean tolerance of $10^{-5}$.
+We count all exploration rounds and up to 5,000 deployment updates.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&&&\multicolumn{4}{c}{Mean total rounds by $L$}\\
+\cmidrule(l){4-7}
+Path & $T$ & Accurate fits & 9 & 16 & 64 & 256\\
+\midrule
+Scalar & 0 & --- & 79 & 143 & 585 & 2354\\
+Excursion & 8 & 0 & 81.67 & 40.90 & 19.67 & 19.05\\
+Ring & 8 & 1 & 18.32 & 18.10 & 17.72 & 17.50\\
+Excursion & 16 & 2 & 26.29 & 26.10 & 25.76 & 25.58\\
+Ring & 16 & 500 & 25.16 & 25.12 & 25.03 & 25.00\\
+Excursion & 32 & 500 & 41.12 & 41.07 & 41.00 & 40.97\\
+Ring & 32 & 500 & 40.99 & 40.99 & 40.99 & 40.99\\
+\bottomrule
+\end{tabular}
+\caption{Closed paths on quadratics. Accurate fits count trials with
+$\|\widehat G-H\|\le1/4$ out of 500 per cell. Shared additive noise
+makes this count identical across the four spectra. The eight-round
+excursion misses the optimisation target in six trials at $L=9$ and
+two at $L=16$. All other trials reach it.}
+\label{tab:quad}
+\end{table}
+
+At $T=8$, the ring meets the matrix tolerance in only one of 500
+trials but reaches the optimisation target in every trial for all four
+spectra (\cref{tab:quad}). At $T=16$, it meets the matrix tolerance
+every time and costs more total rounds. The sufficient condition in
+\cref{thm:deploy} can be conservative for a particular starting
+direction. Conversely, rare failures inflate the capped means for
+the eight-round excursion. The comparison is deliberately favourable
+to preconditioning because the scalar update starts in the slowest
+direction. Even here, at $L=9$ the 16-round ring uses about 89
+gradient calls versus 79 for the scalar update.
+
+\subsection{A quadratic with position-dependent noise}
+
+A quadratic objective need not give additive gradient noise. On a fixed
+eight-dimensional ridge regression problem constructed from handwritten
+digits \citep{digits1998}, each query draws 32 examples with replacement.
+Sixteen workers visit $\pm tr e_j$ at round $t$ with $r=0.1$. A sampled
+gradient has random slope as well as random intercept. On these paired
+rays, writing $Q_k=\sum_{t=1}^Tt^k$, direct calculation gives
+\[
+ \E\|\widehat G-H\|_F^2
+ =\frac{C_1}{r^2 Q_2}+ C_2\frac{Q_4}{Q_2^2}
+\]
+with positive data-dependent constants. The first term decays as
+$T^{-3}$ and the second as $T^{-1}$. Across 17 horizons, empirical
+mean squared Frobenius errors were within $2\%$ of this formula.
+
+Pooling at $T=16$ reduced mean operator error from $0.117$ for the last
+round alone to $0.045$. Over horizons 64 through 256 the fitted log--log
+slope for pooled mean operator error was $-0.57$ for minibatches and
+$-1.49$ for additive Gaussian noise. Freezing the slope at the true
+Hessian while retaining sampled intercepts gave $-1.50$. These
+descriptive slopes concern a different norm from the exact calculation.
+We emphasise error magnitudes because a scalar estimate using only the
+feature normalisation already meets tolerance $\lambda/4$ on this
+instance.
+
+\subsection{Does a more accurate fit save optimisation rounds?}
+
+We minimise a regularised logistic objective on 16,384 fixed examples
+from Covertype \citep{blackard1999covertype}. Nine principal components
+and an intercept give $d=10$. A cold seed is at zero, $1.078$ from the
+solution. A warm seed is $0.01$ from it in a fixed direction. After
+exploration with independent minibatches, one predetermined worker
+deploys the metric from its own endpoint using full gradients and
+\eqref{eq:step}. We clip the eigenvalues of the estimate to the known
+curvature interval and shrink it by $10\%$ towards its upper endpoint
+times the identity. The logistic Hessian varies with position, and
+this regularisation changes the metric. This study tests the cost
+accounting of \cref{thm:deploy} outside its quadratic assumptions.
+
+The target is a $10^4$-fold reduction in distance from the original seed
+to the solution, measured in the norm of the Hessian at the solution.
+The cap is 200 rounds including exploration. Following a grid study we
+selected the setting of \cref{tab:geometry} with minibatch size 128
+for 200 new paired replicates per start. We subsequently evaluated the
+excursion on the same replicate identifiers. All paths use common
+rotations and minibatch indices within a replicate. The comparisons are
+exploratory and conditional on one sample and two starting points.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Cold seed}&\multicolumn{3}{c}{Warm seed}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Policy & Error & Rounds & Hits & Error & Rounds & Hits\\
+\midrule
+Fixed scalar & --- & 106 & 1/1 & --- & 119 & 1/1\\
+Fixed diagonal & --- & 56 & 1/1 & --- & 57 & 1/1\\
+Solution Hessian & --- & 16 & 1/1 & --- & 9 & 1/1\\
+\midrule
+Excursion & .726 & 143.12 & 117/200 & .579 & 130.12 & 109/200\\
+Ring & .334 & 78.80 & 200/200 & .240 & 48.24 & 200/200\\
+Short arc with return & .351 & 80.38 & 200/200 & .249 & 49.54 & 200/200\\
+Open arc & .314 & 73.78 & 200/200 & .199 & 71.00 & 200/200\\
+Same fit, paid return & .314 & 78.52 & 200/200 & .199 & 57.41 & 200/200\\
+\bottomrule
+\end{tabular}
+\caption{Covertype at $n=5$, $T=16$ and $r=0.1$. Error is mean
+operator error at the seed before regularisation. Mean total rounds
+include 200 for every failure. The first three policies skip exploration.
+The solution Hessian is a privileged reference. The last row adds five
+moves to the full arc without changing its fitted metric.}
+\label{tab:deployment}
+\end{table}
+
+\paragraph{Holding the fit fixed.}
+The open arc ends $0.482$ from the seed. We reuse exactly its fitted
+matrix, spend five rounds walking back without additional observations
+and start deployment there. Including those five rounds, the change in
+total rounds is $+4.75$ from the cold seed and $-13.59$ from the warm
+seed. Pointwise paired $95\%$ Monte Carlo intervals are $[3.96,5.53]$
+and $[-14.59,-12.58]$, respectively. These intervals quantify variation
+across random rotations and batches. They exclude uncertainty due to
+dataset choice and selection of the grid setting.
+
+\paragraph{Changing the path.}
+The open arc estimates seed curvature more accurately than the ring at
+both starts (\cref{tab:deployment}). From the warm seed it nevertheless
+costs $22.76$ more rounds on average. Excursions and rings both return to
+the seed and attain the optimal order in the Gaussian model. In this
+short experiment the excursion has the largest estimation errors and
+misses the target in over $40\%$ of trials at either start.
+
+\paragraph{Which resource is scarce?}
+The fixed diagonal, available from preprocessing, beats every exploration
+policy in mean rounds from the cold seed. From the warm seed the ring
+takes $48.24$ rounds versus $57$ for the diagonal. It uses $112.24$
+gradient calls versus $57$, but only $32.87$ equivalent data passes
+versus $57$. Parallel rounds, calls and sample evaluations therefore
+lead to different comparisons. These measurements do not include
+preprocessing, matrix factorisation or communication time.

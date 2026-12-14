@@ -1,6 +1,6 @@
 # Bounded exploration experiments
 
-This directory accompanies the [empirical supplement](../preprint/ExplorationSupplement.pdf). The first experiment isolates a noise mechanism on a fixed quadratic. The second measures the number of rounds and sample evaluations on a nonquadratic empirical objective.
+This directory accompanies the [paper](../preprint/MinimaxHessianEstimation.pdf) and [Online Appendix 1](../preprint/OnlineAppendix1.pdf). The three figure PDFs are regenerated from the corresponding Python scripts below.
 
 ## Reproduction
 
@@ -8,6 +8,11 @@ Run the following commands from the repository root with Python 3.10. The refere
 
 ```sh
 python -m pip install -r experiments/requirements.txt
+python experiments/gaussian.py --out replay/gaussian
+python experiments/quadratic.py --out replay/quadratic
+python experiments/excursions.py --out replay/excursions
+python experiments/check_tables.py --closed replay/excursions --out replay/combined.csv
+
 python experiments/digits/check_ridge.py --out replay/rays
 python experiments/digits/few_agents.py --out replay/paths
 python experiments/digits/rotate.py --out replay/rotations
@@ -21,6 +26,14 @@ python experiments/r6/test_protocol.py -v
 ```
 
 For a small Covertype check run `python experiments/r6/run.py --workers 2 --smoke --out replay/smoke`. The report needs both complete R6 runs. To regenerate the R6 figure and tables directly from the stored trials, run `python experiments/r6/report.py --out replay/from_archive`. The digits figure reads the archived `digits/reference` and `digits/checks` CSVs. The audit recomputes all 66 original minibatch design cells and compares them with the archived reference. Numerical libraries may change the last few digits.
+
+## Theory and deployment checks
+
+- [Gaussian grid](closed/grid.csv) and [geometry](closed/geometry.csv) regenerate with `gaussian.py`. The program verifies feasibility and scatter for balanced excursions, checks regression covariances on 5,000 independent draws and evaluates the exact Gaussian error law on 2,000 draws per setting. Its figure is `paths.pdf`. The two reference curves use the measured 90% threshold at 24 workers to set their common scale.
+- [Quadratic trials](closed/quadratic.csv) and [summaries](closed/quadratic_summary.csv) use the actual symmetric fit and trust-region update on 32 cells with 500 trials each. The matrix criterion and the deployment target are separate fields. Failures contribute 5,000 updates. No failure is omitted. The program checks the theoretical deployment bound for successful matrix estimates. Identifiers pair the same Gaussian draws within a horizon. The diagonal quadratic has a fixed weakest starting direction.
+- [Closed excursions on Covertype](closed/excursions.csv) add 400 observations at the previously selected setting. The program reuses the R6 generator, sample hash, QR rotations, replicate identifiers and cost convention. The data were generated after examining the original paired comparison. [Combined summary](closed/combined.csv) includes every method and deterministic control at this setting.
+- To check the Covertype tables without downloading data or running the optimiser, use `python experiments/check_tables.py --out combined_check.csv` with a fresh destination. The program validates pairing and accounting in the archived grid, follow-up and excursion trials. It reports the paid-return contrast and its pointwise paired interval. With fresh outputs, pass both `--base replay/r6` and `--closed replay/excursions` after running the R6 commands.
+- The original R6 figure and summaries use the original grid and four follow-up policies. The two extra excursion cells are tabulated separately in the combined file. The scripts write new files only. Figure files for rebuilding the PDFs are `paths.pdf`, `digits_diagnostic.pdf` and `r6_budget.pdf`.
 
 ## Handwritten digits
 
@@ -40,7 +53,6 @@ We use [Blackard, Covertype (1998)](https://doi.org/10.24432/C50K5N) ([CC BY 4.0
 | [paired.csv](r6/results/followup/paired.csv) | 200 fresh replicates at each start for each of four policies, after selecting a grid cell |
 | [summary.csv](r6/results/summary.csv) | Means including failures, success counts, sample costs, median excess objective and errors |
 | [paired_effects.csv](r6/results/paired_effects.csv) | Within-replicate contrasts and pointwise 95% Student intervals |
-| [r2_local_runs.csv](r2_local_runs.csv) | Existing local R2-prime observations used to correct the earlier table, separate from R6 |
 
 The grid uses replicate IDs 0–39. The follow-up uses 10000–10199. Each seed combines the master seed, population, horizon and replicate. Rotations and data draws are shared across methods for each paired comparison. Results are conditional on one objective and starting direction. The nominal intervals describe Monte Carlo variation, with no correction for choosing a setting after the grid. The grid and follow-up are summarised separately. The same draws recur across some settings, so pooling all rows as independent replicates would be inappropriate.
 

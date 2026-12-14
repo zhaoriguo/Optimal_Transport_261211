@@ -1,20 +1,35 @@
-# Minimax Limits of Self-Improvement under Imperfect Verification and Bounded Exploration
+# Minimax Hessian Estimation under Transport Constraints
 
 Zhaori Guo and Gennaro Auricchio
 
-[Manuscript PDF](preprint/MinimaxLimits.pdf) · [Empirical supplement PDF](preprint/ExplorationSupplement.pdf) · [Experiment code and data tables](experiments/README.md)
+[Manuscript](preprint/MinimaxHessianEstimation.pdf) · [Online Appendix 1](preprint/OnlineAppendix1.pdf) · [Replication guide](experiments/README.md)
 
-The manuscript studies the verification ceiling, learning a metric from gradients, and the cost of bounded exploration. Section 11 reports the digits noise diagnostic and Covertype R6. The empirical supplement gives the exact risk calculation for paired rays, the endpoint controls and the full R6 protocol.
+## Question
+
+How many sequential rounds of parallel noisy gradients are required to estimate a full Hessian when positions must be reached by moving a population? The lower bound applies to adaptive policies under a total squared Wasserstein movement budget. A fixed design meets the same order with individual step limits and closed paths.
+
+## Reading guide
+
+| Section | Result | Source |
+|---|---|---|
+| 3 | Observation model, transport budgets and minimax round complexity | [Model](sec/setup.tex) |
+| 4 | Symmetric regression, exact Gaussian law and fixed-design minimax risk | [Estimation](sec/fixed.tex) |
+| 5 | Balanced excursions and the ring spectrum | [Designs](sec/design.tex) |
+| 6 | Occupation measures, posterior lower bound and fixed-horizon risk | [Lower bound](sec/lower.tex) |
+| 7 | Frozen preconditioning, return cost and evaluator discrepancy | [Deployment](sec/deploy.tex) |
+| 8 | Gaussian, quadratic, handwritten digits and Covertype comparisons | [Experiments](sec/experiments.tex) |
+
+The minimax target is full-matrix identification. The deployment bound applies to a specified two-stage procedure. Its second stage uses full gradients after the metric has been frozen. The empirical objectives test noisy estimation and cost accounting on fixed populations.
 
 ## Build
 
-The manuscript and supplement are independent LaTeX documents. Run from this directory with the included JMLR style and BibTeX.
+The manuscript and online appendix compile independently from the repository root with the included JMLR style. Their figures are bundled. The main document contains the proofs.
 
 ```sh
-latexmk -pdf main.tex
-latexmk -pdf supplement.tex
+tectonic main.tex
+tectonic supplement.tex
 ```
 
-Alternatively, run `tectonic main.tex` and `tectonic supplement.tex`. The PDFs under `preprint/` are compiled snapshots. In Overleaf, choose `main.tex` for the paper or `supplement.tex` for the companion document.
+Alternatively run pdfLaTeX, BibTeX, and two more pdfLaTeX passes on main, and two pdfLaTeX passes on supplement. Author disclosures must be confirmed before submission.
 
-The [reproduction guide](experiments/README.md) covers the two additional studies. No raw data or local caches are distributed.
+The preceding broad manuscript and experimental supplement are preserved at commit `33a23b124fa67420cceba58ab36acbab8e96132a`.

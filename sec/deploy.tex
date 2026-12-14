@@ -1,0 +1,162 @@
+\section{Using the estimate after exploration}\label{sec:deploy}
+
+The previous sections stop when a matrix is returned. To use it, we
+must also specify where optimisation starts and which gradients become
+available. We analyse a two-stage procedure with a fixed metric.
+During exploration it uses only \eqref{eq:obs}. After the fit is frozen,
+a designated worker can evaluate one exact gradient of $g$ per update.
+The latter access models a switch from inexpensive probes to full
+gradients. It cannot be used to revise the fitted Hessian in this
+procedure.
+
+\paragraph{A complete policy.}
+For $a=\lambda/4$, $\beta\le\lambda/8$ and known noise scale $\sigma$,
+the following choices give a procedure with no unknown matrix in its
+inputs.
+\begin{enumerate}
+\item Set $k=\lceil d/n\rceil$. Choose the least positive $h$ for
+which the smallest scatter eigenvalue in \eqref{eq:scatter} is at least
+$32\sigma^2(d\log9+\log20)/a^2$. Send each worker through its $k$
+assigned excursions and collect the $4nkh$ gradients.
+\item Solve \eqref{eq:fit} once and set $A=\widehat G$. All workers
+are now at the seed. Designate one to continue.
+\item Freeze $A$ and apply the constrained update below for a given
+deployment budget. Each update costs one full gradient and one move.
+\end{enumerate}
+The net bound in the first step is conservative. For a specified
+horizon, the exact law in \cref{lem:law} also permits a numerical
+comparison of candidate paths before collecting any gradients. The
+experiments use prescribed horizons and measure the resulting errors.
+
+\subsection{A constrained update and its cost}
+
+Let $\xh=-G^{-1}b$ be the evaluator minimiser and put
+$\lambda_g=\lambda-\beta$, $L_g=L+\beta$,
+$\kappa_g=L_g/\lambda_g$. We now assume
+\begin{equation}\label{eq:bias}
+ \|\nabla(g-f)(\xh)\|\le\delta .
+\end{equation}
+This local condition bounds the error in the location of the solution.
+It allows two different constant Hessians on all of $\R^d$, for which
+a uniform bound on the gradient discrepancy would be impossible.
+All lower-bound instances with $f=g$ satisfy \eqref{eq:bias}.
+
+Choose $a=\lambda/4$ and $\beta\le\lambda/8$. From an exploration
+endpoint $z$, optionally take $s$ rounds towards the seed without
+queries, stopping there if reached. Let $x_0$ denote the resulting
+point. For the frozen estimate $A$ use $P=3A/2$ and update by
+\begin{equation}\label{eq:step}
+ x_{j+1}=x_j+u_j,\qquad
+ u_j=\argmin_{\|u\|\le r}
+ \left\{\nabla g(x_j)^\top u+\tfrac12 u^\top P u\right\}.
+\end{equation}
+If the estimate is not positive definite, use $P=L_g I$ as a fallback.
+This case cannot occur on the success event. For positive definite
+$P$, the step equals $-(P+\theta I)^{-1}\nabla g(x_j)$ with
+$\theta=0$ if feasible. Otherwise choose the unique $\theta>0$ giving
+norm $r$, for example by scalar bisection. The trust region enforces
+the same individual limit as exploration.
+
+Write $D=\|\xh\|$ for the distance from the seed to the evaluator
+minimiser, $R=\|z\|$, and $[q]_+=\max(q,0)$. Define
+\[
+ V(x)=\sqrt{\frac{2(g(x)-g(\xh))}{\lambda_g}},\quad
+ c_0=\frac{15}{7},\qquad
+ K(v,\varepsilon)=
+ \left\lceil\frac{2[v-c_0r]_+}{r}\right\rceil+
+ \left\lceil\frac{2[\log(c_0 r/\varepsilon)]_+}{\log(15/8)}\right\rceil .
+\]
+
+\begin{theorem}[Cost from the actual endpoint]\label{thm:deploy}
+On $\|A-H\|\le\lambda/4$, for every $\varepsilon>0$ the procedure
+reaches $\|x_j-\xs\|\le\varepsilon+\delta/\lambda$ within
+\begin{equation}\label{eq:total}
+ T+s+K(V(x_0),\varepsilon)\quad\text{rounds},\qquad
+ V(x_0)\le\sqrt{\kappa_g}\big(D+[R-sr]_+\big).
+\end{equation}
+In particular the closed design of \cref{prop:triangle} with the
+horizon in the upper-bound proof and $s=0$ has this guarantee with
+probability at least $0.9$ and $R=0$.
+\end{theorem}
+
+\begin{proof}
+The event implies $3H/4\preceq A\preceq5H/4$, and
+$7H/8\preceq G\preceq9H/8$. Thus
+$G\preceq P\preceq c_0 G$. The quadratic model in \eqref{eq:step}
+majorises the true change of $g$. At $x\ne\xh$, compare its minimiser
+with the feasible step $-t(x-\xh)$, where
+$t=\min\{1/c_0,r/\|x-\xh\|\}$. Writing $x^+$ for the next point,
+\[
+ V(x^+)^2\le(1-2t+c_0t^2)V(x)^2\le(1-t)V(x)^2 .
+\]
+The result also holds trivially at the minimiser. As
+$\|x-\xh\|\le V(x)$, for $V(x)>c_0r$ we have $t\ge r/V(x)$.
+The inequality $\sqrt{1-t}\le1-t/2$ gives a decrease of at least
+$r/2$ in $V$. Once $V(x)\le c_0r$, each update multiplies $V^2$ by at
+most $8/15$. These two estimates give $K$. The return walk gives
+$\|x_0\|=[R-sr]_+$, proving the initial bound. Finally,
+$\|H(\xh-\xs)\|=\|\nabla f(\xh)\|\le\delta$ by \eqref{eq:bias}.
+\end{proof}
+
+\paragraph{Choosing the precision.}
+The constant $3/2$ in \eqref{eq:step} is convenient when one only
+knows $\beta\le\lambda/8$ and $a=\lambda/4$. If tighter bounds are
+available, choose
+\[
+ P=\frac{\lambda+\beta}{\lambda-a}A,\qquad
+ c(a,\beta)=\frac{(\lambda+\beta)(\lambda+a)}
+                  {(\lambda-a)(\lambda-\beta)} .
+\]
+For $0<a<\lambda$, on $\|A-H\|\le a$, we have
+$(1-a/\lambda)H\preceq A\preceq(1+a/\lambda)H$ and the analogous
+inequalities for $G$ with $\beta$ in place of $a$. Thus
+$G\preceq P\preceq c(a,\beta)G$. The same proof replaces $c_0$
+by $c(a,\beta)$ and $15/8$ by $c(a,\beta)/(c(a,\beta)-1)$ in $K$.
+For such an $a$ satisfying \cref{thm:rounds}, this gives
+an explicit deployment bound to add to the exploration horizon. A
+smaller $a$ improves the local contraction but costs order $a^{-2/3}$
+rounds in the noise-limited regime.
+
+\paragraph{When can the fit pay for itself?}
+For a concrete comparison take $f=g$, $L\ge9\lambda$, and a seed at
+distance $0<D\le r$ along a $\lambda$-eigenvector. The fixed scalar
+update $P=LI$ takes exactly
+\[
+ K_{\rm scalar}=
+ \left\lceil\frac{\log(D/\varepsilon)}
+ {-\log(1-\lambda/L)}\right\rceil
+ \qquad (0<\varepsilon<D)
+\]
+updates, since the radius never binds. Here $V(0)=D$ when
+$\beta=0$. A sufficient condition for the closed policy to use fewer
+rounds on its success event is
+$T+K(D,\varepsilon)<K_{\rm scalar}$. This compares with the specified
+scalar step. Access to a good diagonal scaling or the ability to learn
+during full-gradient updates changes the comparison. In addition,
+every method with individual steps of length at most $r$ needs at least
+$[\|x_0-\xh\|-\varepsilon]_+/r$ moves to reach the evaluator target.
+A better metric cannot remove this travel time.
+
+\subsection{A distinct limit from the evaluator}
+
+\begin{proposition}[Location ambiguity]\label{prop:floor}
+For any procedure observing only the evaluator, even with unlimited
+exact gradients, the worst-case expected distance to $\xs$ under
+\eqref{eq:bias} is at least $\delta/\lambda$. Returning $\xh$ attains
+this bound if the evaluator minimiser is available.
+\end{proposition}
+\begin{proof}
+Fix a unit vector $v$ and take $g(x)=\lambda\|x\|^2/2$. The two targets
+$f_\pm(x)=\lambda\|x\mp(\delta/\lambda)v\|^2/2$ satisfy all assumptions
+with $B=0$ and yield the same evaluator observations. The sum of the
+distances of any output to their minimisers is at least
+$2\delta/\lambda$. Take expectations. The upper bound follows from the
+last step in the proof of \cref{thm:deploy}.
+\end{proof}
+
+The two discrepancies have different operational meanings. The
+curvature error $\beta$ limits identification of $H$ from $G$, even if
+the minimisers coincide. The location error $\delta$ can remain when
+the two Hessians are identical. A target of optimising $g$ alone would
+instead call for estimating $G$ directly and would incur neither
+ambiguity in that target.

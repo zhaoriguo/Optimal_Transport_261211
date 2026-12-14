@@ -98,20 +98,20 @@ def summarise(grid, fresh, N, out):
 
 
 def plot(grid, out):
-    plt.rcParams.update({"font.size":10, "font.family":"DejaVu Sans", "pdf.fonttype":42,
+    plt.rcParams.update({"font.size":9.2, "font.family":"DejaVu Sans", "pdf.fonttype":42,
                          "axes.spines.top":False, "axes.spines.right":False,
                          "axes.edgecolor":"#81909C","axes.titlecolor":"#142b43",
                          "text.color":"#142b43", "axes.labelcolor":"#223951",
                          "xtick.color":"#405265","ytick.color":"#405265"})
-    fig, axes = plt.subplots(2,2,figsize=(9.8,6.35),sharex=True,sharey="row")
-    fig.subplots_adjust(left=.09,bottom=.12,right=.98,top=.845,wspace=.105,hspace=.17)
+    fig, axes = plt.subplots(2,2,figsize=(5.9,4.05),sharex=True,sharey="row")
+    fig.subplots_adjust(left=.132,bottom=.16,right=.98,top=.821,wspace=.125,hspace=.22)
     methods = [("arc","Open arc","#00679A","o","-"),("ring","Ring","#BB4E1E","s","-"),
                ("arc_return","Arc + return","#167361","^","--")]
     horizons = [4,8,16,32,64]
     for j, s in enumerate(["cold","warm"]):
         a, z = axes[:,j]
         a.set_title(["(a)  Cold start","(b)  Warm start"][j], loc="left", pad=8,
-                    fontsize=12,weight="bold")
+                    fontsize=10,weight="bold")
         for ax in [a,z]:
             ax.set_axisbelow(True)
             ax.set_xscale("log",base=2)
@@ -132,12 +132,12 @@ def plot(grid, out):
         z.set(ylim=(-.055,1.07),yticks=[0,.25,.5,.75,1.])
         z.set_yticklabels(["0","25","50","75","100"])
         z.set_xlabel("Exploration rounds $T$")
-    axes[0,0].set_ylabel("Mean total rounds (capped)")
+    axes[0,0].set_ylabel("Capped rounds")
     axes[1,0].set_ylabel("Reached target (%)")
     handles, labels = axes[0,0].get_legend_handles_labels()
     handles += [Line2D([0],[0],lw=1.3,color="#4a5664",ls=ls) for ls in [":","-."]]
-    fig.legend(handles, labels+["Fixed","Diagonal"],loc="upper center",bbox_to_anchor=(.53,.993),
-               ncol=5,frameon=False,fontsize=10,handlelength=2.3,columnspacing=2)
+    fig.legend(handles, labels+["Fixed","Diagonal"],loc="upper center",bbox_to_anchor=(.50,.995),
+               ncol=5,frameon=False,fontsize=9,handlelength=1.55,columnspacing=.95,handletextpad=.38)
     fig.savefig(out/"r6_budget.pdf",metadata={"CreationDate":None})
     plt.close(fig)
 
