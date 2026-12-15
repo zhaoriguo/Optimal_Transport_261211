@@ -1,10 +1,12 @@
 \section{How the update rule changes the rate}\label{sec:geometry}
 
 Above the verification floor, the improver decides how fast the
-evaluator optimum is reached. This section isolates what a better rule
-buys once it is available; \cref{sec:model,sec:transfer} charge for
-acquiring it. Fix a twice differentiable, strongly convex $g$ with
-minimiser $\xh$.
+evaluator optimum is reached. Fix a twice differentiable, strongly
+convex evaluator $g$ with
+minimiser $\xh$. Changing the metric can speed up convergence to
+$\xh$. It also changes how fast a population of workers loses the
+spread needed to learn curvature. Both effects depend on the same
+contraction factor.
 
 \subsection{Matching the work in an implicit step}
 
@@ -49,10 +51,11 @@ The distance after $k$ steps is $D_0(1+\lambda/L)^{-k}$ and
 $\log(1+\lambda/L)\le\lambda/L$.
 \end{proof}
 
-Geometry thus changes the convergence time by the factor $L/\lambda$
-without changing the point approached. If
-$\|\nabla(g-f)(\xh)\|\le\delta$, that point stays within
-$\delta/\lambda$ of $\xs$, since $\|H(\xh-\xs)\|=\|\nabla(g-f)(\xh)\|$.
+A suitable metric replaces the linear dependence on $L/\lambda$
+in the scalar example by a logarithmic dependence in
+\eqref{eq:proxrate}. All metrics lead to the same $\xh$.
+If $\|\nabla(g-f)(\xh)\|\le\delta$, then
+$\|H(\xh-\xs)\|\le\delta$ and $\|\xh-\xs\|\le\delta/\lambda$.
 A better rule accelerates convergence to the verifier optimum and
 leaves the floor of \cref{thm:verify} where it is.
 
@@ -90,12 +93,10 @@ factor is exactly
  \rho_G(D)=\|I-G^{1/2}DG^{1/2}\| .
 \end{equation}
 The norm is attained on an eigenvector if $D$ is symmetric.
-This quantity will be our measure of the quality of an improver.
-It is invariant under orthogonal changes of coordinates. A reduction
-of $\rho_G$ is a statement about all local tasks with this curvature.
-A single trajectory confined to a few directions tests only part of it;
-\cref{sec:transfer} shows that a guarantee for all nearby tasks tests
-all of it.
+This quantity is our measure of the quality of an improver. It is
+invariant under orthogonal changes of coordinates. It measures the worst one-step factor over directions
+for the unshortened linear rule. \Cref{sec:transfer} connects this
+score to a multi-step requirement on a trained response.
 
 \subsection{Why improving solutions can make future updates harder}
 
@@ -120,14 +121,18 @@ fixed design. In the affine-gradient model with an unknown intercept,
 one point repeated arbitrarily many times cannot distinguish changes
 in slope offset by a change in intercept. More generally, if the
 positions lie in an affine hyperplane, a curvature perturbation
-normal to that hyperplane is invisible. A nearly collapsed population
-has a quantitative version of this obstruction, proved in
-\cref{thm:fixed}. The obstruction concerns the current batch:
-retaining the sufficient statistics of earlier, spread-out positions
-avoids it when the curvature is stable, and \cref{sec:blocks} pools
-such blocks.
-
-Improving solutions and improving the rule therefore pull in opposite
-directions: a population that minimises the current loss contracts the
-spread that reveals curvature. \Cref{sec:model} prices the alternative,
-generating that spread from a common seed under the transport budget.
+normal to that hyperplane is invisible. For a quantitative version, let $S=n\Sigma_t$ be the scatter
+of the current batch. When $S$ has full rank, Cauchy--Schwarz gives
+$\tr(S^{-1})\ge d^2/\tr S$. Thus \eqref{eq:collapse} implies
+\[
+ \sigma\sqrt{\tr(S^{-1})}\ \ge\
+ \frac{\sigma d\,q^{-t}}{\sqrt{n\kappa(A)\tr\Sigma_0}} .
+\]
+This is the noise scale in the fixed-design risk of \cref{thm:fixed},
+up to saturation at the width of the parameter class. Faster convergence
+raises this lower bound for the current batch. When curvature is stable,
+the learner can retain the scatter from earlier probes
+(\cref{sec:blocks}). Improving solutions and improving the rule
+therefore pull in opposite directions. We next ask how quickly workers
+starting together
+can generate that scatter.

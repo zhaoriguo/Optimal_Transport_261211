@@ -19,12 +19,18 @@ dimension is $g(x)=\lambda x^2/2$, and the true loss is either
 $g(x)+\delta x$ or $g(x)-\delta x$. Every gradient observed at every
 position, chosen by any rule at any depth of recursion, has the same
 law in the two worlds, yet the two true minimisers are $2\delta/\lambda$
-apart. No improver can remove this ambiguity. The second question
-concerns exploration. Once the evaluator is fixed, its curvature is
-learnable, but only from gradients at positions the system has actually
-visited, and visiting positions takes time. An improver is genuinely
-better only if it helps on tasks it was not trained on, and this requires
-curvature information in every direction.
+apart. No improver can remove this ambiguity.
+
+The second question concerns exploration. Consider a quadratic with curvatures $\lambda$
+and $4\lambda$ along orthogonal directions. Gradient descent with step
+size $1/\lambda$ eliminates an error in the first direction and triples
+one in the second. Changing the second curvature to $\lambda$ would
+leave the first trajectory and all its gradients unchanged, yet the same
+rule would then solve both tasks in one step. A solved task certifies
+the rule only in the directions it visited. An improver is genuinely
+better only if it helps on tasks it was not trained on, which requires
+curvature information in every direction, and that information comes
+only from gradients at positions the system has actually visited.
 
 \paragraph{One model for both limits.}
 We study these questions in RSI-OT, a model of recursive self-improvement
@@ -153,7 +159,8 @@ fixed verifier, continued revision brings the improver more than $30$ times clos
 to the verifier optimum than freezing its first version, while the
 distance to the full-data optimum stays near the gap between the two
 optima and changes by less than $0.01$, in opposite directions for the
-two verifier sizes, as the verification floor predicts. Diagnostics in \cref{sec:experiments} measure the
+two verifier sizes, as the verification floor predicts; a paired
+decomposition of the squared distance explains the sign. Diagnostics in \cref{sec:experiments} measure the
 separate effects of path geometry, gradient noise and the endpoint of
 exploration.
 

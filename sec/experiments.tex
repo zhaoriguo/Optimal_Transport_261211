@@ -1,12 +1,11 @@
 \section{Exploration and deployment diagnostics}\label{sec:experiments}
 
 This section tests the exploration price of \cref{sec:model} and the
-deployment accounting of \cref{sec:deploy}: how the closed designs of
-\cref{sec:design} compare at finite horizons, whether accurate recovery
-predicts fast deployment, how the noise model changes the rate, and
-what returning to the seed costs.
-Online Appendix~1 gives the full protocols, the second-moment
-calculation for minibatches and additional controls.
+deployment accounting of \cref{sec:deploy}. We vary where workers
+probe, how noisy their gradients are and where deployment starts, and
+record in the same run the error of the curvature estimate, the cost of
+reaching a solution and the work performed by the population. Online Appendix~1 gives
+the protocols and the second-moment calculation for minibatches.
 
 \subsection{The Gaussian model and finite-horizon constants}
 
@@ -32,10 +31,10 @@ of $d$, so excursions have isotropic scatter.
 In \cref{fig:paths}, the first successful horizon falls from 1,344 to
 56 rounds as $n$ rises from 1 to 24, then to 24 rounds at $n=384$.
 The reference curves are proportional to $U^{2/3}$ and $(Um)^{2/3}$.
-Both regimes of \cref{thm:rounds} are visible: from $n=1$ to $n=24$ the
-horizon falls by the factor $24$ predicted by $(Um)^{2/3}\propto n^{-1}$,
-and from $n=24$ to $n=384$ by $2.3$, close to the factor
-$16^{1/3}\approx2.5$ predicted by $U^{2/3}\propto n^{-1/3}$.
+Up to $n=d$, the measured horizon falls by a factor of 24,
+as in the $n^{-1}$ regime of \cref{thm:rounds}. Increasing the
+population another sixteenfold reduces the horizon by a factor of
+$2.3$, close to $16^{1/3}\approx2.5$ in the $n^{-1/3}$ regime.
 
 For a smaller experiment with $d=10$ and $n=5$, each worker can move in
 a separate plane. In addition to the two closed designs, we consider an
@@ -104,12 +103,12 @@ two at $L=16$. All other trials reach it.}
 At $T=8$, the ring meets the matrix tolerance in only one of 500
 trials but reaches the optimisation target in every trial for all four
 spectra (\cref{tab:quad}). At $T=16$, it meets the matrix tolerance
-every time and costs more total rounds. The tolerance in
-\cref{thm:deploy} covers every starting direction, so a coarser fit
-can already succeed from a given seed; rare failures inflate the
-capped means of the eight-round excursion. The scalar update starts in
-its slowest direction, which favours preconditioning in rounds; in
-gradient calls, the 16-round ring at $L=9$ uses about 89 versus 79.
+every time and costs more total rounds. The matrix tolerance in \cref{thm:deploy} covers every starting
+direction. This task starts in a single direction, the slowest for
+the scalar rule. A coarser fit often suffices here, although a few
+failures raise the capped mean for the eight-round excursion.
+At $L=9$ the 16-round ring saves rounds over the scalar rule but
+uses about 89 gradient calls versus 79.
 
 \subsection{A quadratic with position-dependent noise}
 
@@ -132,9 +131,8 @@ round alone to $0.045$. Over horizons 64 through 256 the fitted log--log
 slope for pooled mean operator error was $-0.57$ for minibatches and
 $-1.49$ for additive Gaussian noise. Freezing the slope at the true
 Hessian while retaining sampled intercepts gave $-1.50$, so the slower
-rate comes from the random slopes. A scalar estimate from the feature
-normalisation already meets the tolerance $\lambda/4$ on this instance,
-so this experiment concerns the estimation rate rather than deployment.
+rate comes from the random slopes. We report continuous errors because the scalar estimate from
+feature normalisation already meets the tolerance $\lambda/4$.
 
 \subsection{Does a more accurate fit save optimisation rounds?}
 
@@ -146,9 +144,8 @@ exploration with independent minibatches, one predetermined worker
 deploys the metric from its own endpoint using full gradients and
 \eqref{eq:step}. We clip the eigenvalues of the estimate to the known
 curvature interval and shrink it by $10\%$ towards its upper endpoint
-times the identity. The logistic Hessian varies with position, and
-this regularisation changes the metric. This study tests the cost
-accounting of \cref{thm:deploy} outside its quadratic assumptions.
+times the identity. The Hessian varies with position. We report estimation error at
+the original seed before regularising the metric.
 
 The target is a $10^4$-fold reduction in distance from the original seed
 to the solution, measured in the norm of the Hessian at the solution.
@@ -210,5 +207,5 @@ policy in mean rounds from the cold seed. From the warm seed the ring
 takes $48.24$ rounds versus $57$ for the diagonal. It uses $112.24$
 gradient calls versus $57$, but only $32.87$ equivalent data passes
 versus $57$. Parallel rounds, calls and sample evaluations therefore
-rank the policies differently; preprocessing, factorisation and
-communication time are not charged.
+rank the policies differently. These counts exclude preprocessing,
+factorisation and communication.

@@ -6,23 +6,25 @@ rules crosses (\cref{thm:verify}). Above that floor the improver has a
 measurable quality of its own: a rule improves every nearby task exactly
 when its derivative approximates the inverse curvature
 (\cref{lem:derivative}), and transport-limited exploration fixes the
-price of that approximation (\cref{thm:rule}). Applying the rule to
-itself turns each batch of evidence into a squared residual, so a doubly
-logarithmic number of revisions suffices (\cref{thm:feedback,cor:paid}),
-but the self-application adds no information. Recursion compounds
-evidence; it cannot create it, and it cannot see past the verifier.
+price of that approximation (\cref{thm:rule}). This price applies to a
+learned response even if training never explicitly forms a Hessian.
+Applying the rule to itself turns each batch of evidence into a squared
+residual, so a doubly logarithmic number of revisions suffices
+(\cref{thm:feedback,cor:paid}), but the self-application adds no
+information. Recursion compounds evidence; it cannot create it, and it
+cannot see past the verifier.
 
 \paragraph{What to spend the next round on.}
-The three limits give three diagnoses. If the current rule has a large
-residual on a reliable fit, another self-application pays. If the fit is
-uncertain in a direction that matters, the next round should buy
-observations, through more workers or through paths that spread the
-transport budget over all directions (\cref{sec:design}). If the
-evaluator is already solved accurately and the target remains uncertain,
-only an independent source of verification helps. The certificate of
-\cref{app:certify} bounds the residual from the learner's own data and
-so separates the first two cases; the third requires evidence from
-outside the evaluator.
+The three limits give three diagnoses, each computable from the
+learner's own data. A learner with rule $D$ can compare the residual
+$h_j(D)$ on its fitted model with the uncertainty allowance $a_j\|D\|$
+of \cref{app:certify}. A large fitted residual with a small allowance
+calls for another self-application. When the allowance dominates, the
+next round should buy observations along poorly measured directions,
+through more workers or paths that spread the transport budget
+(\cref{sec:design}). Once the rule solves the evaluator accurately, only
+an independent audit separates targets that further probes leave
+indistinguishable (\cref{eq:tv}).
 
 \paragraph{What the experiments show.}
 Each experiment isolates one of the limits. With the same observations,
@@ -31,23 +33,29 @@ once the evidence suffices, while repeated computation on the first fit
 stalls (\cref{tab:prefix}). On Covertype, revision drives the improver
 to the verifier optimum, and its distance to the full-data optimum
 settles at the gap between the two optima (\cref{tab:interleaved}).
-Under the same transport budget, rings recover curvature more accurately
-than axis excursions and need the fewest total rounds among closed paths
-on both quadratics and logistic regression
+Whether an intermediate iterate is closer to the target depends on how
+its residual aligns with the verifier offset (\cref{eq:alignment}): the
+worst tilt in \cref{cor:latent} aligns the two, while a given data set
+may let them cancel. An evaluator-based certificate therefore says when
+the rule is ready to optimise the evaluator; how accurately to solve it
+for a particular target requires information about the offset. Under
+the same transport budget, rings recover curvature more accurately than
+axis excursions and need the fewest total rounds among closed paths on
+both quadratics and logistic regression
 (\cref{tab:geometry,tab:quad,tab:deployment}).
 
 \paragraph{Open directions.}
-The sharp verification result permits ideal population steps, and the
-training theorem uses a quadratic evaluator with additive Gaussian
-noise. With sampled minibatches the slope of each observed gradient is
-itself random, and the error of the same estimator decays more slowly
-(\cref{sec:experiments}); the minimax rate there depends on whether
-probes may share samples. For nonlinear objectives \cref{app:certify}
-quantifies a local tradeoff between curvature drift and observation
-noise, and a matching adaptive lower bound remains open. The central
-next step for recursive self-improvement is a rule with memory that
-learns during use: it would test directions as tasks arrive, keep only
-the measurements those tasks need, and avoid much of the cost of uniform
-transfer. The separation of training and deployment here supplies the
-benchmark for such a rule, charging every probe, deployment gradient and
-independent audit over a sequence of related tasks.
+The central next step for recursive self-improvement is a rule with
+memory that learns during use. If successive gradients lie in a small
+subspace, only a few directions need to be learned; the question is how
+the total cost grows as new tasks introduce directions outside it. The
+uniform guarantee here is the reference cost of learning all directions
+in advance, and an online comparison would charge every probe,
+deployment gradient and independent audit as tasks arrive. A second
+question is how far to probe. A larger radius improves estimation under
+additive noise, but with sampled minibatches the slope of each gradient
+is itself random and the gain from moving farther diminishes
+(\cref{sec:experiments}), while on nonlinear losses the local bias in
+\eqref{eq:localtrade} grows with the radius. The optimal radius for
+adaptive probes when both effects are present, and a matching adaptive
+lower bound for that tradeoff, remain open.

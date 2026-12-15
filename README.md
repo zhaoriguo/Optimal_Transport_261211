@@ -6,7 +6,9 @@ Zhaori Guo and Gennaro Auricchio
 
 ## Research question
 
-How much exploration does it take to learn a rule that improves every local direction, and how much of that gain can reach a latent task under imperfect verification? In RSI-OT an evolving matrix preconditions solution steps and updates itself using the residuals of a fitted model. We distinguish the cost of gathering new evidence from the cost of applying a known matrix iteration.
+How much exploration does it take to learn a rule that transfers across directions, and how much of the gain reaches the latent target? In RSI-OT the same matrix updates solutions and corrects its own residual. A uniform guarantee across local quadratic tasks requires learning inverse curvature. The feasible paths of the workers determine the cost of that learning.
+
+The paper separates the worst-case uncertainty in a target from the distance observed on a particular data set. On Covertype at round 72, continued revision improved the distance to the verifier optimum in all 60 paired runs at each subset size. It improved the distance to the full-data optimum in 25 of 60 runs with 1,024 verifier rows and 49 of 60 with 8,192. Section 10.3 and Online Appendix 1 give the paired comparison and the squared-distance decomposition.
 
 ## Reading guide
 
@@ -21,7 +23,7 @@ How much exploration does it take to learn a rule that improves every local dire
 | 10–12 | Do the benefits transfer to the target? | [RSI experiments](sec/feedback_experiments.tex), [diagnostics](sec/experiments.tex), [discussion](sec/discussion.tex) |
 | A–B | What spectra are attainable and when is a rule safe to use locally? | [Action spectrum](app/spectrum.tex), [certificates](app/certify.tex) |
 
-The uniform guarantee applies to a frozen, differentiable, memoryless response to the current gradient, with a symmetric derivative at zero. It permits arbitrary training procedures. The interleaved logistic experiment separately considers continued learning and an online BFGS control. The self-application formula is a Newton–Schulz update on a fitted matrix.
+The transfer test uses a fixed function of the current gradient with a symmetric derivative at zero. Training may adapt to all past observations. With a fixed fit, the self-update is a Newton–Schulz iteration. The experiments compare repeated updates, restarts and direct inversion on the same data. The interleaved logistic experiment also includes BFGS, which uses deployment history.
 
 ## Build
 
@@ -32,7 +34,7 @@ tectonic main.tex
 tectonic supplement.tex
 ```
 
-The included PDFs have 50 and 10 pages. The first count includes the proofs in Appendices A and B and the references. The online appendix contains the protocols and additional results. Before submission, the authors should check the new proofs and claims, confirm author details, funding and conflicts, and consult the [JMLR author information](https://www.jmlr.org/author-info.html).
+The manuscript has 50 pages including Appendices A and B and the references. The 10-page online appendix contains the experimental protocols and additional results. The [archived-data checks](experiments/check_rsi.py) reproduce the paired contrasts and verify numerical examples from the analysis.
 
 ## Earlier versions
 

@@ -8,8 +8,8 @@ The empirical measure of $n$ workers assigns mass $1/n$ to each
 parameter vector, counting repeated positions. The latent loss $F(\mu)$
 is the criterion by which an external observer judges the system.
 The system itself has access to an evaluator $\widehat F_t$. Smaller
-values are preferable for both. The distinction matters even if the
-system can optimise the evaluator exactly.
+values are preferable for both. We use \emph{verifier} for the data or procedure that supplies the
+evaluator, for example a fixed subset of labelled examples.
 
 An improver is a rule that turns feedback into a displacement. Denote
 its current parameters by $\theta_j$. The index $j$ counts changes to
@@ -26,16 +26,15 @@ The rule used to collect the next block may depend on $\theta_{j+1}$.
 A fixed improver keeps $\theta$ unchanged. A fitted improver estimates
 it once, then deploys the same rule on subsequent tasks.
 
-We study a specific, stronger form of feedback in \cref{sec:recursive}.
-The same operator used to update a solution also updates the
-parameters of the operator itself. Each new version can change the
-probes used to train its successor. We call this \emph{recursive
-self-improvement} (RSI) within the specified family of operators.
-The functional form of $\mathcal M$ is supplied by the designer, so
-the results quantify recursion within a family of operators. We
-distinguish the number of applications of the rule to
-itself from the number of statistically new observations. Either
-quantity can grow while the other stays fixed.
+In the recursive system of \cref{sec:recursive}, the operator used
+to update a solution also updates its own parameters. Each version
+can then choose the probes that train its successor. We call this
+form of self-application \emph{recursive self-improvement} (RSI).
+The designer specifies the map $\mathcal M$. The observations and
+the current operator determine the sequence of rules it produces. We
+distinguish the number of applications of the rule to itself from the
+number of statistically new observations; either can grow while the
+other stays fixed.
 
 \paragraph{A running example.}
 A learner optimises the population loss of a regularised classifier.
@@ -44,7 +43,7 @@ drawn from that set. At an ordinary step it changes the classifier
 parameters. At a rule update it changes the matrix used to turn a
 gradient into a proposal. It can make the next set of probes along
 the eigenvectors of that matrix. The learner may eventually find
-the validation minimiser with high precision, while the population
+the validation minimiser with high precision while the population
 minimiser remains uncertain. In \cref{sec:interleaved} both minimisers
 are computed for evaluation on nested finite data sets. Only the
 smaller set supplies labels to the update rule.
@@ -66,9 +65,8 @@ kernels have identical transcript laws. By induction, the conditional
 law of the next action agrees whenever the history agrees, and the
 observation kernels then preserve equality in law. This argument
 also applies to a random stopping time that is almost surely finite
-on both instances. It fails if a higher level can query an independent
-ground-truth label, or if the error distribution encodes information
-about the hidden instance beyond the evaluator.
+on both instances. An independent audit changes the observation kernel. We quantify
+its effect in \cref{sec:verification}.
 
 We make three choices of access under this definition, as summarised
 in \cref{tab:protocol}.
@@ -80,8 +78,8 @@ Stage & Information available & Quantity measured\\
 \midrule
 Verification & The entire evaluator may be known. An ideal proximal
 step is allowed. & Worst-case distance to the latent optimum.\\[3pt]
-Rule learning & One noisy vector per worker after each move. No exact
-gradients or Hessian products. & Rounds to learn curvature or a rule
+Rule learning & One noisy gradient per worker after each move, with all past
+responses available. & Rounds to learn curvature or a rule
 that works in every local direction.\\[3pt]
 Deployment & One exact evaluator gradient per update. The previously
 learned rule is frozen in the uniform comparison. & Rounds for a
@@ -94,13 +92,11 @@ gradients are available between learning blocks.}
 \label{tab:protocol}
 \end{table}
 
-An impossibility result for the first row survives restrictions on
-access. A lower bound for the second row need not hold when exact
-gradients are available during learning. For instance, the gradient of
-a quadratic at zero and at the $d$ coordinate vectors identifies the
-matrix exactly in the absence of noise. Reaching those locations may
-still take time. We will explicitly count movements and separate exact
-from noisy calls.
+The distinction between noisy and exact calls affects the price of
+learning. For example, exact gradients of a quadratic at zero and
+the $d$ coordinate vectors identify its Hessian by subtraction.
+With noisy gradients the accuracy also depends on how far apart the
+queries are and how often they are repeated.
 
 \subsection{Three roles of transport}
 
@@ -140,9 +136,3 @@ movement. A relaxation can permit one worker to make a long jump
 while others stay still. In \cref{sec:lower} we use the closeness of
 the resulting occupation measure to a low-dimensional measure to
 control the information available for learning an update rule.
-
-\paragraph{Representation.}
-The measure describes a population whose members share a Euclidean
-parameterisation, and the experiments use actual parameter vectors.
-Programs or prompts enter the same model once a representation,
-feasible transitions and a feedback law are specified for them.
