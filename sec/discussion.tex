@@ -1,49 +1,53 @@
 \section{Discussion}\label{sec:discussion}
 
-The opening example asked what a solved task tells us about its
-solver. A single trajectory tests the directions it visits. A
-requirement over nearby tasks tests every direction of the derivative
-and turns transfer into an inverse-curvature estimation problem.
-This is why the cost in \cref{thm:rule} applies to a learned response
-even if training never explicitly forms a Hessian. The workers' paths determine which directions the gradients
-reveal. The evaluator determines which target locations remain
-compatible with those gradients.
+The results separate what a self-improving system can learn from what
+it cannot. The verifier sets a floor that no revision of solutions or
+rules crosses (\cref{thm:verify}). Above that floor the improver has a
+measurable quality of its own: a rule improves every nearby task exactly
+when its derivative approximates the inverse curvature
+(\cref{lem:derivative}), and transport-limited exploration fixes the
+price of that approximation (\cref{thm:rule}). Applying the rule to
+itself turns each batch of evidence into a squared residual, so a doubly
+logarithmic number of revisions suffices (\cref{thm:feedback,cor:paid}),
+but the self-application adds no information. Recursion compounds
+evidence; it cannot create it, and it cannot see past the verifier.
 
-\paragraph{Where to spend the next round.}
-A learner with a current rule $D$ can compute the residual $h_j(D)$
-on its fitted model and compare it with the uncertainty allowance
-$a_j\|D\|$ in \cref{app:certify}. A large fitted residual and a
-small allowance point to further computation. When the allowance
-dominates, probes along poorly measured directions can sharpen the fit.
-These choices have different consequences even at a fixed observation
-budget. In \cref{tab:prefix}, direct inversion saves more than five
-deployment steps at round 24. By round 136, three ways of using the
-new data agree in step counts, while iterating on the first fit still
-costs nearly five extra steps.
+\paragraph{What to spend the next round on.}
+The three limits give three diagnoses. If the current rule has a large
+residual on a reliable fit, another self-application pays. If the fit is
+uncertain in a direction that matters, the next round should buy
+observations, through more workers or through paths that spread the
+transport budget over all directions (\cref{sec:design}). If the
+evaluator is already solved accurately and the target remains uncertain,
+only an independent source of verification helps. The certificate of
+\cref{app:certify} bounds the residual from the learner's own data and
+so separates the first two cases; the third requires evidence from
+outside the evaluator.
 
-Once the rule solves the evaluator accurately, an independent audit
-can distinguish targets that further probes of the evaluator leave
-indistinguishable (\cref{eq:tv}). The Covertype comparison shows why
-the distinction matters for a fixed target. The worst tilt in
-\cref{cor:latent} aligns the two errors. On a given data set they can
-partly cancel (\cref{eq:alignment}). An evaluator-based certificate
-therefore answers the question of when the rule is ready to optimise
-that evaluator. Deciding how accurately to solve it for a particular
-latent task requires information about the offset as well.
+\paragraph{What the experiments show.}
+Each experiment isolates one of the limits. With the same observations,
+recursive revision, restarting and direct inversion reach the same rule
+once the evidence suffices, while repeated computation on the first fit
+stalls (\cref{tab:prefix}). On Covertype, revision drives the improver
+to the verifier optimum, and its distance to the full-data optimum
+settles at the gap between the two optima (\cref{tab:interleaved}).
+Under the same transport budget, rings recover curvature more accurately
+than axis excursions and need the fewest total rounds among closed paths
+on both quadratics and logistic regression
+(\cref{tab:geometry,tab:quad,tab:deployment}).
 
-\paragraph{Learning during use.}
-A rule with memory can collect curvature information from the tasks
-it serves. If successive gradients lie in a small subspace, only a
-few directions may need to be learned. A natural next question is
-how the total cost changes as new tasks introduce directions outside
-this subspace. The uniform guarantee provides a reference cost for
-learning all directions in advance. An online comparison would charge
-for probes, deployment gradients and independent audits as tasks arrive.
-
-A second question concerns the distance of those probes. Increasing
-the radius improves estimation under additive noise. In the digits
-experiment the slope of a minibatch gradient is itself random, and
-the gain from moving farther diminishes. On smooth nonlinear losses
-the local bias in \cref{eq:localtrade} grows with radius. Determining
-the optimal radius for adaptive probes when both effects are present
-would extend the training comparison to a wider class of evaluators.
+\paragraph{Open directions.}
+The sharp verification result permits ideal population steps, and the
+training theorem uses a quadratic evaluator with additive Gaussian
+noise. With sampled minibatches the slope of each observed gradient is
+itself random, and the error of the same estimator decays more slowly
+(\cref{sec:experiments}); the minimax rate there depends on whether
+probes may share samples. For nonlinear objectives \cref{app:certify}
+quantifies a local tradeoff between curvature drift and observation
+noise, and a matching adaptive lower bound remains open. The central
+next step for recursive self-improvement is a rule with memory that
+learns during use: it would test directions as tasks arrive, keep only
+the measurements those tasks need, and avoid much of the cost of uniform
+transfer. The separation of training and deployment here supplies the
+benchmark for such a rule, charging every probe, deployment gradient and
+independent audit over a sequence of related tasks.

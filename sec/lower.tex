@@ -104,9 +104,8 @@ $H$, to
 \[
  \exp\left(-\frac1{2\sigma^2}\sum_{i,t}\|Y_{it}-Hx_{it}\|^2\right).
 \]
-The product uses the conditional density at each round given its
-past. Conditioning on the final design alone could also reveal
-information about earlier noise.
+This is the product of the sequential conditional densities. In particular, we use the realised positions in the likelihood without
+asserting that the noise remains independent given those positions.
 The posterior is Gaussian with precision quadratic form on a symmetric
 increment $K$ given by
 \[

@@ -2,11 +2,16 @@
 
 \subsection{Inputs, pairing and score}
 
-The archive in \texttt{experiments/rsi/} contains 500 quadratic
-trajectories per setting. Eight settings, eight checkpoints and six
-policies per trajectory yield 192,000 evaluations. The two noise
-levels share standard normal draws within each condition number.
-The unit of analysis is a trajectory within a setting.
+The first three sections of this online appendix document the path,
+noise and deployment diagnostics. This section describes the
+experiments on the rule itself. The data files are under
+\texttt{experiments/rsi/}. The sampling unit in the quadratic
+experiment is one noisy trajectory, indexed by condition number,
+noise level and replicate. A trajectory contributes eight prefixes
+and six evaluations per prefix. The resulting 192,000 rows represent
+4,000 trajectories across eight settings. The same normal draws are
+scaled to form the two noise levels within a condition number.
+We analyse each setting separately.
 
 \paragraph{Probe stream.}
 We use NumPy's default generator seeded by the pair $(792103,\kappa)$.
@@ -27,10 +32,12 @@ with observations in rows, the cumulative symmetric slope is
  A_j=\frac{\sum_{i\le j}(Y_i^\top X_i+X_i^\top Y_i)}
                  {2\sum_{i\le j}s_i}.
 \]
-The intercept cancels since each $X_i$ has zero column sums. The
-recursive policy determines the probes for all six policies.
+It is unnecessary to subtract the mean of $Y_i$ because the columns
+of $X_i$ sum to zero. The feedback orientation uses only the past.
+All other policies process these same observations off line. They
+cannot affect the future query stream.
 
-\paragraph{Controls.}
+\paragraph{A precise specification of the controls.}
 Define $M(D,A)$ to be $2D-DAD$ symmetrised in floating point,
 returning $D$ itself if a proposed eigenvalue is nonpositive or
 exceeds two. For a fixed $A$ write $M_A(D)=M(D,A)$. The three
@@ -49,12 +56,19 @@ orthogonalised by QR once. If its orthogonal factor is $V$, the
 diagonal operation is applied to $V^\top A_jV$ and the resulting
 matrix is conjugated by $V$.
 
-\paragraph{Scoring.}
-The archive \texttt{trials.npz} records residuals, costs, hits and
-both certificates. The \texttt{rejections} field counts rejected
-proposals for recursion and first-fit only. Failures contribute
-5,000 steps to the capped mean. In \texttt{summary.csv} differences
-are relative to recursion. Standard errors use 500 paired differences.
+\paragraph{Calculating required deployment steps.}
+The raw archive \texttt{trials.npz} retains the residual, step
+count, hit, round and call totals, and both interval endpoints for
+each calibration method. The field \texttt{rejections} counts
+rejections along the carried and first-fit sequences. It is set
+to zero for the other controls, for which the code does not track
+rejections. Noncontractive runs receive the cap before computing
+paired means. An entry of 5,000 steps with a failure flag denotes
+a censored cost. It is inappropriate to interpret the mean as an
+uncensored time to success. Each row of \texttt{summary.csv}
+contains the mean difference from the recursive policy and its
+pointwise interval, using the sample standard deviation of the 500
+paired differences divided by $\sqrt{500}$.
 
 \subsection{A time-dependent polynomial comparison}
 
@@ -84,13 +98,17 @@ scalar needs $19,74,295,1179$ steps, respectively.
 
 \subsection{Certification across settings}
 
-Both certificates use the same trajectories. Rank calibration
-uses 9,999 independent $12$-by-$12$ Gaussian matrices (seed 625191),
-shared across settings. \Cref{tab:certall} reports final counts.
-At low noise the first calibrated certificate for $\rho\le0.1$
-occurs at round 104 in all runs for $\kappa=4,16$ and at mean round
-$125.824$ for $\kappa=64$, with all 500 passing. No other setting
-has a passing prefix at this threshold.
+The experiment computes both confidence intervals after every
+revision without changing the learning path. It can therefore
+evaluate the first passing prefix and the final version on the
+same stream. The rank calibration uses NumPy seed 625191 and 9,999
+fresh $12$-by-$12$ Gaussian matrices independent of all fitting
+data. The same reference sample is used in all settings.
+\Cref{tab:certall} gives final counts for the carried rule.
+The first prefix with calibrated upper endpoint at most $0.1$
+occurs at round 104 for every low-noise trajectory at $\kappa=4$
+and $16$. Its mean round at $\kappa=64$ is $125.824$, with all
+500 passing. No other setting has a passing prefix for this test.
 
 \begin{table}[htbp]
 \centering\small
@@ -125,8 +143,9 @@ We reuse the 16,384 observations, feature matrix and objective of
 \cref{sec:r6-details}. The source checks a hash of the sampled
 row indices. The starting vector is zero. The verifier uses
 the first $m_v$ entries of a permutation generated with seed pair
-$(810547,i)$, $0\le i<60$. The two sizes are nested within a permutation. Probe rotations
-and minibatch draws depend on size.
+$(810547,i)$, $0\le i<60$. The two sizes are nested, but the
+probe rotations and minibatch draws depend on size. In particular
+the comparison of sizes is not made with identical minibatches.
 The full-population and verifier reference solutions are computed by
 Newton iteration to gradient norm below $10^{-12}$. Only the
 verifier participates in the updates. The feature map and the
@@ -140,7 +159,9 @@ Let $X$ be the verifier design and $\lambda_0=0.03$. The clipping
 bound is $L=\lambda_{\max}(X^\top X/(4m_v)+\lambda_0I)$.
 Each block uses 40 gradient observations, including the five
 observations on return. The symmetric regression has a free
-intercept and uses only this block. This fit estimates a local slope of the logistic gradient. With $D$ the clipped
+intercept and uses only this block. Its curved logistic response
+and random slopes motivate using it as an empirical approximation.
+No Gaussian confidence radius is invoked. With $D$ the clipped
 rule and $g$ the verifier gradient at the current iterate, the
 probing policies take the displacement $s=-(2/3)Dg$ scaled by
 $\min(1,0.1/\|s\|)$, with zero unchanged.
@@ -159,58 +180,42 @@ We symmetrise and clip this inverse approximation to
 $[1/L,1/\lambda_0]$. Otherwise retain $D$. There is no line search.
 This specifies the comparison under a single gradient call per step.
 
-\paragraph{Distances over time.}
-Between rounds 36 and 72, the mean target distance under revision
-rises from $0.16218$ to $0.16878$ at 1,024 rows while the verifier
-distance falls from $0.08757$ to $0.00144$. At 8,192 rows the
-target distance falls from $0.07905$ to $0.04357$.
+\paragraph{A trajectory-level control.}
+With 1,024 verifier rows the mean target distance for the recursive
+policy decreases to $0.16218$ by round 36, then rises to $0.16878$
+by round 72. The corresponding verifier distances decrease from
+$0.08757$ to $0.00144$. With 8,192 rows the target distance decreases
+from $0.07905$ to $0.04357$ over the same interval. This is a
+retrospective diagnostic. Choosing the best round by target distance
+would use unavailable information. The paired trajectories and
+pointwise contrasts are in \texttt{interleaved.csv} and
+\texttt{interleaved\_summary.csv}. The former has 3,600 rows,
+one per size, permutation, policy and cycle.
 
-\paragraph{Paired gains at round 72.}
-For each permutation $i$ and size $m$, let $g_{i,m}$ be the
-target distance under freezing minus that under revision in
-\texttt{interleaved.csv}. The difference between sizes uses the
-60 values $g_{i,8192}-g_{i,1024}$ and a paired Student interval
-with 59 degrees of freedom.
-
-For the squared-distance decomposition in the paper, let $v,t,c$
-be the distances to the verifier, to the full-data solution and between
-the two optima, respectively. The cross term is $t^2-v^2-c^2$.
-Take these squares within each run before averaging. With $\Delta$
-denoting freezing minus revision, the mean contributions are
-\begin{center}
-\small
-\begin{tabular}{@{}rrrr@{}}
-\toprule
-Verifier rows & $\Delta v^2$ & $\Delta(t^2-v^2-c^2)$ & $\Delta t^2$\\
-\midrule
-1,024 & $0.002791$ & $-0.006392$ & $-0.003601$\\
-8,192 & $0.001412$ & $-0.000581$ & $0.000832$\\
-\bottomrule
-\end{tabular}
-\end{center}
-The common $c^2$ cancels, so the contributions add before rounding.
-For the smaller verifier, the reduction in the cross term from
-retaining the frozen rule outweighs its larger squared residual.
-The larger verifier reverses this balance.
-
-\clearpage
 \subsection{Separating the gap between optima from solver error}
 
-We compute both optima for two larger feature spaces. On Covertype we keep all 495,141 rows
+We also recover the verifier-size sweep from the earlier study
+using two larger feature spaces. It removes the optimiser by
+computing both optima to numerical precision. Each problem is a
+fixed finite population. On Covertype we keep all 495,141 rows
 of the two classes, standardise the original 54 features and
 append a constant. On California housing we take the 20,640 rows
 of the scikit-learn data set, standardise eight covariates, form
 all first- and second-degree monomials and standardise the resulting
 44 columns. An intercept gives 45 coordinates. The binary label is
-one when log house value exceeds its population median. Both data sets thus define binary classification tasks.
+one when log house value exceeds its population median. This
+construction is a classification diagnostic on a fixed population.
+It has no interpretation as an evaluation of real-estate forecasts.
 
 The penalty coefficient is $10^{-3}$ on all coordinates in both
 problems. Each verifier is a sample with replacement from the
 corresponding population. We draw 20 independent samples per
-size, using one stream seeded at 20261213.  A damped Newton solve
+size, using one stream seeded at 20261213. The script preserves the
+intervening draws of the original experiment. A damped Newton solve
 computes the two optima with final gradient norm below $10^{-8}$.
-We initialise the verifier solve at the full optimum and report
-the resulting distances and losses.
+Initialising the verifier solve at the full optimum is purely a
+computational convenience here. This comparison measures no
+learning or deployment time.
 
 \begin{table}[htbp]
 \centering\small
@@ -246,6 +251,8 @@ Regressing the log of each mean on log verifier size with equal
 weight per size gives slopes $-0.498$ and $-0.372$ for the distances
 in \cref{tab:resolution}. The corresponding excess loss slopes are
 $-1.029$ and $-0.816$. The 280 fits are stored in
-\texttt{resolution.csv}. These slopes summarise the specified sample sizes and full-data
-objectives. The interleaved experiment uses a different feature map,
-regularisation and sampling scheme, so we report its gaps separately.
+\texttt{resolution.csv}. The slopes describe this range of sample
+sizes. The verification theorem does not specify a power of sample
+size for a random verifier. Differences in regularisation,
+preprocessing, population and sampling preclude pooling these gaps
+with the interleaved runs.

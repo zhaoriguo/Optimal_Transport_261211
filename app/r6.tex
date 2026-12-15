@@ -7,7 +7,7 @@ We draw $N=16{,}384$ observations without replacement from the two most frequent
  F(w)=\frac1N\sum_i\{\log(1+\exp(x_i^\top w))-y_i x_i^\top w\}
           +\frac{\varrho}{2}\|w\|^2,\qquad \varrho=0.03.
 \]
-The intercept is regularised. The fixed objective has optimum $w_\star$, Hessian $H_\star$ there with extreme eigenvalues $0.0554$ and $0.7322$ to four decimals, and global upper curvature bound $L=\lambda_{\max}(\nabla^2F(0))=0.9349$. The cold seed is zero, at distance $1.0784$ from $w_\star$. The warm seed is $w_\star+0.01v$, with one fixed normalised Gaussian direction $v$. We compute $w_\star$ by Newton iteration for evaluation and for the warm start.
+The intercept is regularised. The fixed objective has optimum $w_\star$, Hessian $H_\star$ there with extreme eigenvalues $0.0554$ and $0.7322$ to four decimals, and global upper curvature bound $L=\lambda_{\max}(\nabla^2F(0))=0.9349$. The cold seed is zero, at distance $1.0784$ from $w_\star$. The warm seed is $w_\star+0.01v$, with one fixed normalised Gaussian direction $v$. We compute $w_\star$ by Newton iteration for evaluation and for the warm start. The experiment measures optimisation of this empirical objective. We make no generalisation claim.
 
 \paragraph{Exploration.}
 Agents start at $w_s$. Each moves by at most $r\in\{0.05,0.10\}$ and makes one independent minibatch gradient query per round, sampling with replacement at $b\in\{128,2048\}$. We use 40 replicates at each setting, pairing the random rotations and minibatch draws across competing designs within each horizon. Each horizon defines a new design.
@@ -24,15 +24,15 @@ We fit a symmetric matrix $\widehat G$ and an intercept by least squares. The er
 \]
 where clipping acts on eigenvalues. Agent 1, designated in advance, continues from its own endpoint. Given the full gradient $g=\nabla F(w)$, its step minimises
 $g^\top u+u^\top A u/(2\tau)$ over $\|u\|\le r$, with $\tau=2/3$.
-We solve for the scalar trust-region multiplier by bisection.
+We solve for the scalar trust-region multiplier by bisection. The worker index is fixed before collecting any responses. The logistic Hessian varies with position and the estimator is regularised. The deployment experiment therefore lies outside the quadratic model.
 
 \paragraph{Comparators and costs.}
-Three deterministic controls begin immediately at the same seed, with the same step budget. In the quadratic step model they use $A/\tau=LI$ (fixed), $A/\tau=\operatorname{diag}(\nabla^2 F(0))$ (diagonal), or $A/\tau=H_\star/(2/3)$ (oracle). The diagonal is available from the principal component variances and the intercept. The oracle uses curvature at the solution. The stopping condition is
+Three deterministic controls begin immediately at the same seed, with the same step budget. In the quadratic step model they use $A/\tau=LI$ (fixed), $A/\tau=\operatorname{diag}(\nabla^2 F(0))$ (diagonal), or $A/\tau=H_\star/(2/3)$ (oracle). The diagonal is available from the principal component variances and the intercept. The oracle has privileged information and serves as a reference only. The stopping condition is
 \[
  \|w-w_\star\|_{H_\star}\le 10^{-4}\|w_s-w_\star\|_{H_\star},
  \qquad \|u\|_{H_\star}^2=u^\top H_\star u .
 \]
-With $T$ exploration rounds, $s$ extra return moves and $K$ updates, cost is $T+s+K$ rounds, $nT+K$ gradient calls and $bnT+NK$ sample evaluations. We report sample counts divided by $N$ as passes. Parallel calls in a round contribute separately to work. Common preprocessing, diagnostics, oracle construction and linear algebra are excluded. Trials missing the target by round 200 are recorded as failures and contribute 200 to the mean total rounds. Their work counts include only the operations performed.
+With $T$ exploration rounds, $s$ extra return moves and $K$ updates, cost is $T+s+K$ rounds, $nT+K$ gradient calls and $bnT+NK$ sample evaluations. We report sample counts divided by $N$ as passes. Parallel calls in a round contribute separately to work. Common preprocessing, diagnostics, oracle construction and linear algebra are excluded. No wall-clock speedup is inferred. Trials missing the target by round 200 are recorded as failures and contribute 200 to the mean total rounds. Their work counts include only the operations performed.
 
 \begin{figure}[htbp]
 \centering
@@ -45,7 +45,7 @@ With $T$ exploration rounds, $s$ extra return moves and $K$ updates, cost is $T+
 With five agents, short trajectories often failed to produce a useful metric (\cref{fig:r6-grid}). From the warm start, rings at $T=4,16,64$ reached the target in $1,40,40$ of 40 runs, with capped means of $198.5$, $48.6$ and $96.6$ rounds. A longer fit can cost more than it saves. With 20 agents at $T=8$, $r=0.10$ and $b=128$, pooling reduced mean curvature error from $0.374$ to $0.266$ at the cold seed, yet increased mean rounds from $61.48$ to $64.95$. At the warm seed the corresponding errors fell from $0.217$ to $0.128$ and rounds fell from $69.53$ to $65.88$. All four cells reached the target in all trials.
 
 \paragraph{A paired follow-up on the deployment point.}
-After inspecting the grid we selected $n=5$, $T=16$, $b=128$, $r=0.10$ for 200 fresh paired replicates per start on the same sample. Alongside the three paths, we reused the complete open-arc fit and moved the designated agent straight back to the seed before deployment. Its displacement of $0.482$ requires five additional rounds. We charge these rounds in full and make no new queries during the walk. This isolates the effect of deployment from differences in the metric estimate.
+After inspecting the grid we selected $n=5$, $T=16$, $b=128$, $r=0.10$ for 200 fresh paired replicates per start on the same sample. This is an exploratory comparison. Alongside the three paths, we reused the complete open-arc fit and moved the designated agent straight back to the seed before deployment. Its displacement of $0.482$ requires five additional rounds. We charge these rounds in full and make no new queries during the walk. This isolates the effect of deployment from differences in the metric estimate.
 
 We later ran the closed coordinate excursion using the same rotations
 and draws (replicate IDs 10000--10199) as the paired follow-up. Of 200
@@ -75,11 +75,7 @@ Extra return & 78.52 & 137.52 & 58.15 & 57.41 & 116.41 & 37.04\\
 \label{tab:follow}
 \end{table}
 
-The extra return cost $4.75$ rounds from the cold seed (paired 95\% interval $[3.96,5.53]$) and saved $13.59$ from the warm seed ($[12.58,14.59]$ saved). In comparison, the within-budget return and the ring differed by $1.58$ rounds from the cold seed ($[-0.74,3.89]$) and $1.30$ from the warm seed ($[-0.50,3.09]$). The diagonal control took 56 and 57 rounds, respectively. From the warm start the ring used more gradient calls than the diagonal control ($112.24$ versus 57), but fewer passes ($32.87$ versus 57).
+The extra return cost $4.75$ rounds from the cold seed (paired 95\% interval $[3.96,5.53]$) and saved $13.59$ from the warm seed ($[12.58,14.59]$ saved). In comparison, the within-budget return and the ring differed by $1.58$ rounds from the cold seed ($[-0.74,3.89]$) and $1.30$ from the warm seed ($[-0.50,3.09]$). The diagonal control took 56 and 57 rounds, respectively. From the warm start the ring used more gradient calls than the diagonal control ($112.24$ versus 57), but fewer passes ($32.87$ versus 57). Which design is preferable depends on the resources being counted.
 
 \paragraph{Uncertainty and reproducibility.}
-The pointwise Student intervals use replicate standard errors, with
-within-pair differences for contrasts. They describe Monte Carlo
-variation conditional on the data and starting points. The scripts,
-296 stochastic grid cells, deterministic controls, paired trials and
-figure sources are in \texttt{experiments/}.
+Covertype intervals use a Student quantile with replicate standard errors, calculated on within-pair differences for comparisons. They describe Monte Carlo uncertainty conditional on the fixed data and seeds for the two starting points. They do not account for grid selection or dataset variation. The replication package contains the scripts, all 296 stochastic grid cells, the deterministic controls, individual trials, paired contrasts and figure sources under \texttt{experiments/}. The digits calculations use only the scikit-learn subset of the UCI data, with preprocessing specified in Section~2.

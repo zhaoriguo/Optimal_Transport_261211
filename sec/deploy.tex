@@ -5,13 +5,14 @@ continuing on its original task starts at the last query. This distinction
 matters even if the two workers have learned the same matrix. We analyse a two-stage procedure with a fixed metric.
 During exploration it uses only \eqref{eq:obs}. After the fit is frozen,
 a designated worker can evaluate one exact gradient of $g$ per update.
-The exact gradients drive solution updates with the metric held
-fixed.
+The latter access models a switch from inexpensive probes to full
+gradients. It cannot be used to revise the fitted Hessian in this
+procedure.
 
 \paragraph{A complete policy.}
 For $a=\lambda/4$, $\beta\le\lambda/8$ and known noise scale $\sigma$,
-the procedure uses the spectral bounds and the scatter of its planned
-probes.
+the following choices give a procedure with no unknown matrix in its
+inputs.
 \begin{enumerate}
 \item Set $k=\lceil d/n\rceil$. Choose the least positive $h$ for
 which the smallest scatter eigenvalue in \eqref{eq:scatter} is at least
@@ -34,8 +35,10 @@ $\kappa_g=L_g/\lambda_g$. We now assume
 \begin{equation}\label{eq:bias}
  \|\nabla(g-f)(\xh)\|\le\delta .
 \end{equation}
-This condition controls the error in the location of the solution
-while allowing $g$ and $f$ to have different Hessians.
+This local condition bounds the error in the location of the solution.
+It allows two different constant Hessians on all of $\R^d$, for which
+a uniform bound on the gradient discrepancy would be impossible.
+All lower-bound instances with $f=g$ satisfy \eqref{eq:bias}.
 
 Choose $a=\lambda/4$ and $\beta\le\lambda/8$. From an exploration
 endpoint $z$, optionally take $s$ rounds towards the seed without
@@ -126,11 +129,12 @@ update $P=LI$ takes exactly
 updates, since the radius never binds. Here $V(0)=\Delta$ when
 $\beta=0$. A sufficient condition for the closed policy to use fewer
 rounds on its success event is
-$T+K(\Delta,\varepsilon)<K_{\rm scalar}$. We compare with diagonal scaling and
-online learning in \cref{sec:experiments,sec:interleaved}.
-Every method with individual steps of length at most $r$ needs at least
+$T+K(\Delta,\varepsilon)<K_{\rm scalar}$. This compares with the specified
+scalar step. Access to a good diagonal scaling or the ability to learn
+during full-gradient updates changes the comparison. In addition,
+every method with individual steps of length at most $r$ needs at least
 $[\|x_0-\xh\|-\varepsilon]_+/r$ moves to reach the evaluator target.
-This travel cost depends on the deployment point.
+A better metric cannot remove this travel time.
 
 \subsection{A distinct limit from the evaluator}
 
@@ -149,7 +153,10 @@ $2\delta/\lambda$. Take expectations. The upper bound follows from the
 last step in the proof of \cref{thm:deploy}.
 \end{proof}
 
-The parameters $\beta$ and $\delta$ describe different sources of
-error. Curvature uncertainty can persist when the minimisers coincide.
-The pair above has identical Hessians and different minimisers, so it
-isolates the location uncertainty from \cref{thm:verify}.
+The two discrepancies have different operational meanings. The
+curvature error $\beta$ limits identification of $H$ from $G$, even if
+the minimisers coincide. The location error $\delta$ can remain when
+the two Hessians are identical. Both are properties of the verifier,
+not of the data drawn from it, so neither shrinks with further
+exploration of $g$; this is the deployment form of the floor in
+\cref{thm:verify}.

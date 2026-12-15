@@ -20,8 +20,9 @@ For the isotropic blocks in \cref{prop:blocks}, one choice is
                                {\sum_{i=1}^j s_i}},\qquad
  \sum_j\eta_j\le\eta .
 \]
-An alternative uses the Gaussian spectral norm and the rank
-calibration in \cref{app:pivot}.
+The numbers can also be obtained from the Gaussian law of the
+spectral norm using a valid upper quantile. A sample quantile alone
+is not a coverage guarantee.
 
 \begin{proposition}[Observable improvement test]\label{prop:certify}
 On the simultaneous event, for all $j$ and all positive definite
@@ -40,21 +41,23 @@ The matrices $G^{1/2}DG^{1/2}$ and $D^{1/2}GD^{1/2}$ have the same
 eigenvalues, since they are the two Gram matrices of $G^{1/2}D^{1/2}$.
 The reverse triangle inequality compares $h_j$ with $\rho_G$ to
 within $\|D^{1/2}(\widehat G_j-G)D^{1/2}\|\le a_j\|D\|$.
-The implication holds simultaneously in $D$, so the same
-observations can serve for fitting and certification.
+This deterministic implication holds simultaneously in $D$. No
+independent validation block is required for this particular uniform
+matrix bound.
 \end{proof}
 
 When the test rejects every revision, the learner falls back to a
 scalar response whose bound follows from the known spectral interval.
 The positive-definiteness guard used in the experiments is weaker than
-this test. A positive definite inverse proposal can still overshoot.
+this test: a positive definite inverse proposal can still overshoot.
 
 \paragraph{An alternative to a fixed horizon.}
 For an unbounded sequence of preplanned epochs one may take
 $\eta_j=\eta/(j(j+1))$. The union bound covers the first certified
-epoch even when its index depends on previous scores. The confidence statement holds at that random epoch.
-\Cref{cor:menu} concerns a different choice, the number of deployment
-steps fixed before training.
+epoch even when its index depends on previous scores. This controls
+the probability of a false certificate. It supplies no optional
+stopping lower bound and does not remove the preselection condition
+of \cref{cor:menu}.
 
 \subsection{Calibration by an independent Gaussian order statistic}\label{app:pivot}
 
@@ -71,8 +74,9 @@ smallest. For $k=\lceil(1-\eta/J)(B+1)\rceil\le B$ use
 The pivot has a continuous law. By the uniform rank of $Z_j$ among
 the $B+1$ draws, $\P(Z_j>z_{(k)})=(B+1-k)/(B+1)\le\eta/J$.
 A union bound covers all $J$ checkpoints with the same calibration
-sample. The probability averages over training and calibration for
-one trajectory with all its checkpoints.
+sample. The guarantee is joint over training and calibration for
+one trajectory. It does not condition on a realised cutoff or claim
+simultaneous coverage across all experimental replicates.
 In \cref{sec:stopexp} we use $B=9999$, $J=8$ and $k=9875$,
 obtaining $z_{(k)}=5.84987$ to five decimal places. The calculation
 uses only the noise scale, dimension and design scatters. An unknown
@@ -113,8 +117,9 @@ the resulting operator error bound, up to universal constants, is
 \end{equation}
 Within this family and for $M_g>0$, one can balance the terms at
 $R_p=\sqrt{\sigma/(M_g\sqrt T)}$, subject to the radius of validity
-and $R_p\le Tr$. The minimiser of this upper bound can lie well inside the
-movement budget because increasing the radius raises local bias. If minibatch
+and $R_p\le Tr$. This calculation minimises a bound, without a
+matching nonparametric lower bound. In particular using the entire
+movement allowance can eventually increase local bias. If minibatch
 noise itself grows with position, the first term must be recalculated,
 as in the digits experiment.
 
@@ -150,7 +155,7 @@ $G_\star$. With several local revisions satisfying the same
 certificate and closed probes about each current point, the ordinary
 updates multiply their contraction factors in the common
 $G_\star$ norm. The probes themselves need only stay in the region
-where their regression bounds hold. Each exact gradient between blocks contributes one additional
-observation to the cost. In this way the local calculation separates
-the radius needed for accurate fitting from the region in which the
-resulting rule contracts.
+where their regression bounds hold. Exact gradients between blocks
+must be included in the observation budget. This is a sufficient
+local argument. It gives no justification for applying the Gaussian
+minimax lower bound to the empirical logistic experiment.

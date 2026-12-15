@@ -1,170 +1,169 @@
 \section{Introduction}\label{sec:intro}
 
-An optimiser can solve a task in one step and move away from the
-solution of the next. Consider a quadratic with curvatures $\lambda$
-and $4\lambda$ along orthogonal directions. Gradient descent with step
-size $1/\lambda$ eliminates an error in the first direction and triples
-one in the second. Changing the second curvature to $\lambda$
-would leave the first trajectory and all its gradients unchanged,
-yet the same rule would then solve both tasks in one step.
-
-Even a perfect rule may optimise the wrong objective. Suppose the
-evaluator is $g(x)=\lambda x^2/2$ and the true loss is either
-$g(x)+\delta x$ or $g(x)-\delta x$. The minimisers are $2\delta/\lambda$
-apart. Every evaluator gradient is identical across the two cases,
-even at adaptively chosen locations. New probes can reveal a missing
-curvature direction. The hidden tilt requires a new source of evidence.
+Self-improving systems revise two different objects. They improve the
+solution they are working on, and they improve the procedure that
+produces improvements: STOP rewrites the program that improves programs
+\citep{zelikman2024stop}, the Darwin G\"odel Machine edits the agent that
+edits code \citep{zhang2025dgm}, and hyperagents change the mechanism of
+change itself \citep{zhang2026hyperagents}. Both kinds of revision are
+driven by an imperfect evaluator, and both require the system to try
+something new in order to learn. This paper asks two questions that
+apply to every such system.
 \begin{quote}
-\emph{What does it cost to learn a rule that transfers across directions,
-and how much of the gain reaches the latent target?}
+\emph{What can no revision of the improver learn, and what does it cost
+to learn an improver that is genuinely better?}
 \end{quote}
 
-\paragraph{A rule that updates itself.}
-Programs can rewrite an improver \citep{zelikman2024stop}, and
-agents can modify the procedure that generates their next proposal
-\citep{zhang2025dgm,zhang2026hyperagents}. We study a form of this
-feedback for which we can measure the quality of each revision and
-the cost of the observations behind it.
+The first question concerns the evaluator. Suppose the evaluator in one
+dimension is $g(x)=\lambda x^2/2$, and the true loss is either
+$g(x)+\delta x$ or $g(x)-\delta x$. Every gradient observed at every
+position, chosen by any rule at any depth of recursion, has the same
+law in the two worlds, yet the two true minimisers are $2\delta/\lambda$
+apart. No improver can remove this ambiguity. The second question
+concerns exploration. Once the evaluator is fixed, its curvature is
+learnable, but only from gradients at positions the system has actually
+visited, and visiting positions takes time. An improver is genuinely
+better only if it helps on tasks it was not trained on, and this requires
+curvature information in every direction.
 
-In RSI-OT, a population of workers shares a matrix $D$ that maps a
-gradient $v$ to a correction $Dv$. A local fit $\widehat G$ predicts
-how a displacement changes the gradient. For a unit input $e_i$,
-the discrepancy between the predicted correction and the desired
-one is $\widehat GDe_i-e_i$. Applying the current rule to each
-column of this discrepancy gives two uses of the same operator,
+\paragraph{One model for both limits.}
+We study these questions in RSI-OT, a model of recursive self-improvement
+in which optimal transport plays two roles. A population of workers is a
+probability measure. The evaluator's error is bounded in the
+$W_1$ distance, which measures how reliably it compares two populations,
+and each worker may move a bounded distance per round, which makes
+exploration a transport problem. The improver is a matrix $D$ that turns
+a gradient $v$ into a correction $Dv$. The same rule can act on its own
+error: if a local fit $\widehat G$ predicts how gradients respond to a
+displacement, the error in correcting a unit gradient $e_i$ is
+$\widehat GDe_i-e_i$, and applying the rule to these residuals gives
 \[
  \underbrace{x^+=x-Dv}_{\text{update a solution}},
  \qquad
  \underbrace{D^+=D-D(\widehat GD-I)}_{\text{update the rule}} .
 \]
-With a fixed fit the second operation is the Newton--Schulz inverse
-iteration \citep{schulz1933}. In the feedback loop the new matrix can
-orient the next experiment, which supplies gradients for a new fit.
-We count observations and matrix updates separately.
+For a fixed fit this is the Newton--Schulz iteration \citep{schulz1933}.
+In RSI-OT each version of the rule also directs the next experiment, and
+every observation that feeds a revision is paid for in rounds of movement.
+This lets us count separately how often the rule acts on itself and how
+much new evidence it receives.
 
-Optimal transport describes both the reliability of comparisons and
-the cost of collecting observations. The workers form an empirical
-measure. A bound in $W_1$ controls how much evaluator bias can change
-between two populations. A bound in $W_\infty$ limits the distance
-each worker can travel to collect its next gradient. The training
-lower bound allows a shared budget on squared $W_2$ movement.
+\subsection{Contributions}
 
-\subsection{Learning a rule that transfers}
+The results form one chain, summarised in \cref{tab:map}: a floor set
+by verification, a definition of what it means for the improver to
+improve, the price of that improvement under transport constraints, and
+the role of recursion in paying it.
 
-\Cref{tab:map} summarises the main results. Consider quadratic
-tasks with a common evaluator Hessian
-$\lambda I\preceq G\preceq LI$ and different centres. After training,
-we choose the centre and give the rule $K$ exact gradient steps to
-reduce its initial distance by a factor $\epsilon$, measured in the
-$G$-norm. One fixed function of the current gradient, with symmetric
-derivative $D$ at zero, must work for every nearby centre. Training
-may use the full history.
+\begin{enumerate}
+\item \textbf{A verification floor that no self-revision crosses}
+(\cref{thm:verify}). If the evaluator's error is $\delta$-Lipschitz in
+$W_1$ and the objective is $\lambda$-convex along generalised geodesics,
+every evaluator-only protocol has worst-case $W_2$ error at least
+$\delta/\lambda$ whenever the initial distance may be as large as
+$\delta/\lambda$, and Wasserstein proximal steps attain this radius.
+The lower bound allows arbitrary changes to the improver and the full
+history at every level. Only evidence from outside the evaluator can
+lower it, and we quantify how much an audit must supply
+(\cref{sec:verification}).
 
-\paragraph{From performance to information.}
-Write $q=\epsilon^{1/K}$. Differentiating the $K$-step guarantee in
-each initial direction gives
+\item \textbf{When the improver has improved} (\cref{lem:derivative}).
+We test a trained rule on every nearby task, not on the trajectory that
+trained it. A frozen rule with symmetric derivative $D$ can reduce every such task
+by $q^K$ in $K$ steps only if $\|I-G^{1/2}DG^{1/2}\|\le q$, and the
+linear rule $Dv$ achieves this whenever the bound holds. Improving the improver is therefore
+equivalent to learning the inverse curvature of the evaluator, and its
+cost becomes a question of statistical estimation.
+
+\item \textbf{The transport price of a transferable improver}
+(\cref{thm:rounds,thm:rule}). With $n$ workers in dimension $d$, each
+moving at most $r$ per round and observing gradients with Gaussian noise
+of scale $\sigma$, the minimax number of training rounds for
+$q\le1/10$ and $L\ge9\lambda$ is
 \[
- \rho_G(D):=\|I-G^{1/2}DG^{1/2}\|\le q .
+ \mathcal C(q)\asymp\max\left\{m,\left(\frac{m d\sigma}{\lambda r q\sqrt n}\right)^{2/3}
+     \right\},\qquad m=\max\{1,d/n\}.
 \]
-Conversely, any such matrix supplies a successful linear rule
-(\cref{lem:derivative}). This reduction links a requirement on deployment
-performance to the amount of curvature information gathered along
-the workers' paths.
+The lower bound holds against adaptive learners under the weaker shared
+transport budget, and closed deterministic designs attain it under
+individual step limits. The exponent $2/3$ comes from transport: a worker
+can be $tr$ from the seed at round $t$. The factor $m^{2/3}$ is a turning
+cost: a bounded path that travels far in one direction has little time
+for others, so the occupation measure of few workers concentrates near a
+low-dimensional subspace.
 
-\paragraph{The price of covering every direction.}
-In dimension $d$, let $n$ workers start together, move at most $r$
-per round and each observe one gradient with independent Gaussian
-noise of standard deviation $\sigma$ per coordinate. For $q\le1/10$
-and $L\ge9\lambda$, the minimax training time at fixed confidence is
-of order
-\[
- \mathcal C(q)=
- \max\left\{m,\left(\frac{m d\sigma}{\lambda r q\sqrt n}\right)^{2/3}
- \right\},\qquad m=\max\{1,d/n\}.
-\]
-The lower bound permits adaptive paths under the shared budget.
-Predetermined paths returning every worker to the starting point
-attain this order under individual step limits
-(\cref{thm:rounds,thm:rule}).
+\item \textbf{What recursion buys} (\cref{thm:feedback,cor:paid}).
+Self-application obeys the exact residual identity
+$R^+=R^2+(I-R)E(I-R)$, where $E$ is the relative error of the fresh fit.
+Recursion squares the residual and adds the information error, so
+$O(\log\log(1/q))$ revisions on fresh evidence attain the minimax price
+in the noise-dominated regime.
+Recursion compounds evidence; it cannot create it, and it cannot see past
+the verifier.
 
-The exponent $2/3$ reflects how quickly information can accumulate.
-A worker can be $tr$ from the seed at round $t$, so the sum of squared
-distances over $T$ rounds can grow as $r^2T^3$. With few workers,
-travel in one direction leaves less time to explore others.
-At least half the eigenvalues of the scatter about the seed are
-bounded by a constant times $nr^2T^3/(dm^2)$, even when the paths
-respond to noisy gradients (\cref{cor:weak}). This loss of a factor
-$m^2$ accounts for the change in the rate at $n=d$.
-\Cref{app:spectrum} describes exactly which scatter spectra the
-shared budget permits at a given horizon.
-
-\paragraph{Successive revisions.}
-Writing $R=I-G^{1/2}DG^{1/2}$ and
-$E=G^{-1/2}(\widehat G-G)G^{-1/2}$, one self-update gives
-$R^+=R^2+(I-R)E(I-R)$. This identity separates the error that another
-matrix iteration can reduce from the error inherited from the fit.
-Starting from a constant-accuracy inverse, a schedule of increasingly
-precise experiments takes $J=O(1+\log\log(1/q))$ revisions.
-Its training cost matches $\mathcal C(q)$ when the noise term
-dominates $Jm$ (\cref{thm:feedback,cor:paid}).
+\item \textbf{Closing the loop to the latent target}
+(\cref{cor:latent,thm:deploy}). For tasks with hidden linear tilts, the
+worst true error equals the verification radius plus the optimisation
+residual, so the same price $\mathcal C(q)$ governs the excess above the
+floor of contribution 1. The deployment cost from the actual endpoint
+of exploration adds a migration term that no metric removes.
+\end{enumerate}
 
 \begin{table}[htbp]
 \centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.235\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}@{}}
 \toprule
-Question & Evidence or test & Result\\
+Question & What is allowed & Answer\\
 \midrule
-Where is the target? &
-All revisions see the same evaluator sequence. &
-Sharp worst-case radius $\delta/\lambda$ (\cref{thm:verify}).\\[4pt]
-What can workers learn? &
-Noisy gradients along paths of bounded movement. &
-A spectral bound gives matching round costs (\cref{thm:rounds}).\\[4pt]
-When should the rule change? &
-Compare its fitted residual with uncertainty in the fit. &
-A recursion and a computable acceptance test
-(\cref{thm:feedback,prop:certify}).\\[4pt]
-Will the rule transfer? &
-Test one response on all nearby task centres. &
-Inverse curvature is necessary, and $\mathcal C(q)$ rounds suffice up
-to constants (\cref{thm:rule}).\\[4pt]
-What reaches the target? &
-Allow hidden linear tilts in a dual-norm ball. &
-Worst-case error equals the radius plus the task residual
-(\cref{cor:latent}).\\
+What can no revision learn? &
+Arbitrary revisions from the same evaluator. &
+The worst-case radius $\delta/\lambda$ (\cref{thm:verify}).\\[3pt]
+When has the rule improved? &
+A frozen rule tested on all nearby tasks. &
+Exactly when it encodes the inverse curvature (\cref{lem:derivative}).\\[3pt]
+What does that cost? &
+Noisy gradients along feasible paths, adaptive learners. &
+$\Theta(\mathcal C(q))$ rounds, with a turning cost for few workers
+(\cref{thm:rounds,thm:rule}).\\[3pt]
+What does recursion buy? &
+Self-application on fresh blocks of evidence. &
+Quadratic convergence to the information floor
+(\cref{thm:feedback,cor:paid}).\\[3pt]
+What reaches the true task? &
+Shared curvature and hidden linear tilts. &
+The same rate above the verification radius (\cref{cor:latent}).\\
 \bottomrule
 \end{tabular}
-\caption{How the performance requirement determines the information
-needed at each stage of RSI-OT.}
+\caption{The chain of results in RSI-OT.}
 \label{tab:map}
 \end{table}
 
-\subsection{From the evaluator to the target}
+\subsection{Experiments}
 
-For a population loss that is $\lambda$-convex along generalised
-geodesics, assume the evaluator error is $\delta$-Lipschitz in $W_1$.
-The one-dimensional example gives a worst-case expected $W_2$ distance
-of at least $\delta/\lambda$ whenever the initial radius permits it.
-Exact Wasserstein proximal steps attain this radius in the limit,
-even for changing evaluators (\cref{thm:verify}).
+The experiments test the chain link by link. On quadratics with known
+curvature we score each learned rule on its worst direction and compare
+self-application with reusing an old fit, restarting from scratch and
+inverting the latest fit directly (\cref{sec:feedbackexp}). Improvements
+track new evidence, not repeated arithmetic: revising on a stale fit
+stalls, while carrying the rule forward and restarting from the latest
+fit end at the same quality. A data-dependent certificate
+(\cref{app:certify}) lets the learner recognise a good version without
+knowing the true Hessian. On Covertype, where the learner sees only a
+fixed verifier, continued revision brings the improver more than $30$ times closer
+to the verifier optimum than freezing its first version, while the
+distance to the full-data optimum stays near the gap between the two
+optima and changes by less than $0.01$, in opposite directions for the
+two verifier sizes, as the verification floor predicts. Diagnostics in \cref{sec:experiments} measure the
+separate effects of path geometry, gradient noise and the endpoint of
+exploration.
 
-The two questions meet on quadratics with a hidden linear tilt $h$.
-If $\|h\|_{G^{-1}}\le b_G$, the possible target centres fill a ball
-of radius $b_G$ in the $G$-norm about the evaluator centre $y$.
-At any output $x$, the worst target distance is exactly
-$b_G+\|x-y\|_G$. The same training cost therefore governs the excess
-above $b_G$ (\cref{cor:latent}). For a worker continuing from its
-last query, \cref{thm:deploy} also accounts for travel to the task.
-
-\paragraph{Two experimental comparisons.}
-On quadratics we give different update rules the same stream of
-gradients. A direct inverse saves deployment steps early in training.
-By the final checkpoint in \cref{tab:prefix}, recursive updates
-and restarts match its step count. Further iterations on the first
-fit leave a larger residual.
-On Covertype we compare repeated revision with freezing the first
-rule. At round 72, repeated revision moves closer to the verifier
-optimum in all 60 paired runs at each verifier size. It moves closer
-to the full-data optimum in 25 runs with 1,024 verifier examples and
-49 runs with 8,192. \Cref{sec:interleaved} explains the change in
-terms of the direction of the remaining optimisation error.
+\paragraph{Organisation.}
+\Cref{sec:system} defines RSI-OT and its information model.
+\Cref{sec:verification} proves the verification floor, and
+\cref{sec:geometry} shows what a better rule buys once the target is
+fixed. \Cref{sec:model} prices curvature identification under transport
+constraints, \cref{sec:recursive} analyses self-application, and
+\cref{sec:transfer} derives the cost of a transferable improver and its
+effect on the latent target. \Cref{sec:deploy} adds the cost of
+deployment, and \cref{sec:feedbackexp,sec:experiments} report the
+experiments.

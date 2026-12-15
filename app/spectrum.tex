@@ -187,9 +187,12 @@ relaxed model without identifying individual optimal paths.
 \subsection{An exact adaptive benchmark without spectral bounds}
 \label{app:unrestricted}
 
-For Gaussian regression with an unrestricted symmetric slope
-and a free intercept, the optimal failure probability admits an
-exact expression. Keep the response noise of \eqref{eq:obs}. Let $\mathcal X$ be the compact set of feasible
+The following result separates an exact statement about Gaussian
+regression from the bounded-Hessian lower bounds in the paper.
+Allow the slope to be any symmetric matrix and the intercept any
+vector. This auxiliary experiment includes indefinite matrices and
+has no optimisation interpretation for such instances. Keep the
+same response noise. Let $\mathcal X$ be the compact set of feasible
 ordered position arrays for a fixed horizon, under either movement
 budget, optionally with closure. Compactness follows since the
 constraints are closed and the common seed and finite action bound
@@ -244,7 +247,8 @@ along this subsequence. Let $v$ grow. This proves that the limit
 of the minima is at least $\inf_X p_a(X)$, as required.
 \end{proof}
 
-Equation~\eqref{eq:unrestricted} reduces the adaptive comparison
-to a deterministic optimisation over designs. Evaluating the Gaussian
-probability at any particular feasible design gives an upper bound
-on the optimal failure probability.
+A numerical integral for $p_a$ introduces an additional estimation
+problem. Pointwise Monte Carlo error bars at a chosen spectrum do
+not constitute a rigorous lower bound on the minimum over spectra.
+All minimax statements in the main text are independent of such a
+numerical minimisation.
