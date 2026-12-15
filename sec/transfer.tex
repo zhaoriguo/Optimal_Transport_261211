@@ -1,12 +1,10 @@
-\section{When learning the rule is necessary}\label{sec:transfer}
+\section{The training cost of a transferable rule}\label{sec:transfer}
 
-We now ask when the improver itself has improved. A single task may
-reveal only one column of a matrix and still be solved exactly, so
-success on one trajectory says little about the rule. We therefore
-evaluate the rule on all local directions after its training data
-have been collected. This uniform requirement makes learning the
-inverse curvature necessary (\cref{lem:derivative}), and the transport
-budget sets its price (\cref{thm:rule}).
+Direct fitting and self-application both produce approximate inverses. A learner
+could also return a nonlinear function of the gradient, trained by
+any sequence of revisions. To compare these procedures on common
+terms, we specify the performance required of the final rule and
+derive what the learner must have inferred from its observations.
 
 \subsection{A reusable local rule}
 
@@ -29,12 +27,10 @@ training history. We require $\mathcal U$ to be Fr\'echet differentiable
 at zero, $\mathcal U(v)=Dv+o(\|v\|)$, with symmetric derivative
 $D=\mathcal U'(0)$. We incorporate any radial
 shortening into $\mathcal U$, so $\|\mathcal U(v)\|\le r$. Deployment
-uses $x^+=x-\mathcal U(\nabla g_y(x))$. The response cannot use
-the step index, store earlier deployment gradients or read the new
-task centre. This class includes a fixed learned inverse with
-shortening and the constrained update of \cref{sec:deploy} for a
-positive definite fixed metric. It excludes an online quasi-Newton
-solver that learns from successive deployment gradients.
+uses $x^+=x-\mathcal U(\nabla g_y(x))$. The current gradient is its sole
+deployment input. Examples include
+a learned inverse with shortening and the constrained update in
+\cref{sec:deploy} with a fixed positive definite metric.
 
 \begin{definition}[Uniform local reduction]\label{def:uniform}
 For integer $K\ge1$ and $0<\epsilon<1$, a trained response succeeds
@@ -68,29 +64,32 @@ response $Dv$, shortened radially only when needed, succeeds.
 \end{lemma}
 \begin{proof}
 For the scaled error $w=G^{1/2}(x-y)$ the next error is
-$U(w)=w-G^{1/2}\mathcal U(G^{1/2}w)$. It has fixed point zero and
-derivative $I-G^{1/2}DG^{1/2}$ there. Since $U(0)=0$ and $U$ is Fr\'echet differentiable at zero, the chain
-rule shows that the $K$-fold composition $U^K$ is Fr\'echet
-differentiable at zero with derivative $A^K$, $A=I-G^{1/2}DG^{1/2}$.
+$U(w)=w-G^{1/2}\mathcal U(G^{1/2}w)$. It fixes zero and has derivative
+$A=I-G^{1/2}DG^{1/2}$ there. The chain rule gives
+$(U^K)'(0)=A^K$ for its $K$-fold composition.
 The initial errors fill the punctured ball of radius $R_0$. For a unit
 vector $w$ and $0<t\le R_0$, \eqref{eq:uniform} gives
-$\|U^K(tw)\|\le\epsilon t$; dividing by $t$ and letting $t\downarrow0$
+$\|U^K(tw)\|\le\epsilon t$. Dividing by $t$ and letting $t\downarrow0$
 yields $\|A^Kw\|\le\epsilon$, so $\|A^K\|\le\epsilon$. Symmetry makes this norm
 exactly $\rho_G(D)^K$. It follows that $D$ is positive definite,
 and inversion of
 $(1-q)G^{-1}\preceq D\preceq(1+q)G^{-1}$ gives the claim.
-Conversely the unrestricted linear step reduces $\|w\|$ by at least
-the required factor in the sense $\|w^+\|\le q\|w\|$. Its movement
-is at most $(1+q)\|w\|/\sqrt\lambda\le r$ throughout the ball.
+Conversely, the unshortened linear step gives $\|w^+\|\le q\|w\|$.
+Its movement is at most $(1+q)\|w\|/\sqrt\lambda\le r$ throughout the ball.
 Induction proves that shortening never changes these updates.
 \end{proof}
 
-The quantifiers are essential. If a learner needs to be accurate
-only for a chosen $y$, differentiating along that direction cannot
-bound the full operator norm. If $D$ is nonsymmetric, a power of the
-derivative can be small even when its one-step norm is large. If
-the rule has memory, the derivative of its $K$-step composition need
-not be a power of one matrix.
+The lemma works in both directions at the level of \emph{learning
+problems}. Given a successful response, extract its derivative.
+Given a matrix satisfying the resulting bound, deploy its linear
+response. A nonlinear response with the same derivative may behave
+differently away from zero. For example, set $\lambda=1$ and $G=I$.
+The response
+$\mathcal U(v)=(1-\|v\|^2/R_0^2)_+v$ has derivative $I$ at zero
+but makes no progress from $\|y\|=R_0$. Symmetry also has a specific
+role in the proof. A nonsymmetric matrix $A=2e_1e_2^\top$ has
+$A^2=0$ and $\|A\|=2$, so a two-step bound alone would give no
+one-step norm control.
 
 \subsection{A minimax cost for the improver}
 
@@ -134,9 +133,9 @@ class under \eqref{eq:action} requires at least a universal constant times
 $\max\{m,(d\sigma m/(ar\sqrt n))^{2/3}\}$ training rounds.
 \end{lemma}
 \begin{proof}
-The argument sharpens two constants of \cref{sec:lower}. We give
-details since using the width $32a$ in \cref{thm:rounds} directly
-would restrict the range of reduction factors.
+We adapt the argument of \cref{sec:lower} to a spectral width of
+$8\lambda$. A larger block of weak directions allows a smaller prior
+variance while retaining the required uncertainty.
 
 Suppose first $d\ge32$. If $nT\le d/8$, at least
 $l=\lceil7d/8\rceil$ eigenvalues of $M$ vanish. Otherwise take
@@ -156,7 +155,7 @@ the increment variance of $u^\top Zu$ is
 $2s^2(1-(u^\top v)^2)\le2s^2\|u-v\|^2$.
 By the Sudakov--Fernique inequality \citep{vershynin2018hdp},
 comparison with $\sqrt2\,s\,g^\top u$, $g$ standard normal, gives
-$\E\lambda_{\max}(Z)\le\sqrt{2d}\,s=2\sqrt2a$; since $a\le\lambda$,
+$\E\lambda_{\max}(Z)\le\sqrt{2d}\,s=2\sqrt2a$. Since $a\le\lambda$,
 $4\lambda-\E\lambda_{\max}(Z)\ge(4-2\sqrt2)a$.
 The largest eigenvalue is $s$-Lipschitz in the standard normal
 coordinates. Gaussian concentration \citep{vershynin2018hdp} applied
@@ -203,10 +202,9 @@ up to constants,
 \end{equation}
 The training event is simultaneous for every possible task centre,
 so it appears once. There is no factor of $J_{\rm task}$ in its
-failure probability. The exponent $1/K$ has a direct interpretation.
-Requiring a tenfold reduction in one update calls for a different
-training experiment from requiring the same reduction after many
-updates.
+failure probability. For example, achieving $\epsilon=10^{-4}$ takes relative inverse
+accuracy $10^{-4}$ in one step or $10^{-1}$ in four. The noise term
+in the one-step training budget is a hundred times larger.
 
 \begin{corollary}[A choice among deployment budgets]\label{cor:menu}
 Suppose the learner chooses $K\in\mathcal K$ deterministically before
@@ -250,10 +248,10 @@ For a noisy call costing a fraction $c_b$ of a deployment call, use
 $c_bnT$. Factorisation time is charged separately, so parallel rounds
 and total work are different comparisons.
 
-\paragraph{Interpreting the range of the theorem.}
-The menu restriction matters: for $q\ge q_{\rm sc}$ zero training
-suffices, while $\mathcal C(q)$ remains positive. At bounded condition
-number the order is determined over all preselected $K$.
+\paragraph{Longer deployment budgets.}
+When $q\ge q_{\rm sc}$ the scalar rule already suffices.
+At bounded condition number we can combine this observation with
+\cref{cor:menu} to cover all preselected $K$.
 
 \begin{proposition}[All budgets at bounded condition number]\label{prop:bounded}
 Fix $9\le L/\lambda\le\bar\kappa<\infty$ and $0<\epsilon\le1/10$.
@@ -284,10 +282,9 @@ Take a family sharing a known eigenvector $v$ and eigenvalue $\lambda$.
 Let the task centre be $y=tv$ with $|t|\le r/2$. From zero the rule
 $D=I/\lambda$ solves every such task in one move without training.
 The Hessian on $v^\perp$ is unconstrained within the spectral interval
-and cannot be recovered from these gradients. The example shows why
-a lower bound on matrix estimation does not automatically give an
-optimisation lower bound. \Cref{lem:derivative} supplies the missing
-implication only for simultaneous local guarantees.
+and cannot be recovered from these gradients. The gradients test the action of the rule on one line.
+Requiring a single rule to handle every centre in a neighbourhood
+tests all directions in \cref{lem:derivative}.
 
 \subsection{How much improvement can reach the latent task?}\label{sec:joint}
 
@@ -309,17 +306,16 @@ the evaluator, then for all such tilts
 The first term is necessary in the worst case, even with unlimited
 training, by taking $G=\lambda I$ and opposite tilts.
 
-There is a subtlety in trying to reverse \eqref{eq:robust}.
-The error allowance $\delta/\lambda$ can be loose in directions
-of high curvature. To obtain a matching comparison we first measure
-uncertainty in the same units as task error, then give the exact
-directional statement for Euclidean tilts.
+In directions of high curvature, the scalar allowance
+$\delta/\lambda$ may exceed the largest possible shift of the
+minimiser. We obtain an exact comparison by measuring tilt and
+task error in dual norms. We then return to Euclidean tilts.
 
 \begin{corollary}[Training for a latent target]\label{cor:latent}
-Fix a known uncertainty model
-$\|h\|_{G^{-1}}\le b_G$, where $0\le b_G\le
-\delta/\sqrt{\lambda_{\max}(G)}$. Use the training and deployment
-class of \cref{thm:rule}. Require, on one training event of
+Fix a family of tilt sets $\|h\|_{G^{-1}}\le b_G$ with
+$0\le b_G\le\delta/\sqrt{\lambda_{\max}(G)}$.
+Use the training and deployment class of \cref{thm:rule}, with
+$b_G$ entering the loss criterion only. Require, on one training event of
 probability at least $0.9$, that every $0<\|y\|_G\le R_0$ satisfy
 \begin{equation}\label{eq:excess}
  \sup_{\|h\|_{G^{-1}}\le b_G}

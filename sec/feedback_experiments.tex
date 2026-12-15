@@ -1,16 +1,12 @@
 \section{Experiments on recursive self-improvement}\label{sec:feedbackexp}
 
-These experiments test the two halves of the main line: what
-self-application adds to fixed evidence (\cref{thm:feedback}), and where
-the verifier caps the gain (\cref{thm:verify}). In the first test we
-know the evaluator Hessian, so we score a learned rule in its worst
-direction without drawing test centres. In the second the learner
-repeatedly moves and re-estimates its rule on a nonlinear objective,
-and we measure its distance to two distinct optima, one of which it
-never observes.
-Online Appendix~1 gives implementation details and additional
-comparisons. All intervals below are pointwise paired $95\%$
-Student intervals for Monte Carlo means.
+We first hold the observations fixed and vary how each rule uses
+them. Known quadratic curvature lets us evaluate the worst direction
+and check when the learner can certify its own performance. We then
+alternate rule updates and solution steps on Covertype, where the
+verifier and the full data define different optima. Online Appendix~1
+gives the protocols. Intervals in this section are pointwise paired
+$95\%$ Student intervals for Monte Carlo means.
 
 \subsection{What improves when the rule is applied to itself?}
 
@@ -35,8 +31,8 @@ control applies the same number of revisions using only the first
 fit. A \emph{restart} control starts at $D_0$ at each checkpoint $j$
 and carries out $j$ revisions using the latest fit throughout.
 All three retain the preceding matrix when a proposal has an
-eigenvalue outside $(0,2]$. This guard ensures positive definiteness
-and bounds the norm, but not contraction. The \emph{direct}
+eigenvalue outside $(0,2]$. This guard bounds the norm of a positive definite proposal.
+We test contraction separately. The \emph{direct}
 control uses the inverse of the current fit with eigenvalues of the
 fit floored at $1/2$. Each comparison shares the recursive policy's
 query stream. The first-fit control could stop collecting data after
@@ -52,9 +48,7 @@ The expression follows from the symmetric power in
 \cref{lem:derivative}. If $\rho\ge1$, arbitrarily small initial
 errors in an extreme direction preclude the guarantee at any given
 finite $K$. We record a failure and charge the cap of 5,000 steps
-in that case or when the required count exceeds the cap. These are
-calculated worst-direction costs; the grid also covers easy spectra
-and early versions outside the hypotheses of the minimax rate.
+in that case or when the required count exceeds the cap. We use this same score across all spectra and checkpoints.
 
 \begin{figure}[htbp]
 \centering
@@ -91,15 +85,13 @@ These are paired evaluations, with no training rounds included in $K$.}
 \paragraph{Information and numerical inversion.}
 At $T=24$ the direct inverse saves a mean of $5.286$ deployment steps
 over the recursive rule, with paired interval $[5.175,5.397]$.
-The gap is already small at $T=56$ and disappears in step counts
-at $T=136$ (\cref{tab:prefix}). At the last checkpoint, repeating
-the arithmetic on the first fit costs $4.768$ extra steps
-$[4.578,4.958]$. Restarting from scratch with the latest fit
-achieves the same mean number of steps as carrying the rule forward.
-The late improvement over the first fit therefore comes from new
-measurements, not from the intermediate matrices, as
-\cref{thm:feedback} predicts: self-application compounds the evidence
-it receives and adds none.
+At $T=56$ the mean difference is $0.024$ steps. At $T=136$,
+recursion, restart and direct inversion each require three steps
+on average (\cref{tab:prefix}). Repeatedly updating on the first fit
+costs $4.768$ additional steps $[4.578,4.958]$. Restart reaches the
+same final step count as recursion using just the latest pooled fit.
+The data collected after the first block thus account for the late
+gain in this comparison.
 
 \paragraph{Does training pay for itself?}
 At $T=24$ the recursive rule costs $34.52$ rounds on average for
@@ -110,20 +102,17 @@ tasks the comparison becomes $142$ versus $148$. With six workers
 each training round instead costs six gradient calls. At equal call
 prices the same final rule first saves calls at twelve tasks, since
 $6\cdot136/(74-3)$ lies between eleven and twelve. Counts exclude
-factorisation and communication. The comparison is within the
-stationary class of \cref{thm:rule}; a solver that changes its
-coefficients each step, such as the Chebyshev polynomial, has a 20-step
-interval guarantee for this spectrum without training (Online
-Appendix~1).
+factorisation and communication. For comparison, a time-dependent Chebyshev schedule with
+unrestricted step lengths gives a 20-step guarantee on this spectral
+interval without training (Online Appendix~1).
 
-\paragraph{What happens outside the favourable regime?}
+\paragraph{Sensitivity to initialisation and noise.}
 \Cref{tab:stress} gives the full grid for the two principal policies.
 At $\kappa=256$ and low noise, the initial scalar leaves a large
 residual. Even with exact fits the residual after eight revisions
-would be $(255/257)^{256}\simeq0.1353$. The observed median of
-$0.1428$ is close to this value: eight squarings from a nearly
-singular start, not the evidence, limit the rule, and the direct
-inverse of the same fit reaches $0.0155$. At
+would be $(255/257)^{256}\simeq0.1353$. The observed median of $0.1428$ is close to this value.
+Direct inversion of the same fit reaches $0.0155$, indicating how much
+accuracy is available beyond the eight revisions. At
 $\kappa=4$ and high noise, 247 of the 500 recursive runs reject
 at least one proposal. At the last epoch the median is $0.1299$
 but the 90th percentile is $1.3102$. In 69 runs the recursive rule
@@ -163,8 +152,8 @@ this experiment. At $\kappa=16$, $\sigma=0.04$ and $T=136$, retaining
 only the diagonal of the fit before clipping and inversion gives
 median residual $0.0114$. Performing the same operation in a single
 independently rotated basis and transforming back gives $1.7256$
-with no hits. A correct structural restriction can save information.
-The minimax comparison permits arbitrary orientations.
+with no hits. The benefit of retaining the diagonal depends on knowing the
+eigenbasis.
 
 \subsection{Can the learner recognise a good version?}\label{sec:stopexp}
 
@@ -176,8 +165,8 @@ a $10^{-4}$ reduction in four steps. We use the computable bound of
 We compare two choices of confidence radius with total failure
 budget $0.1$ per trajectory. One uses the analytic covering bound.
 The other calibrates the exact Gaussian error law by an independent
-order statistic (\cref{app:pivot}). Neither uses the true Hessian
-when deciding to stop.
+order statistic (\cref{app:pivot}). Both decisions use the observations, the design and the known
+noise scale.
 
 At $\kappa=16$, $\sigma=0.04$, the actual residual already meets the
 criterion in 496 of 500 runs at round 56. The median certified upper
@@ -186,16 +175,14 @@ With the calibrated radius every run first certifies at round 104,
 saving the last 32 training rounds. The analytic bound still
 certifies none at round 136. Its median upper bound is $0.1723$,
 compared with $0.0638$ after calibration and an actual median
-residual of $0.0224$. Even an exact distributional calculation
-leaves a gap between achieving a reduction and knowing that it
-has been achieved.
+residual of $0.0224$. For the 496 rules first reaching the threshold at round 56,
+certification thus takes another 48 rounds.
 
 At $\kappa=4$, $\sigma=0.16$, the calibrated bound at the final
 checkpoint certifies strict contraction in 419 runs. All 419
 contract, while 12 further runs contract without certification.
-None is certified at $0.1$. The policy abstains when the data are
-insufficient, and every certified rule contracts. Its coverage
-guarantee rests on the Gaussian noise model.
+None is certified at $0.1$. The two thresholds distinguish a rule that reduces error from one
+that guarantees the specified four-step reduction.
 
 \subsection{Repeated revision under imperfect verification}\label{sec:interleaved}
 
@@ -230,11 +217,10 @@ The other directly inverts each newly clipped fit. They use the same
 random rotations and sampled indices as the recursive policy,
 centred on their own iterates. We also give a scalar rule $I/L$
 and a safeguarded BFGS solver the entire round budget for exact
-verifier gradients. BFGS uses deployment history and lies outside
-the class of \cref{thm:rule}. With a nonlinear objective, minibatch
-noise and interleaved exact gradients, this test asks how the
-verification floor of \cref{thm:verify} shapes a concrete learning
-problem.
+verifier gradients. BFGS updates its inverse using the deployment history. The
+comparison of revision and freezing holds the probe schedule fixed.
+The scalar and BFGS controls show what the same number of rounds
+buys when spent entirely on exact gradients.
 
 \begin{figure}[htbp]
 \centering
@@ -270,22 +256,34 @@ and $0.04369$ apart for the small and large subsets, respectively.}
 \label{tab:interleaved}
 \end{table}
 
-\paragraph{Revision reaches the verifier, not the target.}
-Against freezing, revision reduces the mean distance to the verifier
-by $0.04563$ and $0.03567$ for the two sizes, more than a thirtyfold
-reduction. Its distance to the target, $0.16878$ and $0.04357$,
-matches the gap between the optima, $0.16918$ and $0.04369$, to within
-$0.0005$. The gain in target distance over freezing is therefore small
-and its sign depends on the verifier: $-0.00924$ with interval
-$[-0.01449,-0.00398]$ at the smaller size, where the residual
-optimisation error of the frozen rule partly offsets verifier error,
-and $+0.00852$ with interval $[0.00547,0.01156]$ at the larger size
-(\cref{fig:verifier,tab:interleaved}). BFGS, which solves the verifier
-to $10^{-6}$, ends almost exactly at the gap, and the scalar control
-ends within $0.002$ of it. Every method that solves the verifier
-accurately stops at the verification floor. A verifier-size sweep on
-Covertype and California housing in Online Appendix~1 measures the
-gap between optima without residual optimisation error.
+\paragraph{When does a better verifier solution help the target?}
+Define the gain as distance under freezing minus distance under
+continued revision. At round 72 the mean verifier gains are $0.04563$
+and $0.03567$ for the smaller and larger subsets, respectively.
+All 60 pairs at each size favour revision on this measure.
+For the full-data target, 25 of 60 pairs favour revision at 1,024 rows
+and 49 of 60 at 8,192. The corresponding mean gains are
+$-0.00924$ $[-0.01449,-0.00398]$ and
+$0.00852$ $[0.00547,0.01156]$
+(\cref{fig:verifier,tab:interleaved}).
+Pairing the sizes by permutation gives a difference in mean target
+gain of $0.01775$ $[0.01257,0.02294]$.
+
+To see why the signs differ, let $e=x-\xh$ be the optimisation
+residual and $b=\xh-\xs$ the offset from the full-data optimum
+to the verifier optimum. Then
+\begin{equation}\label{eq:alignment}
+ \|x-\xs\|^2=\|e\|^2+\|b\|^2+2\langle e,b\rangle .
+\end{equation}
+Both policies face the same $b$ within a pair. At 1,024 rows the
+mean reduction in $\|e\|^2$ is $0.00279$, while the cross term
+increases by $0.00639$. The frozen rule's residual had partly
+cancelled the verifier offset. At 8,192 rows the reduction of
+$0.00141$ exceeds the increase of $0.00058$. Online Appendix~1
+reports the paired calculation. The gap $\|b\|$ is the distance
+attained by solving this particular verifier exactly. The relative
+direction of $e$ and $b$ determines whether an intermediate iterate
+can be closer to the target.
 
 \paragraph{The comparison depends on what is charged.}
 Each probing policy spends 240 minibatch and 24 exact calls. The
@@ -295,5 +293,5 @@ gradient. At 8,192 rows the same minibatch uses one eighth as many.
 This accounts for the reversal in equivalent passes in
 \cref{tab:interleaved}. We count a worker's query as a call, and a
 set of simultaneous worker queries as a round. Keeping the probes in
-the frozen control isolates the change of rule; a deployed frozen
-policy would skip them after cycle one.
+the frozen control isolates the change of rule. A frozen policy
+could skip these probes after cycle one in deployment.

@@ -1,14 +1,10 @@
 \section{Applying the improver to itself}\label{sec:recursive}
 
-Identification yields a matrix estimate. We now let the improver
-revise itself: the same linear map that updates solutions updates its
-own parameters. The update is the classical Newton--Schulz iteration;
-what is new is its interaction with the trajectories that supply its
-data and with the error of the evaluator. Self-application squares the
-residual of the rule and adds the error of the current fit
-(\cref{thm:feedback}), so it compounds evidence without creating it.
-\Cref{sec:transfer} shows that this residual is exactly what a reusable
-improver must make small.
+Suppose the learner has collected a new block of gradients. It can
+recompute a rule from the fitted curvature or apply its current rule
+to the errors that the fit reveals. We analyse the second choice.
+We count matrix operations, gradient observations and travel
+between queries separately.
 
 \subsection{A rule that acts on both solutions and rules}
 
@@ -30,20 +26,15 @@ current rule once to its own residual on these tasks.
  &=D_j-\mathcal U_{D_j}(\widehat G_jD_j-I)
    =2D_j-D_j\widehat G_jD_j . \label{eq:self}
 \end{align}
-The equality preserves symmetry. The response used to construct
-version $j+1$ is version $j$ itself. The matrix products require no
-fresh access to a Hessian-vector product oracle. The residual is
-computed on the fitted model, so the learner pays for acquiring the
-fit. We count the matrix operations separately from physical rounds.
+Since $D_j$ and $\widehat G_j$ are symmetric, so is the proposal.
+The learner uses the fitted matrix for every product in
+\eqref{eq:self}. All observations enter through $\widehat G_j$.
 
-For fixed $\widehat G_j$, \eqref{eq:self} is the Newton--Schulz
-inverse iteration \citep{schulz1933}. This identity prevents us from
-attributing a statistical gain to matrix arithmetic. With a direct
-linear solver, the fitted inverse is already available. Repeating
-\eqref{eq:self} on the same observations can reduce numerical
-inversion error but cannot resolve an unobserved direction. The
-case in which each version influences the next experiment is the
-one of interest here.
+For a fixed fit the proposal is one Newton--Schulz step
+\citep{schulz1933}. Repeating it refines the numerical inverse of
+that fit. In a sequence of experiments, both the fit and the rule
+can change. The following protocol lets each version of the rule
+influence where the next observations are collected.
 
 \paragraph{An executable sequence of revisions.}
 The following protocol uses only the noisy oracle during training.
@@ -65,9 +56,8 @@ epochs $J$. At each epoch do the following.
 For a single fixed task, one can instead alternate these blocks with
 ordinary solution updates. If all workers accompany the new centre,
 each ordinary move is charged once in parallel time. The next
-excursions start there and return to that centre. We analyse this
-extension separately, since exact interleaved gradients would enlarge
-the information set of the query-only learner.
+excursions start there and return to that centre. \Cref{sec:interleaved} uses this schedule and charges separately
+for exact gradients between blocks.
 
 \subsection{A recursion for the quality of the rule}
 
@@ -111,11 +101,16 @@ $\rho_{j+1}\le\rho_j/4+25e/16$. Sum the geometric recursion.
 The last assertion follows from $2b_{j+1}=(2b_j)^2$.
 \end{proof}
 
-The theorem bounds an envelope rather than each revision: at
-$D_j=G^{-1}$ any nonzero $E_j$ raises $\rho$ from zero, while a large
-fit error has little effect in directions where $I-R_j$ is small. The
-experiments therefore report both the fit error and the residual of the
-updated rule.
+For $0<\rho_j<1$, \eqref{eq:rhorate} guarantees a strict improvement
+whenever
+\[
+ \|E_j\|<\frac{\rho_j(1-\rho_j)}{(1+\rho_j)^2}.
+\]
+As the rule approaches $G^{-1}$ the required fit becomes more precise.
+At $D_j=G^{-1}$ the new residual is exactly $E_j$.
+For a comparison based on observed gradients, \cref{app:certify}
+bounds the residuals of both the current rule and the proposal on
+the same data.
 
 \paragraph{Repeated computation on a stale estimate.}
 Let all epochs use one matrix $\widetilde G\succ0$ and start with
@@ -128,22 +123,19 @@ evaluator is
  E=G^{-1/2}(\widetilde G-G)G^{-1/2}.
 \]
 For $E=-eI$, $0<e<1$, this equals $e/(1-e)$, which can exceed one.
-Thus numerical convergence of the rule revision is compatible with
-divergence of subsequent solution updates. This effect concerns an
-error in learning the evaluator. The location ambiguity of
-\cref{thm:verify,prop:floor} remains even if $\widetilde G=G$.
+For example, a fit $\widetilde G=G/3$ produces a limiting residual
+of two. The unshortened solution step then doubles the error in norm
+even though the inversion has converged.
 
 \subsection{Which observations can be pooled?}\label{sec:blocks}
 
-The exact law in \cref{lem:law} applies to fixed locations. In a
-feedback loop, conditioning on the entire final design can reveal
-past noise. There is nevertheless an exact Gaussian calculation for
-a useful family of adaptive experiments.
+A rotation chosen from past gradients generally makes the design
+random. For blocks with isotropic scatter, rotational invariance
+preserves the fixed-design error law at each prescribed checkpoint.
 
 \begin{proposition}[Predictable blocks with isotropic scatter]\label{prop:blocks}
 Let the centre and rotation of each block be chosen from earlier
-observations. Within block $j$, take all positions before observing
-any of its responses, in the sense of fixing the path in advance.
+observations. Fix the path of block $j$ before observing its first response.
 Use block-centred displacements $z_{ij}$ satisfying
 $\sum_i z_{ij}=0$ and $\sum_i z_{ij}z_{ij}^\top=s_jI$ for deterministic
 $s_j>0$. The index $i$ here ranges over all queries in the block.
@@ -186,10 +178,9 @@ is exactly
 \begin{equation}\label{eq:fragment}
  \left(\frac{4J^3h^3+2Jh}{J(4h^3+2h)}\right)^{1/2}.
 \end{equation}
-For large $h$ it is close to $J$. This is a cost of restarting
-these paths in order to revise early. It is not a general lower
-bound on the number of revisions possible along a path. A learner
-is free to process intermediate observations without returning.
+For large $h$ the ratio approaches $J$. The loss comes from
+restarting the path at each checkpoint. Processing the intermediate
+observations of a single long excursion preserves its scatter.
 
 \subsection{Charging the feedback needed for each revision}
 
@@ -209,10 +200,10 @@ This calculation fits the evaluator, so no additive curvature
 discrepancy is charged to this target. Accuracy relative to $H$
 would incur the additional $\beta$ in \cref{thm:fixed}.
 
-\begin{corollary}[A charged recursion]\label{cor:paid}
+\begin{corollary}[Training rounds for successive revisions]\label{cor:paid}
 Suppose $\rho_0\le1/4$ and $0<q<1/4$. There is a schedule of
-$J=O(1+\log\log(1/q))$ self-applications with independent fresh
-blocks such that $\rho_J\le q$ with probability at least $1-\eta$,
+$J=O(1+\log\log(1/q))$ self-applications using fresh observations in each
+block such that $\rho_J\le q$ with probability at least $1-\eta$,
 $0<\eta<1/2$. A sufficient total number of training rounds is
 \[
  C'\left[Jm+\left(\frac{mU_\ell}{q}\right)^{2/3}
@@ -240,14 +231,11 @@ $(1/5)/(1-1/5)=1/4$. Split the failure budget equally between
 initialisation and the subsequent recursion if both are required.
 \end{proof}
 
-The initial inverse can also be approximated by applying
-\eqref{eq:self} repeatedly on a fixed positive definite preliminary
-fit, using a smaller fitting error to allow numerical slack.
-The displayed cost counts observations and movements. Each dense
-revision takes $O(d^3)$ arithmetic operations, as does a direct
-inverse. A policy that trains only for its final version can use
-one sufficiently accurate fit. The merit of successive revisions
-must then come from early use, changes of environment, or a separate
-computational constraint. The next section specifies a task for
-which learning a uniformly good final version has a matching
-statistical lower bound.
+At fixed confidence, write $N_q=(mU_\ell/q)^{2/3}$. The schedule
+costs $O(Jm+N_q)$ rounds. The $Jm$ term pays for covering the
+directions afresh at each revision. When $N_q\ge Jm$ and $\beta=0$,
+the schedule has the same order as a single fit at final accuracy.
+A dense self-update and a direct inverse each take $O(d^3)$ operations.
+The difference is when intermediate rules become available for use.
+We next derive the cost that any learner must pay for the quality
+of its final rule.

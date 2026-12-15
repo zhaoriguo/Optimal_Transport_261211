@@ -1,19 +1,18 @@
-A self-improving system revises two things: its candidate solutions
-and the rule that produces them. We ask what such a system can learn
-when it sees only an imperfect evaluator and must move to collect
-feedback. In RSI-OT the workers form a probability measure, and optimal
-transport measures both the reliability of the evaluator and the cost
-of exploration. Three results form one picture. First, if the evaluator's error is $\delta$-Lipschitz
-in $W_1$, no sequence of self-revisions can guarantee accuracy better than
-$\delta/\lambda$ for the optimum of a $\lambda$-convex objective, and
-Wasserstein proximal steps attain this radius. Second, a frozen rule
-can contract every nearby task at rate $q$ only if its derivative encodes
-the inverse curvature to relative accuracy $q$, and the linear rule then
-suffices; learning it with $n$ workers that move at most $r$ per round takes
-$\Theta(\max\{m,(m d\sigma/(\lambda rq\sqrt n))^{2/3}\})$ rounds,
-$m=\max\{1,d/n\}$, even for adaptive learners, so scarce workers pay for
-turning. Third, applying the rule to itself squares its residual up to
-the error of the fresh evidence, so $O(\log\log(1/q))$ revisions match
-this rate when noise dominates. Experiments separate gains from new
-evidence and from arithmetic, and on Covertype the improver approaches its verifier while its target error
-stays at the verification gap.
+How much exploration does it take to learn a reusable update rule
+from an imperfect evaluator? We study RSI-OT, a model of recursive
+self-improvement in which a population moves to collect noisy gradients.
+The same matrix updates solutions and acts on its own residual. On quadratics with shared curvature, we require
+one fixed function of the current gradient to reduce error on every
+nearby task. Its derivative at zero, when symmetric, must approximate
+inverse curvature. Under a movement limit and additive Gaussian noise,
+we prove matching bounds on training rounds, even for adaptive learners.
+In dimension $d$, the noise term scales as $n^{-1}$ for $n\le d$
+workers and as $n^{-1/3}$ for $n\ge d$. Successive
+self-updates with increasingly precise fits attain the rate when
+this term dominates.
+Under $\lambda$-convexity, a $\delta$-Lipschitz evaluator error in
+$W_1$ leaves a sharp worst-case $W_2$ radius $\delta/\lambda$.
+For hidden linear tilts, the training rate governs excess error above
+the corresponding uncertainty radius. On Covertype, continued revision
+brings solutions closer to the verifier optimum at both subset sizes,
+while its effect on distance to the full-data optimum changes sign.

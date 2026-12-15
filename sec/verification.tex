@@ -1,10 +1,10 @@
-\section{A limit shared by all versions of the improver}\label{sec:verification}
+\section{Target accuracy under imperfect verification}\label{sec:verification}
 
-We first allow the learner to know the entire evaluator at each
-round. This isolates a source of error that persists when both
-computation and exploration are free. We also give an attaining
-dynamics with a finite proximal step. Later sections charge for
-obtaining and acting on local information.
+Suppose the learner can inspect the entire evaluator at each round.
+How close can it get to the latent optimum? The answer follows from
+two comparisons. A proximal update contracts distance up to a term
+set by the evaluator error. Two targets with the same evaluator show
+that this term is sharp.
 
 \subsection{A population result}
 
@@ -22,7 +22,7 @@ $\nu_s=\operatorname{Law}((1-s)Y_0+sY_1)$,
        -\frac{\lambda}{2}s(1-s)D^2,\qquad 0\le s\le1 .
 \end{equation}
 $\lambda$-strongly convex potential energies satisfy it by integrating
-the pointwise inequality; the formulation by joint laws also covers
+the pointwise inequality. Joint laws allow the populations to contain
 atoms.
 
 Fix $\tau>0$ and consider the implicit transport step of
@@ -31,8 +31,8 @@ Fix $\tau>0$ and consider the implicit transport step of
  \mu_{t+1}\in\argmin_{\nu\in\mathcal P_2}
        \left\{F(\nu)+E_t(\nu)+\frac1{2\tau}W_2^2(\nu,\mu_t)\right\}.
 \end{equation}
-The system needs access only to the sum. Neither $E_t$ nor its
-variation across time needs to be known separately.
+The learner uses the observed sum $\widehat F_t=F+E_t$ in this
+minimisation. The error field may vary from round to round.
 
 \begin{theorem}[Verification radius]\label{thm:verify}
 Let $\mathcal C(\lambda,\delta)$ be the class of pairs $(F,(E_t)_{t\ge0})$
@@ -45,7 +45,7 @@ $\mathcal C(\lambda,\delta)$ every sequence of exact steps satisfies
  (1+\lambda\tau)d_{t+1}^2
  &\le d_t^2-W_2^2(\mu_t,\mu_{t+1})+\tau\delta^2/\lambda ,
  \label{eq:energyverify}\\
- d_T^2&\le q^Td_0^2+(1-q^T)(\delta/\lambda)^2 .
+ d_T&\le q^Td_0+(1-q^T)\delta/\lambda .
  \label{eq:radius}
 \end{align}
 Conversely, let $\mu_0=\delta_0$, $R\ge\delta/\lambda$ and
@@ -55,8 +55,8 @@ $\widehat\mu_T$ has
 $\sup_{\mathcal C_R}\E\,W_2(\widehat\mu_T,\mu^\star)\ge\delta/\lambda$,
 and two static quadratic potentials suffice. Hence
 $\lim_{T\to\infty}\inf_{\rm protocols}\sup_{\mathcal C_R}
-\E\,W_2(\widehat\mu_T,\mu^\star)=\delta/\lambda$. The lower bound
-allows arbitrary updates to the improver.
+\E\,W_2(\widehat\mu_T,\mu^\star)=\delta/\lambda$. The lower bound holds for arbitrary revisions of the update
+rule.
 \end{theorem}
 
 \begin{proof}
@@ -73,12 +73,23 @@ Under the same law, $W_1(\nu_s,\mu_{t+1})\le sD$. Optimality in
        &+\tfrac1{2\tau}
           \{d_t^2-W_2^2(\mu_t,\mu_{t+1})-D^2\}.
 \end{align*}
-Letting instead $s\uparrow1$ in \eqref{eq:geodesic} for the same
-joint law and using $F(\nu_s)\ge F(\mu^\star)$ gives
-$F(\mu_{t+1})-F(\mu^\star)\ge\lambda D^2/2\ge\lambda d_{t+1}^2/2$. Use
-$\delta D\le\lambda D^2/2+\delta^2/(2\lambda)$ and
-$D\ge d_{t+1}$ to get \eqref{eq:energyverify}. Dropping the movement
-term and summing the geometric series proves \eqref{eq:radius}.
+Since $F(\nu_s)\ge F(\mu^\star)$, dividing \eqref{eq:geodesic}
+after rearrangement by $1-s$ and taking $s\uparrow1$ gives
+$F(\mu_{t+1})-F(\mu^\star)\ge\lambda D^2/2$.
+Using $\delta D\le\lambda D^2/2+\delta^2/(2\lambda)$ and
+$D\ge d_{t+1}$ proves \eqref{eq:energyverify}.
+
+For the distance bound, keep the linear term $\delta D$. Under the
+joint law, the reverse triangle inequality in $L^2$ gives
+$W_2(\mu_t,\mu_{t+1})=\|X-Y_0\|_{L^2}\ge|d_t-D|$. Hence
+\[
+ 0\le-\lambda D^2+\delta D+
+ \frac{d_t^2-(d_t-D)^2-D^2}{2\tau}
+ =D\big\{\delta+d_t/\tau-(\lambda+1/\tau)D\big\}.
+\]
+It follows, also for $D=0$, that
+$d_{t+1}\le D\le qd_t+(1-q)\delta/\lambda$.
+Iteration gives \eqref{eq:radius}.
 
 For the lower bound take a unit vector $u$ and let $a=\delta/\lambda$.
 Consider the two targets and error fields
@@ -97,23 +108,21 @@ $d_0=a$. Combining this with the upper bound at $d_0\le R$ proves
 the limiting assertion.
 \end{proof}
 
-\paragraph{What is sharp.}
-The constant is a worst-case radius in distance. The example uses
-a persistent error field, so independent computational randomness
-cannot resolve the ambiguity. The transient factor in
-\eqref{eq:radius} is an upper bound for a specified step. A minimiser $\widehat\nu$ of a static evaluator $F+E$ has no transient:
-the argument above with base $\widehat\nu$ and no transport term gives
-$0\le-\lambda D^2+\delta D$, so $W_2(\widehat\nu,\mu^\star)\le\delta/\lambda$. If the initial radius is smaller than
-$\delta/\lambda$, doing nothing already beats that distance and the
-two-instance lower bound does not apply. The result says nothing
-about the sign of the error on a particular validation set.
+\paragraph{Equality along a proximal trajectory.}
+In one dimension take $F(\mu)=\int\lambda x^2/2\,d\mu(x)$ and
+$E_t(\mu)=-\delta\int x\,d\mu(x)$. From a point mass at $x_0\ge0$,
+the iterates remain point masses at
+$x_{t+1}=qx_t+(1-q)\delta/\lambda$, giving equality in
+\eqref{eq:radius} at every horizon. For a static evaluator, any of
+its minimisers is a fixed point of \eqref{eq:jko} and hence lies
+within $\delta/\lambda$ of $\mu^\star$. When $R<\delta/\lambda$,
+keeping the initial point gives the tighter guarantee $R$.
 
-\subsection{A finite information budget and external feedback}
+\subsection{How much can an independent audit resolve?}
 
-The symmetry in the proof gives a way of stating what new evidence
-would have to accomplish. Let $P_+,P_-$ be the full transcript laws
-for the preceding pair, this time allowing an additional information
-source. With $\operatorname{TV}$ the total variation distance,
+Let $P_+,P_-$ be the full transcript laws for the two targets in
+the proof of \cref{thm:verify}, now with an additional source of
+information. Keep $a=\delta/\lambda$. With $\operatorname{TV}$ the total variation distance,
 \begin{equation}\label{eq:tv}
  \max_\pm \E_\pm W_2(\mu_T,\mu_\pm^\star)
  \ \ge\ a\{1-\operatorname{TV}(P_+,P_-)\}.
@@ -121,10 +130,8 @@ source. With $\operatorname{TV}$ the total variation distance,
 Indeed integrate the sum of distances against the common part of
 the two laws, of mass $1-\operatorname{TV}$. The same argument
 applies to randomised outputs by including the independent seed.
-It is the statistical distinguishability of the two worlds that
-matters here.
 
-For example suppose at most $b$ external audits are permitted.
+Suppose at most $b$ external audits are permitted.
 At a predictable location $x$ and direction $v$ with $\|v\|\le1$, an
 audit returns $v^\top\nabla f_\pm(x)$, where
 $f_\pm(x)=\tfrac\lambda2\|x\mp au\|^2$, with independent Gaussian noise of variance
@@ -194,14 +201,14 @@ strong convexity then bound the distance of the weighted mean by
 \]
 This follows also for the root mean square distance of a sampled
 candidate. The corresponding expected-distance recursion follows by
-conditioning. A better proposal distribution can reduce $s$. It
-cannot distinguish the pair in \cref{thm:verify}.
+conditioning. Improving the proposal distribution reduces the contribution of
+the covering distance $s$ whenever it places a candidate closer to
+the proximal minimiser.
 
-\paragraph{Two different error assumptions.}
-The global $W_1$ condition covers nonlinear errors with bounded
-gradient and in particular linear biases. Two different quadratic
-Hessians on all of $\R^d$ generally give an unbounded gradient
-difference. We therefore state the curvature experiment separately
-and use only a local condition at the evaluator optimum for its
-deployment bound. The lower-bound pair above lies in the intersection
-of the two models.
+\paragraph{From population bias to local curvature.}
+A linear bias satisfies the global $W_1$ condition. A change of
+quadratic Hessian produces a gradient discrepancy that grows along
+some ray. For this reason \cref{sec:model} measures the discrepancy
+between Hessians directly, and \cref{sec:deploy} bounds the gradient
+bias at the evaluator optimum. The opposite linear tilts used above
+belong to both models.

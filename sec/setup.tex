@@ -1,12 +1,11 @@
-\section{Learning a self-model under transport constraints}\label{sec:model}
+\section{Learning curvature under transport constraints}\label{sec:model}
 
-How many physical rounds does a rule update cost? We begin with the
-statistical experiment of recovering a full matrix, then use it to
-derive the training cost of a reusable update rule in
-\cref{sec:transfer}. The learner observes gradients of the evaluator.
-It has no direct access to the latent task. We call its estimate of
-local curvature a self-model because it predicts the change of its
-own feedback under a proposed displacement.
+A learner choosing a displacement needs to predict how its gradient
+will change. For a quadratic evaluator the Hessian makes this
+prediction exact. We first determine the number of rounds needed to
+estimate that matrix from a moving population. In \cref{sec:transfer}
+we use the resulting bounds to price a rule by its performance on new
+tasks.
 
 \subsection{A noisy affine gradient}
 
@@ -33,10 +32,9 @@ It then receives
  Y_{it}=Gx_{it}+b+\xi_{it},\qquad
  \xi_{it}\ \text{independent with law }\N(0,\sigma^2 I),\quad \sigma>0 .
 \end{equation}
-Each position yields one vector observation, including repeated visits.
-There is no initial observation. The policy can pool all past responses.
-No exact gradients, objective values or other information about the
-instance are available during identification.
+The transcript consists of these observations and the policy's own
+randomness and actions. Queries begin after the first move, and each
+visit, including a repeated visit, supplies one new vector.
 
 \subsection{Two movement budgets}
 
@@ -98,8 +96,8 @@ The first term in $\mathcal T$ reflects the number of positions needed
 to cover the space. For $n\le d$, the two terms cross when
 $d\sigma^2/(a^2r^2)=1$. For $n\ge d$ the one-round scale is reached
 when $n$ is at least of order $d^2\sigma^2/(a^2r^2)$ as well as $d$.
-These are order statements. For instance, a single closed round cannot
-reveal any curvature.
+For closed designs this constant-round regime still requires a
+nontrivial excursion away from the seed.
 
 The spectral width condition excludes cases where the target accuracy
 can be met with a constant matrix. It permits $a=\lambda/4$ whenever
@@ -122,7 +120,6 @@ of the adaptive optimum even under the relaxed benchmark.
 \paragraph{Proof strategy.}
 We first solve the regression problem conditional on a \emph{fixed}
 design (\cref{sec:fixed}). This gives the upper bound by an explicit
-construction (\cref{sec:design}). A fixed-design risk bound alone cannot
-be applied to adaptively chosen locations. Instead, we control the
-spectrum of every feasible occupation measure, then condition a Gaussian
-prior on the complete transcript (\cref{sec:lower}).
+construction (\cref{sec:design}). For adaptive designs, locations encode earlier noise. We bound
+the spectrum of every feasible occupation measure and then condition a
+Gaussian prior on the full transcript (\cref{sec:lower}).
