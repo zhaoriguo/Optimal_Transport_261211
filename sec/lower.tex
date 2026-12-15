@@ -76,8 +76,8 @@ subspace. This is where the two powers of $m$ in \eqref{eq:weak} arise.
 \subsubsection{From weak directions to an adaptive lower bound}
 
 \begin{lemma}[Conditional uncertainty]\label{lem:posterior}
-Suppose $L-\lambda\ge32a$. Consider a policy for which every realised
-$M$ has at least $l=\lceil d/2\rceil$ eigenvalues at most
+Suppose $L-\lambda\ge32a$. Consider a policy for which, for every policy seed and every sequence
+of responses, the resulting $M$ has at least $l=\lceil d/2\rceil$ eigenvalues at most
 $d\sigma^2/(32a^2)$. Even with $b=0$ known and $B=0$, some admissible
 $H$ gives failure probability greater than $1/8$ at tolerance $a$.
 \end{lemma}
@@ -164,7 +164,8 @@ $T\ge4\lceil d/n\rceil$ and $w=(L-\lambda)/2$,
  \mathcal R_{2,T}\ \asymp\ \mathcal R_{{\rm cl},T}\
  \asymp\ \min\left\{w,\ \beta+\frac{d\sigma m}{r\sqrt{nT^3}}\right\}.
 \]
-For $nT\le d/2$, both risks are of order $w$.
+Without the restriction on $T$, whenever $nT\le d/2$ both risks lie
+between $w/128$ and $w$.
 \end{corollary}
 
 \begin{proof}

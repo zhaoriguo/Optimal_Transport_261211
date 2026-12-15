@@ -1,10 +1,12 @@
 \section{When learning the rule is necessary}\label{sec:transfer}
 
-A single task may reveal only one column of a matrix and still be
-solved exactly. To ask about the quality of an improver itself, we
+We now ask when the improver itself has improved. A single task may
+reveal only one column of a matrix and still be solved exactly, so
+success on one trajectory says little about the rule. We therefore
 evaluate the rule on all local directions after its training data
-have been collected. The distinction between these two objectives
-determines which lower bound is relevant.
+have been collected. This uniform requirement makes learning the
+inverse curvature necessary (\cref{lem:derivative}), and the transport
+budget sets its price (\cref{thm:rule}).
 
 \subsection{A reusable local rule}
 
@@ -19,12 +21,13 @@ with this $G$ and an arbitrary intercept. After training a new
 centre $y$ is chosen. Its exact gradients become available during
 deployment. Every task starts at zero, and
 $\|y\|_G\le R_0:=\sqrt\lambda\,r/2$. The case of an imperfect
-target with a different centre is addressed below.
+target with a different centre is treated in \cref{sec:joint}.
 
 A learner returns a time-independent response $\mathcal U$ of the
 current gradient, with $\mathcal U(0)=0$. It may encode the entire
-training history. We require differentiability at zero and a
-symmetric derivative $D=\mathcal U'(0)$. We incorporate any radial
+training history. We require $\mathcal U$ to be Fr\'echet differentiable
+at zero, $\mathcal U(v)=Dv+o(\|v\|)$, with symmetric derivative
+$D=\mathcal U'(0)$. We incorporate any radial
 shortening into $\mathcal U$, so $\|\mathcal U(v)\|\le r$. Deployment
 uses $x^+=x-\mathcal U(\nabla g_y(x))$. The response cannot use
 the step index, store earlier deployment gradients or read the new
@@ -44,7 +47,8 @@ must be at least $0.9$ for each $G$ and each training intercept.
 \end{definition}
 
 We consider measurable response families for which this event is
-measurable. Continuous responses suffice. Let $T_{\rm rule}^{(2)}$
+measurable. Responses jointly measurable in the transcript and
+continuous in $v$ suffice. Let $T_{\rm rule}^{(2)}$
 be the least training horizon under \eqref{eq:action} for this task,
 allowing adaptive exploration and a free final training location.
 Here the rule is transferred to a new copy at the seed.
@@ -65,10 +69,13 @@ response $Dv$, shortened radially only when needed, succeeds.
 \begin{proof}
 For the scaled error $w=G^{1/2}(x-y)$ the next error is
 $U(w)=w-G^{1/2}\mathcal U(G^{1/2}w)$. It has fixed point zero and
-derivative $I-G^{1/2}DG^{1/2}$ there. The initial errors fill the
-punctured ball of radius $R_0$. Taking directional derivatives in
-\eqref{eq:uniform} at zero shows
-$\|(I-G^{1/2}DG^{1/2})^K\|\le\epsilon$. Symmetry makes this norm
+derivative $I-G^{1/2}DG^{1/2}$ there. Since $U(0)=0$ and $U$ is Fr\'echet differentiable at zero, the chain
+rule shows that the $K$-fold composition $U^K$ is Fr\'echet
+differentiable at zero with derivative $A^K$, $A=I-G^{1/2}DG^{1/2}$.
+The initial errors fill the punctured ball of radius $R_0$. For a unit
+vector $w$ and $0<t\le R_0$, \eqref{eq:uniform} gives
+$\|U^K(tw)\|\le\epsilon t$; dividing by $t$ and letting $t\downarrow0$
+yields $\|A^Kw\|\le\epsilon$, so $\|A^K\|\le\epsilon$. Symmetry makes this norm
 exactly $\rho_G(D)^K$. It follows that $D$ is positive definite,
 and inversion of
 $(1-q)G^{-1}\preceq D\preceq(1+q)G^{-1}$ gives the claim.
@@ -122,8 +129,8 @@ impossible. The bound for this narrower spectral family in
 
 \begin{lemma}[Lower bound at larger tolerances]\label{lem:narrow}
 For $\lambda I\preceq G\preceq9\lambda I$, $0<a\le\lambda$, $B=0$
-and known zero intercept, success at probability $0.9$ under
-\eqref{eq:action} requires at least a universal constant times
+and known zero intercept, every estimator $A$ with $\inf_G\P_G\{\|A-G\|\le a\}\ge0.9$ over this
+class under \eqref{eq:action} requires at least a universal constant times
 $\max\{m,(d\sigma m/(ar\sqrt n))^{2/3}\}$ training rounds.
 \end{lemma}
 \begin{proof}
@@ -147,8 +154,10 @@ Use the prior $G=5\lambda I+Z$ with independent symmetric
 orthonormal coordinates of variance $s^2=4a^2/d$. For unit $u,v$
 the increment variance of $u^\top Zu$ is
 $2s^2(1-(u^\top v)^2)\le2s^2\|u-v\|^2$.
-Gaussian comparison with $\sqrt2\,s\,g^\top u$, $g$ standard normal,
-bounds $\E\lambda_{\max}(Z)$ by $\sqrt{2d}\,s$.
+By the Sudakov--Fernique inequality \citep{vershynin2018hdp},
+comparison with $\sqrt2\,s\,g^\top u$, $g$ standard normal, gives
+$\E\lambda_{\max}(Z)\le\sqrt{2d}\,s=2\sqrt2a$; since $a\le\lambda$,
+$4\lambda-\E\lambda_{\max}(Z)\ge(4-2\sqrt2)a$.
 The largest eigenvalue is $s$-Lipschitz in the standard normal
 coordinates. Gaussian concentration \citep{vershynin2018hdp} applied
 also to $-Z$ gives
@@ -200,7 +209,8 @@ training experiment from requiring the same reduction after many
 updates.
 
 \begin{corollary}[A choice among deployment budgets]\label{cor:menu}
-Suppose the learner fixes its budgets before seeing the transcript.
+Suppose the learner chooses $K\in\mathcal K$ deterministically before
+training.
 For a nonempty finite set of positive integers $\mathcal K$ satisfying
 $\epsilon^{1/K}\le1/10$ for each $K\in\mathcal K$, the optimal
 worst-case round budget for \eqref{eq:uniform} is of order
@@ -237,16 +247,13 @@ $K<K_{\rm sc}$ updates saves rounds precisely when
 in the comparison of these two budgets with fresh task initialisation.
 If every gradient call has the same price, replace $T$ by $nT$.
 For a noisy call costing a fraction $c_b$ of a deployment call, use
-$c_bnT$. This calculation ignores factorisation time. In particular
-a gain in parallel rounds need not be a gain in total work.
+$c_bnT$. Factorisation time is charged separately, so parallel rounds
+and total work are different comparisons.
 
 \paragraph{Interpreting the range of the theorem.}
-The menu restriction is substantive. If $q\ge q_{\rm sc}$, then
-zero training suffices, while the function $\mathcal C(q)$ remains
-positive. We do not assert a matching expression for intermediate
-$q$, for a budget chosen by optional stopping, or for solvers
-carrying state across updates. For a fixed bounded condition number
-one can nevertheless determine the order over all preselected $K$.
+The menu restriction matters: for $q\ge q_{\rm sc}$ zero training
+suffices, while $\mathcal C(q)$ remains positive. At bounded condition
+number the order is determined over all preselected $K$.
 
 \begin{proposition}[All budgets at bounded condition number]\label{prop:bounded}
 Fix $9\le L/\lambda\le\bar\kappa<\infty$ and $0<\epsilon\le1/10$.
@@ -267,10 +274,9 @@ The scalar budget is at most a constant depending only on
 $\bar\kappa$ times this quantity. This proves the remaining case.
 \end{proof}
 
-This last comparison can be coarse. At bounded condition number a
-good scalar rate is already available. The dependence on $q$ in
-\cref{thm:rule} is the informative part when each task has a strict
-latency requirement or when condition numbers are large.
+At bounded condition number a good scalar rate is already available,
+so the dependence on $q$ in \cref{thm:rule} matters most when each task
+has a strict latency requirement or the condition number is large.
 
 \subsection{Why a single successful run has a different cost}
 
@@ -314,7 +320,7 @@ Fix a known uncertainty model
 $\|h\|_{G^{-1}}\le b_G$, where $0\le b_G\le
 \delta/\sqrt{\lambda_{\max}(G)}$. Use the training and deployment
 class of \cref{thm:rule}. Require, on one training event of
-probability at least $0.9$, that every local task satisfy
+probability at least $0.9$, that every $0<\|y\|_G\le R_0$ satisfy
 \begin{equation}\label{eq:excess}
  \sup_{\|h\|_{G^{-1}}\le b_G}
        \|x_K(y)-y^\star\|_G \le b_G+\epsilon\|y\|_G .

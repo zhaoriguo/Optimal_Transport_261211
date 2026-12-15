@@ -1,12 +1,14 @@
 \section{Applying the improver to itself}\label{sec:recursive}
 
-Identification yields a matrix. It leaves open how a learner can
-revise its current proposal rule, what repeated revision buys and
-when the revisions should stop. We study a self-application of a
-linear rule in a quadratic environment. The update has a classical
-matrix interpretation. Our interest is the interaction between
-that update, the trajectories that supply it with data and the error
-of the evaluator.
+Identification yields a matrix estimate. We now let the improver
+revise itself: the same linear map that updates solutions updates its
+own parameters. The update is the classical Newton--Schulz iteration;
+what is new is its interaction with the trajectories that supply its
+data and with the error of the evaluator. Self-application squares the
+residual of the rule and adds the error of the current fit
+(\cref{thm:feedback}), so it compounds evidence without creating it.
+\Cref{sec:transfer} shows that this residual is exactly what a reusable
+improver must make small.
 
 \subsection{A rule that acts on both solutions and rules}
 
@@ -80,17 +82,18 @@ For the proposed update before any rejection,
  R_{j+1}&=R_j^2+(I-R_j)E_j(I-R_j),\label{eq:residual}\\
  \rho_{j+1}&\le\rho_j^2+(1+\rho_j)^2\|E_j\| .\label{eq:rhorate}
 \end{align}
-If $\rho_0\le b_0<1$ and $b_j^2+(1+b_j)^2 e_j\le b_{j+1}<1$
-for deterministic bounds $\|E_j\|\le e_j$, every proposed matrix is
-positive definite and $\rho_j\le b_j$. Three cases illustrate the bound.
+If $\rho_0\le b_0<1$ and deterministic numbers $e_j$ satisfy
+$b_j^2+(1+b_j)^2e_j\le b_{j+1}<1$, then on the event
+$\bigcap_{j<J}\{\|E_j\|\le e_j\}$ every proposed matrix is positive
+definite and $\rho_j\le b_j$ for $j\le J$. Three cases follow.
 \begin{enumerate}
 \item With exact curvature, $\rho_J=\rho_0^{2^J}$.
-\item If $b_0\le1/4$ and $e_j\le e\le1/16$, then
+\item If $\rho_0\le1/4$ and $\|E_j\|\le e\le1/16$ for all $j<J$, then
 \[
  \rho_J\le4^{-J}\rho_0+
         \frac{25}{12}(1-4^{-J})e .
 \]
-\item For $b_0\le1/4$, define $b_{j+1}=2b_j^2$.
+\item For $\rho_0\le b_0\le1/4$, define $b_{j+1}=2b_j^2$.
 The accuracy schedule $e_j\le b_j^2/(1+b_j)^2$ gives
 $\rho_J\le(2b_0)^{2^J}/2$.
 \end{enumerate}
@@ -108,12 +111,11 @@ $\rho_{j+1}\le\rho_j/4+25e/16$. Sum the geometric recursion.
 The last assertion follows from $2b_{j+1}=(2b_j)^2$.
 \end{proof}
 
-The bound certifies an envelope. It does not imply that each sampled
-revision improves the actual rule. At $D_j=G^{-1}$, any nonzero
-$E_j$ immediately increases $\rho$ from zero. Conversely a large
-error in the fit can have little effect if it lies in directions on
-which $I-R_j$ is small. These two cases motivate reporting both the
-fit error and the response of the updated rule.
+The theorem bounds an envelope rather than each revision: at
+$D_j=G^{-1}$ any nonzero $E_j$ raises $\rho$ from zero, while a large
+fit error has little effect in directions where $I-R_j$ is small. The
+experiments therefore report both the fit error and the residual of the
+updated rule.
 
 \paragraph{Repeated computation on a stale estimate.}
 Let all epochs use one matrix $\widetilde G\succ0$ and start with
@@ -128,8 +130,8 @@ evaluator is
 For $E=-eI$, $0<e<1$, this equals $e/(1-e)$, which can exceed one.
 Thus numerical convergence of the rule revision is compatible with
 divergence of subsequent solution updates. This effect concerns an
-error in learning the evaluator. The location ambiguity in
-\cref{thm:verify} remains even if $\widetilde G=G$.
+error in learning the evaluator. The location ambiguity of
+\cref{thm:verify,prop:floor} remains even if $\widetilde G=G$.
 
 \subsection{Which observations can be pooled?}\label{sec:blocks}
 
@@ -178,9 +180,9 @@ For $J$ balanced blocks of length $4kh$ with $d$ dividing $nk$,
 the scalar information
 is proportional to $J(4h^3+2h)$. A single excursion schedule of
 the same total duration has scalar information proportional to
-$4J^3h^3+2Jh$. Consequently the ratio of root mean squared
-estimation errors of the two symmetric fits, in any fixed matrix
-norm, is exactly
+$4J^3h^3+2Jh$. Consequently the root mean squared error of the pooled $J$-block fit
+divided by that of the single schedule, in any fixed matrix norm,
+is exactly
 \begin{equation}\label{eq:fragment}
  \left(\frac{4J^3h^3+2Jh}{J(4h^3+2h)}\right)^{1/2}.
 \end{equation}

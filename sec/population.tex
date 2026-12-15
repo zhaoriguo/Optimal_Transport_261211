@@ -31,10 +31,9 @@ The same operator used to update a solution also updates the
 parameters of the operator itself. Each new version can change the
 probes used to train its successor. We call this \emph{recursive
 self-improvement} (RSI) within the specified family of operators.
-The functional form of $\mathcal M$ is supplied by the designer.
-The model does not describe open-ended modification of source code,
-the invention of new objectives or unrestricted changes to the
-meta-update. We distinguish the number of applications of the rule to
+The functional form of $\mathcal M$ is supplied by the designer, so
+the results quantify recursion within a family of operators. We
+distinguish the number of applications of the rule to
 itself from the number of statistically new observations. Either
 quantity can grow while the other stays fixed.
 
@@ -142,10 +141,8 @@ while others stay still. In \cref{sec:lower} we use the closeness of
 the resulting occupation measure to a low-dimensional measure to
 control the information available for learning an update rule.
 
-\paragraph{Scope of the representation.}
-The measure describes a population whose members have a common
-Euclidean parameterisation. No optimal matching of linguistic
-meanings is assumed. Applying the same model to programs or prompts
-would require specifying a representation, feasible transitions and
-a feedback law in that representation. The gradient experiments here
-use actual parameter vectors.
+\paragraph{Representation.}
+The measure describes a population whose members share a Euclidean
+parameterisation, and the experiments use actual parameter vectors.
+Programs or prompts enter the same model once a representation,
+feasible transitions and a feedback law are specified for them.

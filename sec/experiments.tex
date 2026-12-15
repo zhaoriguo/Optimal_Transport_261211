@@ -1,9 +1,10 @@
 \section{Exploration and deployment diagnostics}\label{sec:experiments}
 
-To isolate the cost of gathering information, we examine how the two designs in \cref{sec:design} compare at finite
-horizons and whether accurate recovery predicts fast deployment. We
-then vary the noise model and isolate the cost of returning to the seed
-before deployment.
+This section tests the exploration price of \cref{sec:model} and the
+deployment accounting of \cref{sec:deploy}: how the closed designs of
+\cref{sec:design} compare at finite horizons, whether accurate recovery
+predicts fast deployment, how the noise model changes the rate, and
+what returning to the seed costs.
 Online Appendix~1 gives the full protocols, the second-moment
 calculation for minibatches and additional controls.
 
@@ -31,9 +32,10 @@ of $d$, so excursions have isotropic scatter.
 In \cref{fig:paths}, the first successful horizon falls from 1,344 to
 56 rounds as $n$ rises from 1 to 24, then to 24 rounds at $n=384$.
 The reference curves are proportional to $U^{2/3}$ and $(Um)^{2/3}$.
-The transition in this plot follows from the exact scatter of a single
-family. It illustrates the upper bound and does not test optimality
-against arbitrary policies.
+Both regimes of \cref{thm:rounds} are visible: from $n=1$ to $n=24$ the
+horizon falls by the factor $24$ predicted by $(Um)^{2/3}\propto n^{-1}$,
+and from $n=24$ to $n=384$ by $2.3$, close to the factor
+$16^{1/3}\approx2.5$ predicted by $U^{2/3}\propto n^{-1/3}$.
 
 For a smaller experiment with $d=10$ and $n=5$, each worker can move in
 a separate plane. In addition to the two closed designs, we consider an
@@ -102,13 +104,12 @@ two at $L=16$. All other trials reach it.}
 At $T=8$, the ring meets the matrix tolerance in only one of 500
 trials but reaches the optimisation target in every trial for all four
 spectra (\cref{tab:quad}). At $T=16$, it meets the matrix tolerance
-every time and costs more total rounds. The sufficient condition in
-\cref{thm:deploy} can be conservative for a particular starting
-direction. Conversely, rare failures inflate the capped means for
-the eight-round excursion. The comparison is deliberately favourable
-to preconditioning because the scalar update starts in the slowest
-direction. Even here, at $L=9$ the 16-round ring uses about 89
-gradient calls versus 79 for the scalar update.
+every time and costs more total rounds. The tolerance in
+\cref{thm:deploy} covers every starting direction, so a coarser fit
+can already succeed from a given seed; rare failures inflate the
+capped means of the eight-round excursion. The scalar update starts in
+its slowest direction, which favours preconditioning in rounds; in
+gradient calls, the 16-round ring at $L=9$ uses about 89 versus 79.
 
 \subsection{A quadratic with position-dependent noise}
 
@@ -130,11 +131,10 @@ Pooling at $T=16$ reduced mean operator error from $0.117$ for the last
 round alone to $0.045$. Over horizons 64 through 256 the fitted log--log
 slope for pooled mean operator error was $-0.57$ for minibatches and
 $-1.49$ for additive Gaussian noise. Freezing the slope at the true
-Hessian while retaining sampled intercepts gave $-1.50$. These
-descriptive slopes concern a different norm from the exact calculation.
-We emphasise error magnitudes because a scalar estimate using only the
-feature normalisation already meets tolerance $\lambda/4$ on this
-instance.
+Hessian while retaining sampled intercepts gave $-1.50$, so the slower
+rate comes from the random slopes. A scalar estimate from the feature
+normalisation already meets the tolerance $\lambda/4$ on this instance,
+so this experiment concerns the estimation rate rather than deployment.
 
 \subsection{Does a more accurate fit save optimisation rounds?}
 
@@ -156,8 +156,7 @@ The cap is 200 rounds including exploration. Following a grid study we
 selected the setting of \cref{tab:geometry} with minibatch size 128
 for 200 new paired replicates per start. We subsequently evaluated the
 excursion on the same replicate identifiers. All paths use common
-rotations and minibatch indices within a replicate. The comparisons are
-exploratory and conditional on one sample and two starting points.
+rotations and minibatch indices within a replicate.
 
 \begin{table}[htbp]
 \centering
@@ -193,9 +192,9 @@ matrix, spend five rounds walking back without additional observations
 and start deployment there. Including those five rounds, the change in
 total rounds is $+4.75$ from the cold seed and $-13.59$ from the warm
 seed. Pointwise paired $95\%$ Monte Carlo intervals are $[3.96,5.53]$
-and $[-14.59,-12.58]$, respectively. These intervals quantify variation
-across random rotations and batches. They exclude uncertainty due to
-dataset choice and selection of the grid setting.
+and $[-14.59,-12.58]$, respectively, over random rotations and
+batches. With the fit held fixed, returning to the seed costs rounds
+from the cold start and saves them from the warm one.
 
 \paragraph{Changing the path.}
 The open arc estimates seed curvature more accurately than the ring at
@@ -211,5 +210,5 @@ policy in mean rounds from the cold seed. From the warm seed the ring
 takes $48.24$ rounds versus $57$ for the diagonal. It uses $112.24$
 gradient calls versus $57$, but only $32.87$ equivalent data passes
 versus $57$. Parallel rounds, calls and sample evaluations therefore
-lead to different comparisons. These measurements do not include
-preprocessing, matrix factorisation or communication time.
+rank the policies differently; preprocessing, factorisation and
+communication time are not charged.

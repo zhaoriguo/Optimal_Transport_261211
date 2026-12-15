@@ -46,13 +46,10 @@ independent validation block is required for this particular uniform
 matrix bound.
 \end{proof}
 
-This test may reject every revision. In that case the learner can
-fall back to a scalar response whose bound follows from the known
-spectral interval. A failure to certify an improvement should not
-be counted as a successful reduction in the training horizon. In
-particular the guard against loss of positive definiteness used in
-the experiments is weaker than this test. A positive definite inverse
-proposal can still overshoot.
+When the test rejects every revision, the learner falls back to a
+scalar response whose bound follows from the known spectral interval.
+The positive-definiteness guard used in the experiments is weaker than
+this test: a positive definite inverse proposal can still overshoot.
 
 \paragraph{An alternative to a fixed horizon.}
 For an unbounded sequence of preplanned epochs one may take

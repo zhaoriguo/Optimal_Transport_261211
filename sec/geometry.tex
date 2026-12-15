@@ -1,39 +1,36 @@
 \section{How the update rule changes the rate}\label{sec:geometry}
 
-Fix a differentiable $g$ with unique minimiser $\xh$. Suppose $g$ is
-twice differentiable with
-$\ell I\preceq\nabla^2g\preceq uI$, $0<\ell\le u$.
-This section compares steps with different geometries assuming the
-rule is already available. The cost of acquiring it is included later.
+Above the verification floor, the improver decides how fast the
+evaluator optimum is reached. This section isolates what a better rule
+buys once it is available; \cref{sec:model,sec:transfer} charge for
+acquiring it. Fix a twice differentiable, strongly convex $g$ with
+minimiser $\xh$.
 
 \subsection{Matching the work in an implicit step}
 
 Let $0<m_A\le M_A$ bound the extreme eigenvalues of
 $A^{-1/2}\nabla^2g(x)A^{-1/2}$ uniformly. At $\tau=1/M_A$ the proximal
 subproblem in coordinates $A^{1/2}x$ has condition number at most
-$2M_A/(M_A+m_A)\le2$. Choosing a much larger $\tau$ could reduce the
-number of outer steps by shifting work into the inner minimisation.
-Our comparison fixes this local convention. Solving with $A$ can
-still be expensive. No equality of wall-clock costs is presumed.
+$2M_A/(M_A+m_A)\le2$. Fixing this local step keeps the comparison
+from moving work into the inner minimisation.
 
 \begin{proposition}[Rate at an unchanged fixed point]\label{prop:proxrate}
 Every $P_{A,\tau}$ has the unique fixed point $\xh$. At the local
-step above it contracts distances in $\|\cdot\|_A$ by at most
-$(1+m_A/M_A)^{-1}$. Suppose now that
+step $\tau=1/M_A$ it is $(1+m_A/M_A)^{-1}$-Lipschitz in $\|\cdot\|_A$. Suppose now that
 \[
  f(x)=\tfrac12\|x-\xs\|_H^2,\quad
  \lambda I\preceq H\preceq LI,\quad
  \|\nabla^2g(x)-H\|\le\lambda/8 .
 \]
-If $\|A-H\|\le\lambda/4$, then from Euclidean distance $D_0>\varepsilon$
-to $\xh$ it suffices to take
+If $A=A^\top$ and $\|A-H\|\le\lambda/4$, then from Euclidean distance
+$D_0>\varepsilon$ to $\xh$ it suffices to take
 \begin{equation}\label{eq:proxrate}
  \left\lceil
  \frac{\log(\sqrt{2L/\lambda}\,D_0/\varepsilon)}
       {\log(1+7/15)}
  \right\rceil
 \end{equation}
-outer steps to reach distance $\varepsilon$, using $m_A=7/10$ and
+outer steps to reach distance $\varepsilon$ to $\xh$, using $m_A=7/10$ and
 $M_A=3/2$. With $A=I$, $g=f$ and $\tau=1/L$, some instances need at
 least $(L/\lambda)\log(D_0/\varepsilon)$ steps.
 \end{proposition}
@@ -46,19 +43,18 @@ difference gives the contraction. Since
 $3H/4\preceq A\preceq5H/4$ and
 $7H/8\preceq\nabla^2g\preceq9H/8$, the stated $m_A,M_A$ are valid.
 Converting back to Euclidean distance costs a factor at most
-$\sqrt{5L/(3\lambda)}$. For the lower bound initialise in a
+$\sqrt{5L/(3\lambda)}\le\sqrt{2L/\lambda}$. For the lower bound initialise in a
 $\lambda$-eigendirection of a quadratic attaining both endpoints.
 The distance after $k$ steps is $D_0(1+\lambda/L)^{-k}$ and
 $\log(1+\lambda/L)\le\lambda/L$.
 \end{proof}
 
-The advantage here is conditional on obtaining $A$ and on the choice
-of comparator. A fixed method allowed momentum or conjugate directions
-can behave differently. The point of the example is that geometry can
-change convergence time substantially without changing the point that
-is approached. If $\|\nabla(g-f)(\xh)\|\le\delta$, this point is
-within $\delta/\lambda$ of $\xs$ since
-$\|H(\xh-\xs)\|=\|\nabla(g-f)(\xh)\|$.
+Geometry thus changes the convergence time by the factor $L/\lambda$
+without changing the point approached. If
+$\|\nabla(g-f)(\xh)\|\le\delta$, that point stays within
+$\delta/\lambda$ of $\xs$, since $\|H(\xh-\xs)\|=\|\nabla(g-f)(\xh)\|$.
+A better rule accelerates convergence to the verifier optimum and
+leaves the floor of \cref{thm:verify} where it is.
 
 \subsection{Changing metrics across rounds}
 
@@ -97,13 +93,14 @@ The norm is attained on an eigenvector if $D$ is symmetric.
 This quantity will be our measure of the quality of an improver.
 It is invariant under orthogonal changes of coordinates. A reduction
 of $\rho_G$ is a statement about all local tasks with this curvature.
-It may be irrelevant to a particular trajectory confined to a few
-directions.
+A single trajectory confined to a few directions tests only part of it;
+\cref{sec:transfer} shows that a guarantee for all nearby tasks tests
+all of it.
 
 \subsection{Why improving solutions can make future updates harder}
 
-Given positions $x_1,\ldots,x_n$, let
-$\Sigma=n^{-1}\sum_i(x_i-\bar x)(x_i-\bar x)^\top$.
+Given positions $x^1_t,\ldots,x^n_t$, let
+$\Sigma_t=n^{-1}\sum_i(x^i_t-\bar x_t)(x^i_t-\bar x_t)^\top$.
 For the implicit step with fixed $A,\tau$ set $q=(1+\tau m_A)^{-1}$.
 Using the pairwise expression for the variance,
 \begin{equation}\label{eq:collapse}
@@ -112,9 +109,9 @@ Using the pairwise expression for the variance,
  \kappa(A)=\frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}.
 \end{equation}
 Indeed apply the contraction to each pair in the fixed $A$ norm
-before converting both endpoints. For changing linear rules with no step shortening on a
-common quadratic, replace the factor on the right by
-$\kappa(G)\prod_{s<t}\rho_G(D_s)^2$. Both statements concern a
+before converting both endpoints. If instead
+$x^i_{s+1}=x^i_s-D_s\nabla g(x^i_s)$ for a common quadratic $g$, then
+$\tr\Sigma_t\le\kappa(G)\prod_{s<t}\rho_G(D_s)^2\tr\Sigma_0$. Both statements concern a
 population following the same maps, without injected probes.
 
 To see the statistical consequence, suppose the only retained data
@@ -125,12 +122,12 @@ in slope offset by a change in intercept. More generally, if the
 positions lie in an affine hyperplane, a curvature perturbation
 normal to that hyperplane is invisible. A nearly collapsed population
 has a quantitative version of this obstruction, proved in
-\cref{thm:fixed}. The argument concerns the information in the
-current batch. Earlier positions may already span the entire space.
-Retaining their sufficient statistics is therefore an alternative to
-continually injecting diversity when the curvature is stable.
+\cref{thm:fixed}. The obstruction concerns the current batch:
+retaining the sufficient statistics of earlier, spread-out positions
+avoids it when the curvature is stable, and \cref{sec:blocks} pools
+such blocks.
 
-This tension motivates a separate design stage. A path that minimises
-current loss need not preserve the directions required for improving
-the rule. We next quantify the cost of generating those directions
-from a common seed.
+Improving solutions and improving the rule therefore pull in opposite
+directions: a population that minimises the current loss contracts the
+spread that reveals curvature. \Cref{sec:model} prices the alternative,
+generating that spread from a common seed under the transport budget.

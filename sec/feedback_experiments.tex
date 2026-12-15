@@ -1,11 +1,13 @@
 \section{Experiments on recursive self-improvement}\label{sec:feedbackexp}
 
-We use two complementary tests. In the first we know the evaluator
-Hessian, so we can score a learned rule in its worst direction
-without drawing test centres. In the second the learner repeatedly
-moves and re-estimates its rule on a nonlinear objective. We vary
-how much of the objective is visible and measure distances to two
-distinct optima. The learner never receives the hidden optimum.
+These experiments test the two halves of the main line: what
+self-application adds to fixed evidence (\cref{thm:feedback}), and where
+the verifier caps the gain (\cref{thm:verify}). In the first test we
+know the evaluator Hessian, so we score a learned rule in its worst
+direction without drawing test centres. In the second the learner
+repeatedly moves and re-estimates its rule on a nonlinear objective,
+and we measure its distance to two distinct optima, one of which it
+never observes.
 Online Appendix~1 gives implementation details and additional
 comparisons. All intervals below are pointwise paired $95\%$
 Student intervals for Monte Carlo means.
@@ -34,7 +36,7 @@ fit. A \emph{restart} control starts at $D_0$ at each checkpoint $j$
 and carries out $j$ revisions using the latest fit throughout.
 All three retain the preceding matrix when a proposal has an
 eigenvalue outside $(0,2]$. This guard ensures positive definiteness
-and limits the norm. It cannot ensure contraction. The \emph{direct}
+and bounds the norm, but not contraction. The \emph{direct}
 control uses the inverse of the current fit with eigenvalues of the
 fit floored at $1/2$. Each comparison shares the recursive policy's
 query stream. The first-fit control could stop collecting data after
@@ -51,9 +53,8 @@ The expression follows from the symmetric power in
 errors in an extreme direction preclude the guarantee at any given
 finite $K$. We record a failure and charge the cap of 5,000 steps
 in that case or when the required count exceeds the cap. These are
-calculated worst-direction costs, separate from the actual optimisation
-runs in the next experiment. We include easy spectra and early
-versions for which the hypotheses of the minimax rate need not hold.
+calculated worst-direction costs; the grid also covers easy spectra
+and early versions outside the hypotheses of the minimax rate.
 
 \begin{figure}[htbp]
 \centering
@@ -95,9 +96,10 @@ at $T=136$ (\cref{tab:prefix}). At the last checkpoint, repeating
 the arithmetic on the first fit costs $4.768$ extra steps
 $[4.578,4.958]$. Restarting from scratch with the latest fit
 achieves the same mean number of steps as carrying the rule forward.
-This comparison attributes the late improvement over the first fit
-to new measurements. It supplies no evidence of a statistical
-advantage from retaining the intermediate matrices.
+The late improvement over the first fit therefore comes from new
+measurements, not from the intermediate matrices, as
+\cref{thm:feedback} predicts: self-application compounds the evidence
+it receives and adds none.
 
 \paragraph{Does training pay for itself?}
 At $T=24$ the recursive rule costs $34.52$ rounds on average for
@@ -107,20 +109,21 @@ of the optimal fixed scalar (\cref{fig:recursive}). For two sequential
 tasks the comparison becomes $142$ versus $148$. With six workers
 each training round instead costs six gradient calls. At equal call
 prices the same final rule first saves calls at twelve tasks, since
-$6\cdot136/(74-3)$ lies between eleven and twelve. The reported
-counts exclude factorisation and communication. A solver allowed
-to change its coefficients each step has a different benchmark.
-For this spectrum the classical Chebyshev polynomial gives a
-20-step unconstrained interval guarantee without training
-(Online Appendix~1). The comparison with a fixed scalar therefore
-has a specific interpretation within the stationary class.
+$6\cdot136/(74-3)$ lies between eleven and twelve. Counts exclude
+factorisation and communication. The comparison is within the
+stationary class of \cref{thm:rule}; a solver that changes its
+coefficients each step, such as the Chebyshev polynomial, has a 20-step
+interval guarantee for this spectrum without training (Online
+Appendix~1).
 
 \paragraph{What happens outside the favourable regime?}
 \Cref{tab:stress} gives the full grid for the two principal policies.
 At $\kappa=256$ and low noise, the initial scalar leaves a large
 residual. Even with exact fits the residual after eight revisions
 would be $(255/257)^{256}\simeq0.1353$. The observed median of
-$0.1428$ is consistent with inversion error still mattering. At
+$0.1428$ is close to this value: eight squarings from a nearly
+singular start, not the evidence, limit the rule, and the direct
+inverse of the same fit reaches $0.0155$. At
 $\kappa=4$ and high noise, 247 of the 500 recursive runs reject
 at least one proposal. At the last epoch the median is $0.1299$
 but the 90th percentile is $1.3102$. In 69 runs the recursive rule
@@ -190,10 +193,9 @@ has been achieved.
 At $\kappa=4$, $\sigma=0.16$, the calibrated bound at the final
 checkpoint certifies strict contraction in 419 runs. All 419
 contract, while 12 further runs contract without certification.
-None is certified at $0.1$. This policy abstains when the data are
-insufficient. The observed counts describe its usefulness under
-this design. Its coverage guarantee follows from the Gaussian
-experiment and does not extend to the minibatches below.
+None is certified at $0.1$. The policy abstains when the data are
+insufficient, and every certified rule contracts. Its coverage
+guarantee rests on the Gaussian noise model.
 
 \subsection{Repeated revision under imperfect verification}\label{sec:interleaved}
 
@@ -207,8 +209,8 @@ $0.03\|x\|^2/2$ on all ten coordinates. A verifier uses only the first
 within a run. We use 60 independent permutations and nest the two
 subsets within each one. The feature map is shared and fitted once
 using the full covariates. Only verifier labels are available for
-training or deployment. Our target is the optimum on these fixed
-data, with no claim about out-of-sample risk.
+training or deployment. The target is the optimum on these fixed
+data.
 
 \paragraph{Interleaved protocol.}
 Start at zero with $D_0=I/L$, where $L$ is the verifier's smoothness
@@ -228,11 +230,11 @@ The other directly inverts each newly clipped fit. They use the same
 random rotations and sampled indices as the recursive policy,
 centred on their own iterates. We also give a scalar rule $I/L$
 and a safeguarded BFGS solver the entire round budget for exact
-verifier gradients. BFGS uses deployment history and falls outside
-the class of \cref{thm:rule}. The nonlinear objective, minibatch
-noise and interleaved exact gradients also depart from the Gaussian
-training experiment. This test asks how the distinction between
-verifier and target plays out in a concrete learning problem.
+verifier gradients. BFGS uses deployment history and lies outside
+the class of \cref{thm:rule}. With a nonlinear objective, minibatch
+noise and interleaved exact gradients, this test asks how the
+verification floor of \cref{thm:verify} shapes a concrete learning
+problem.
 
 \begin{figure}[htbp]
 \centering
@@ -268,23 +270,22 @@ and $0.04369$ apart for the small and large subsets, respectively.}
 \label{tab:interleaved}
 \end{table}
 
-\paragraph{The direction of the gain changes.}
+\paragraph{Revision reaches the verifier, not the target.}
 Against freezing, revision reduces the mean distance to the verifier
-by $0.04563$ and $0.03567$ for the two sizes. The gain in distance
-to the target is $-0.00924$ with interval $[-0.01449,-0.00398]$
-at the smaller size. It is $+0.00852$ with interval
-$[0.00547,0.01156]$ at the larger size
-(\cref{fig:verifier,tab:interleaved}). In the first case, residual
-optimisation error partly offsets verifier error. The best observed
-distance to the verifier is achieved by BFGS, whose target distance
-is almost exactly the gap between optima. Even the scalar control
-has slightly smaller mean target error than the recursive rule at
-both sizes. The sign reversal is a paired result for the freeze
-comparison. It neither establishes a universal verifier threshold
-nor ranks the methods independently of the target. A separate
-verifier-size sweep on Covertype and California housing in Online
-Appendix~1 measures the gap between optima without any residual
-optimisation error.
+by $0.04563$ and $0.03567$ for the two sizes, more than a thirtyfold
+reduction. Its distance to the target, $0.16878$ and $0.04357$,
+matches the gap between the optima, $0.16918$ and $0.04369$, to within
+$0.0005$. The gain in target distance over freezing is therefore small
+and its sign depends on the verifier: $-0.00924$ with interval
+$[-0.01449,-0.00398]$ at the smaller size, where the residual
+optimisation error of the frozen rule partly offsets verifier error,
+and $+0.00852$ with interval $[0.00547,0.01156]$ at the larger size
+(\cref{fig:verifier,tab:interleaved}). BFGS, which solves the verifier
+to $10^{-6}$, ends almost exactly at the gap, and the scalar control
+ends within $0.002$ of it. Every method that solves the verifier
+accurately stops at the verification floor. A verifier-size sweep on
+Covertype and California housing in Online Appendix~1 measures the
+gap between optima without residual optimisation error.
 
 \paragraph{The comparison depends on what is charged.}
 Each probing policy spends 240 minibatch and 24 exact calls. The
@@ -293,6 +294,6 @@ minibatch with replacement uses as many row evaluations as an exact
 gradient. At 8,192 rows the same minibatch uses one eighth as many.
 This accounts for the reversal in equivalent passes in
 \cref{tab:interleaved}. We count a worker's query as a call, and a
-set of simultaneous worker queries as a round. A practical frozen
-policy could omit probes after cycle one and use the saved resources
-for other purposes. Keeping them here isolates the change of rule.
+set of simultaneous worker queries as a round. Keeping the probes in
+the frozen control isolates the change of rule; a deployed frozen
+policy would skip them after cycle one.

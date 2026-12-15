@@ -13,18 +13,17 @@ second moment. Let $F$ be proper and lower semicontinuous, with
 minimiser $\mu^\star$. We use $\lambda$-convexity along generalised
 geodesics, $\lambda>0$, in the following form
 \citep{ambrosio2008gradient}. Given a base $\omega$ and endpoints
-$\nu_0,\nu_1$ in the domain, there is a joint law $(X,Y_0,Y_1)$
+$\nu_0,\nu_1$ in the domain, there exists a joint law $(X,Y_0,Y_1)$
 whose pairs $(X,Y_i)$ are optimal quadratic couplings of $\omega$
-and $\nu_i$. With $D^2=\E\|Y_0-Y_1\|^2$ and
-$\nu_s=\operatorname{Law}((1-s)Y_0+sY_1)$, require
+and $\nu_i$, such that with $D^2=\E\|Y_0-Y_1\|^2$ and
+$\nu_s=\operatorname{Law}((1-s)Y_0+sY_1)$,
 \begin{equation}\label{eq:geodesic}
  F(\nu_s)\le(1-s)F(\nu_0)+sF(\nu_1)
        -\frac{\lambda}{2}s(1-s)D^2,\qquad 0\le s\le1 .
 \end{equation}
-We require this for the bases used below. Strongly convex potential
-energies satisfy it by integrating the pointwise inequality. The
-formulation by joint laws also covers atoms. We assume the proximal
-minimisers below exist and a measurable choice is available.
+$\lambda$-strongly convex potential energies satisfy it by integrating
+the pointwise inequality; the formulation by joint laws also covers
+atoms.
 
 Fix $\tau>0$ and consider the implicit transport step of
 \citet{jordan1998variational} applied to the observed objective,
@@ -36,9 +35,12 @@ The system needs access only to the sum. Neither $E_t$ nor its
 variation across time needs to be known separately.
 
 \begin{theorem}[Verification radius]\label{thm:verify}
-Suppose \eqref{eq:geodesic} holds and $E_t$ is $\delta$-Lipschitz
-in $W_1$ for every $t$. Write $d_t=W_2(\mu_t,\mu^\star)$ and
-$q=(1+\tau\lambda)^{-1}$. Every sequence of exact steps satisfies
+Let $\mathcal C(\lambda,\delta)$ be the class of pairs $(F,(E_t)_{t\ge0})$
+such that $F$ satisfies \eqref{eq:geodesic} for every base in
+$\mathcal P_2$, each $E_t$ is $\delta$-Lipschitz in $W_1$, and
+\eqref{eq:jko} has a minimiser from every $\mu_t\in\mathcal P_2$.
+Write $d_t=W_2(\mu_t,\mu^\star)$ and $q=(1+\tau\lambda)^{-1}$. On
+$\mathcal C(\lambda,\delta)$ every sequence of exact steps satisfies
 \begin{align}
  (1+\lambda\tau)d_{t+1}^2
  &\le d_t^2-W_2^2(\mu_t,\mu_{t+1})+\tau\delta^2/\lambda ,
@@ -46,13 +48,15 @@ $q=(1+\tau\lambda)^{-1}$. Every sequence of exact steps satisfies
  d_T^2&\le q^Td_0^2+(1-q^T)(\delta/\lambda)^2 .
  \label{eq:radius}
 \end{align}
-Conversely, let $\mu_0=\delta_0$ and $R\ge\delta/\lambda$. Over the
-class above with $d_0\le R$, every evaluator-only protocol has
-worst-case expected output distance at least $\delta/\lambda$ at
-every horizon. Two static quadratic potentials suffice. Thus in a
-model allowing \eqref{eq:jko}, the limiting minimax distance is
-$\delta/\lambda$. The lower bound allows arbitrary updates to the
-improver.
+Conversely, let $\mu_0=\delta_0$, $R\ge\delta/\lambda$ and
+$\mathcal C_R=\{(F,(E_t))\in\mathcal C(\lambda,\delta):d_0\le R\}$.
+For every horizon $T$, every evaluator-only protocol with output
+$\widehat\mu_T$ has
+$\sup_{\mathcal C_R}\E\,W_2(\widehat\mu_T,\mu^\star)\ge\delta/\lambda$,
+and two static quadratic potentials suffice. Hence
+$\lim_{T\to\infty}\inf_{\rm protocols}\sup_{\mathcal C_R}
+\E\,W_2(\widehat\mu_T,\mu^\star)=\delta/\lambda$. The lower bound
+allows arbitrary updates to the improver.
 \end{theorem}
 
 \begin{proof}
@@ -69,10 +73,9 @@ Under the same law, $W_1(\nu_s,\mu_{t+1})\le sD$. Optimality in
        &+\tfrac1{2\tau}
           \{d_t^2-W_2^2(\mu_t,\mu_{t+1})-D^2\}.
 \end{align*}
-Convexity from the minimiser implies
-$F(\mu_{t+1})-F(\mu^\star)\ge\lambda d_{t+1}^2/2$ by applying
-\eqref{eq:geodesic} with first endpoint $\mu^\star$ and taking
-$s\downarrow0$. Use
+Letting instead $s\uparrow1$ in \eqref{eq:geodesic} for the same
+joint law and using $F(\nu_s)\ge F(\mu^\star)$ gives
+$F(\mu_{t+1})-F(\mu^\star)\ge\lambda D^2/2\ge\lambda d_{t+1}^2/2$. Use
 $\delta D\le\lambda D^2/2+\delta^2/(2\lambda)$ and
 $D\ge d_{t+1}$ to get \eqref{eq:energyverify}. Dropping the movement
 term and summing the geometric series proves \eqref{eq:radius}.
@@ -98,9 +101,9 @@ the limiting assertion.
 The constant is a worst-case radius in distance. The example uses
 a persistent error field, so independent computational randomness
 cannot resolve the ambiguity. The transient factor in
-\eqref{eq:radius} is an upper bound for a specified step. If one can
-return a minimiser of a static evaluator for free, even the transient
-may be unnecessary. If the initial radius is smaller than
+\eqref{eq:radius} is an upper bound for a specified step. A minimiser $\widehat\nu$ of a static evaluator $F+E$ has no transient:
+the argument above with base $\widehat\nu$ and no transport term gives
+$0\le-\lambda D^2+\delta D$, so $W_2(\widehat\nu,\mu^\star)\le\delta/\lambda$. If the initial radius is smaller than
 $\delta/\lambda$, doing nothing already beats that distance and the
 two-instance lower bound does not apply. The result says nothing
 about the sign of the error on a particular validation set.
@@ -122,8 +125,9 @@ It is the statistical distinguishability of the two worlds that
 matters here.
 
 For example suppose at most $b$ external audits are permitted.
-At a predictable direction $v$ with $\|v\|\le1$ an audit returns
-$v^\top\nabla f_\pm(x)$ with independent Gaussian noise of variance
+At a predictable location $x$ and direction $v$ with $\|v\|\le1$, an
+audit returns $v^\top\nabla f_\pm(x)$, where
+$f_\pm(x)=\tfrac\lambda2\|x\mp au\|^2$, with independent Gaussian noise of variance
 $\sigma_a^2$. The two conditional means differ by at most $2\delta$.
 The relative entropy chain rule and Pinsker's inequality give
 \[

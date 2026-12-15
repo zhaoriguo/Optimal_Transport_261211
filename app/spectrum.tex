@@ -74,7 +74,8 @@ by direct evaluation.
 \begin{theorem}[Spectra of centred queries]\label{thm:spectrum}
 Let $s_1^\downarrow\ge\cdots\ge s_d^\downarrow\ge0$ be proposed
 scatter eigenvalues, in the reverse order from \cref{sec:fixed}.
-They are attainable under \eqref{eq:action} if and only if
+They are the eigenvalues of the centred scatter of some position array
+satisfying \eqref{eq:action} if and only if
 \begin{equation}\label{eq:spectrum}
  s_i^\downarrow=0\quad(i>N-1),\qquad
  \sum_{i=1}^{\min\{d,N-1\}}\alpha_i s_i^\downarrow\le nTr^2 .
@@ -177,8 +178,8 @@ zeros is $Y_-^\top C_{\rm ret}Y_-$ with
 $C_{\rm ret}=I_{n(T-1)}-\mathbf1\mathbf1^\top/(nT)$.
 This matrix is positive definite with smallest eigenvalue $1/T$.
 Use $Z=C_{\rm ret}^{1/2}Y_-$ in the preceding argument. Equations
-\eqref{eq:spectrum}--\eqref{eq:Aopt} hold with rank limit $n(T-1)$
-and frequencies given by the eigenvalues of
+\eqref{eq:spectrum}--\eqref{eq:Aopt} hold with rank limit $n(T-1)$,
+assuming $n(T-1)\ge d$, and frequencies given by the eigenvalues of
 $C_{\rm ret}^{-1/2}L_{\rm ret}C_{\rm ret}^{-1/2}$.
 The calculation gives a finite-horizon price of closure in the
 relaxed model without identifying individual optimal paths.

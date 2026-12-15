@@ -23,8 +23,7 @@ are now at the seed. Designate one to continue.
 \item Freeze $A$ and apply the constrained update below for a given
 deployment budget. Each update costs one full gradient and one move.
 \end{enumerate}
-The net bound in the first step is conservative. For a specified
-horizon, the exact law in \cref{lem:law} also permits a numerical
+For a specified horizon, the exact law in \cref{lem:law} also permits a numerical
 comparison of candidate paths before collecting any gradients. The
 experiments use prescribed horizons and measure the resulting errors.
 
@@ -57,7 +56,7 @@ $\theta=0$ if feasible. Otherwise choose the unique $\theta>0$ giving
 norm $r$, for example by scalar bisection. The trust region enforces
 the same individual limit as exploration.
 
-Write $D=\|\xh\|$ for the distance from the seed to the evaluator
+Write $\Delta=\|\xh\|$ for the distance from the seed to the evaluator
 minimiser, $R=\|z\|$, and $[q]_+=\max(q,0)$. Define
 \[
  V(x)=\sqrt{\frac{2(g(x)-g(\xh))}{\lambda_g}},\quad
@@ -68,11 +67,11 @@ minimiser, $R=\|z\|$, and $[q]_+=\max(q,0)$. Define
 \]
 
 \begin{theorem}[Cost from the actual endpoint]\label{thm:deploy}
-On $\|A-H\|\le\lambda/4$, for every $\varepsilon>0$ the procedure
+Assume $\beta\le\lambda/8$ and \eqref{eq:bias}. On $\|A-H\|\le\lambda/4$, for every $\varepsilon>0$ the procedure
 reaches $\|x_j-\xs\|\le\varepsilon+\delta/\lambda$ within
 \begin{equation}\label{eq:total}
  T+s+K(V(x_0),\varepsilon)\quad\text{rounds},\qquad
- V(x_0)\le\sqrt{\kappa_g}\big(D+[R-sr]_+\big).
+ V(x_0)\le\sqrt{\kappa_g}\big(\Delta+[R-sr]_+\big).
 \end{equation}
 In particular the closed design of \cref{prop:triangle} with the
 horizon in the upper-bound proof and $s=0$ has this guarantee with
@@ -119,18 +118,18 @@ rounds in the noise-limited regime.
 
 \paragraph{When can the fit pay for itself?}
 For a concrete comparison take $f=g$, $L\ge9\lambda$, and a seed at
-distance $0<D\le r$ along a $\lambda$-eigenvector. The fixed scalar
+distance $0<\Delta\le r$ along a $\lambda$-eigenvector. The fixed scalar
 update $P=LI$ takes exactly
 \[
  K_{\rm scalar}=
- \left\lceil\frac{\log(D/\varepsilon)}
+ \left\lceil\frac{\log(\Delta/\varepsilon)}
  {-\log(1-\lambda/L)}\right\rceil
- \qquad (0<\varepsilon<D)
+ \qquad (0<\varepsilon<\Delta)
 \]
-updates, since the radius never binds. Here $V(0)=D$ when
+updates, since the radius never binds. Here $V(0)=\Delta$ when
 $\beta=0$. A sufficient condition for the closed policy to use fewer
 rounds on its success event is
-$T+K(D,\varepsilon)<K_{\rm scalar}$. This compares with the specified
+$T+K(\Delta,\varepsilon)<K_{\rm scalar}$. This compares with the specified
 scalar step. Access to a good diagonal scaling or the ability to learn
 during full-gradient updates changes the comparison. In addition,
 every method with individual steps of length at most $r$ needs at least
@@ -157,6 +156,7 @@ last step in the proof of \cref{thm:deploy}.
 The two discrepancies have different operational meanings. The
 curvature error $\beta$ limits identification of $H$ from $G$, even if
 the minimisers coincide. The location error $\delta$ can remain when
-the two Hessians are identical. A target of optimising $g$ alone would
-instead call for estimating $G$ directly and would incur neither
-ambiguity in that target.
+the two Hessians are identical. Both are properties of the verifier,
+not of the data drawn from it, so neither shrinks with further
+exploration of $g$; this is the deployment form of the floor in
+\cref{thm:verify}.

@@ -33,10 +33,11 @@ In particular, for $0<\eta<1$,
 \end{lemma}
 
 \begin{proof}
-The noise part of $C$ is $\sum_j\xi_jz_j^\top$ since $\sum_j z_j=0$.
-In the chosen basis its entries are independent with variance
-$\sigma^2s_k$ in column $k$. Adding its transpose and dividing entry
-$(i,k)$ by $s_i+s_k$ proves \eqref{eq:law}. For a unit vector $u$,
+Since $\sum_j z_j=0$ and $\sum_j x_jz_j^\top=S$, \eqref{eq:obs} gives
+$C=GS+\Xi$ with $\Xi=\sum_j\xi_jz_j^\top$, so the intercept cancels and
+$E$ solves $SE+ES=\Xi+\Xi^\top$. In an eigenbasis of $S$ the entries
+of $\Xi$ are independent with $\Xi_{ik}\sim\N(0,\sigma^2s_k)$, and
+$E_{ik}=(\Xi_{ik}+\Xi_{ki})/(s_i+s_k)$, which is \eqref{eq:law}. For a unit vector $u$,
 $u^\top E u$ has variance at most $\sigma^2/s_1$, by expanding the
 independent entries. A $1/4$-net of the unit sphere with at most $9^d$
 points exists by a volume comparison. The maximum absolute quadratic
