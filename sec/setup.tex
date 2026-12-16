@@ -51,6 +51,11 @@ used by the coupling.
 The individual constraint is $\|x_{it}-x_{i,t-1}\|\le r$ for every $i,t$,
 where $r>0$. With interchangeable workers this is equivalent, up to
 relabelling at each step, to $W_\infty(\mu_t,\mu_{t-1})\le r$.
+Between discrete measures this bottleneck distance is the smallest
+threshold at which a maximum flow restricted to pairs closer than the
+threshold transports all the mass, so checking whether a planned
+population move is feasible reduces to linear programming
+\citep{auricchio2026winf}.
 A weaker constraint on the entire experiment is
 \begin{equation}\label{eq:action}
  \mathcal A_T:=\sum_{t=1}^T W_2^2(\mu_t,\mu_{t-1})\le Tr^2 .
